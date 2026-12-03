@@ -50,7 +50,7 @@
 
 - 서비스 전용 Gmail 계정을 새로 만드는 걸 추천한다(개인 주소가 보낸 사람으로 보이지 않게). 2단계 인증을 켠 뒤 앱 비밀번호를 만든다.
 - 환경변수: `SPRING_MAIL_HOST=smtp.gmail.com`, `SPRING_MAIL_PORT=587`, `SPRING_MAIL_USERNAME=<그 Gmail 주소>`, `SPRING_MAIL_PASSWORD=<앱 비밀번호>`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true`.
-- 일반 Gmail은 하루 발송 수 제한이 있다(정확한 값은 확인 못 함). 기숙사 규모 가입 메일에는 충분할 것으로 본다.
+- 일반 Gmail은 하루 500통을 넘게 보내면 1~24시간 막힌다([Google 도움말](https://support.google.com/mail/answer/22839), 2026-12-03 확인). 전국 홍보로 열기로 해서(2026-12-03) 첫날 가입이 몰리면 걸릴 수 있다. 막혔을 때 보이는 것과 대응은 `docs/operations-plan.md` 5에 있다.
 - 실제 발송은 아직 해 보지 않았다.
 
 프로필: 운영은 프로필 없이(기본) 띄운다. `local`은 쿠키 Secure를 끄고 메일을 로그로만 남기므로 운영에서 쓰지 않는다.
