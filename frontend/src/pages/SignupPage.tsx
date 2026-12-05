@@ -36,13 +36,13 @@ export default function SignupPage() {
       <h1>가입</h1>
       <Card>
         <form noValidate onSubmit={handleSubmit((f) => { setTopErrors([]); setAlready(false); m.mutate(f) })}>
-        <TextField label="이메일" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <p>대학 메일(ac.kr 등)로만 가입할 수 있어요.</p>
-        <p>이름과 비밀번호는 메일의 링크를 열었을 때 정해요.</p>
-        {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
-        {already && <p><Link to="/login">로그인하러 가기</Link></p>}
-        <Button type="submit" pending={m.isPending}>가입하기</Button>
-      </form>
+          <TextField label="이메일" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+          <p>대학 메일(ac.kr 등)로만 가입할 수 있어요.</p>
+          <p>이름과 비밀번호는 메일의 링크를 열었을 때 정해요.</p>
+          {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
+          {already && <p><Link to="/login">로그인하러 가기</Link></p>}
+          <Button type="submit" pending={m.isPending}>가입하기</Button>
+        </form>
       </Card>
       <p>이미 계정이 있나요? <Link to="/login">로그인</Link></p>
     </Layout>

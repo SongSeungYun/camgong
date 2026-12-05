@@ -33,11 +33,11 @@ export default function LoginPage() {
       {expired && <p role="status">로그인이 필요해요. 입력하던 내용은 저장되지 않아요.</p>}
       <Card>
         <form noValidate onSubmit={handleSubmit((f) => m.mutate(f))}>
-        <TextField label="이메일" type="email" autoComplete="email" {...register('email')} />
-        <TextField label="비밀번호" type="password" autoComplete="current-password" {...register('password')} />
-        {failText && <p role="alert">{failText}</p>}
-        <Button type="submit" pending={m.isPending}>로그인</Button>
-      </form>
+          <TextField label="이메일" type="email" autoComplete="email" {...register('email')} />
+          <TextField label="비밀번호" type="password" autoComplete="current-password" {...register('password')} />
+          {failText && <p role="alert">{failText}</p>}
+          <Button type="submit" pending={m.isPending}>로그인</Button>
+        </form>
       </Card>
       <p>
         <Link to="/password-reset">비밀번호를 잊었어요</Link>

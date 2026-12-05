@@ -59,19 +59,19 @@ export default function PasswordResetConfirmPage() {
       <p>바꾸면 모든 기기에서 로그아웃돼요. 새 비밀번호로 다시 로그인해 주세요.</p>
       <Card>
         <form
-        noValidate
-        onSubmit={handleSubmit((f) => {
-          setTopErrors([])
-          if (f.password !== f.again) return setError('again', { type: 'mismatch', message: '두 비밀번호가 달라요.' })
-          m.mutate(f.password)
-        })}
-      >
-        <TextField label="새 비밀번호" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
-        <p>8자 이상(72바이트 이하).</p>
-        <TextField label="새 비밀번호 확인" type="password" autoComplete="new-password" error={errors.again?.message} {...register('again')} />
-        {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
-        <Button type="submit" pending={m.isPending}>비밀번호 바꾸기</Button>
-      </form>
+          noValidate
+          onSubmit={handleSubmit((f) => {
+            setTopErrors([])
+            if (f.password !== f.again) return setError('again', { type: 'mismatch', message: '두 비밀번호가 달라요.' })
+            m.mutate(f.password)
+          })}
+        >
+          <TextField label="새 비밀번호" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
+          <p>8자 이상(72바이트 이하).</p>
+          <TextField label="새 비밀번호 확인" type="password" autoComplete="new-password" error={errors.again?.message} {...register('again')} />
+          {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
+          <Button type="submit" pending={m.isPending}>비밀번호 바꾸기</Button>
+        </form>
       </Card>
     </Layout>
   )

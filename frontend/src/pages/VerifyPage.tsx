@@ -80,22 +80,22 @@ export default function VerifyPage() {
       <p>사용할 이름과 비밀번호를 정해 가입을 마쳐요.</p>
       <Card>
         <form noValidate onSubmit={handleSubmit((f) => { setTopErrors([]); setAlready(false); m.mutate(f) })}>
-        <TextField label="표시 이름" autoComplete="nickname" error={errors.displayName?.message} {...register('displayName')} />
-        <p>2~20자. 다른 사람에게 보이는 이름이에요.</p>
-        <TextField label="비밀번호" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
-        <p>8자 이상(72바이트 이하).</p>
-        <details>
-          <summary>자세히 보기</summary>
-          <ConsentText />
-        </details>
-        <label>
-          <input type="checkbox" {...register('consent')} /> 개인정보 수집·이용에 동의해요.
-        </label>
-        {errors.consent?.message && <p role="alert">{errors.consent.message}</p>}
-        {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
-        {already && <p><Link to="/login">로그인하러 가기</Link></p>}
-        <Button type="submit" pending={m.isPending}>인증 완료하기</Button>
-      </form>
+          <TextField label="표시 이름" autoComplete="nickname" error={errors.displayName?.message} {...register('displayName')} />
+          <p>2~20자. 다른 사람에게 보이는 이름이에요.</p>
+          <TextField label="비밀번호" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
+          <p>8자 이상(72바이트 이하).</p>
+          <details>
+            <summary>자세히 보기</summary>
+            <ConsentText />
+          </details>
+          <label>
+            <input type="checkbox" {...register('consent')} /> 개인정보 수집·이용에 동의해요.
+          </label>
+          {errors.consent?.message && <p role="alert">{errors.consent.message}</p>}
+          {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
+          {already && <p><Link to="/login">로그인하러 가기</Link></p>}
+          <Button type="submit" pending={m.isPending}>인증 완료하기</Button>
+        </form>
       </Card>
     </Layout>
   )
