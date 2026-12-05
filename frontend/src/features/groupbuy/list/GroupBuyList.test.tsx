@@ -6,6 +6,7 @@ import { server } from '../../../mocks/server'
 import type { GroupBuyCard } from '../../../shared/api/types'
 import { formatKst } from '../../../shared/lib/time'
 import { renderApp } from '../../../test/utils'
+import { deadlineTone } from './GroupBuyCard'
 
 const card = (id: number, over: Partial<GroupBuyCard> = {}): GroupBuyCard => ({
   id,
@@ -77,6 +78,7 @@ describe('GroupBuyList (US1)', () => {
     const last = urls.at(-1)!
     expect(last.searchParams.get('category')).toBe('FOOD')
     expect(last.searchParams.get('cursor')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: /^정렬·상태 필터/ })) // 정렬·상태는 접힌 필터 안(design-v2 3.2)
     await userEvent.selectOptions(screen.getByLabelText('정렬'), 'deadline')
     await waitFor(() => expect(router.state.location.search).toContain('sort=deadline'))
   })
@@ -166,5 +168,25 @@ describe('GroupBuyList (US1)', () => {
     expect(urls[0]!.searchParams.get('status')).toBe('OPEN')
     expect(urls[0]!.searchParams.get('sort')).toBe('latest')
     expect(urls[0]!.searchParams.get('category')).toBeNull()
+  })
+
+  test('design-v2: 정렬·상태는 접힌 필터에 있고, 버튼 이름에 지금 값이 들어간다', async () => {
+    server.use(http.get('/api/groupbuys', () => page([card(1, { status: 'COMPLETED' })])))
+    renderApp('/?sort=deadline&status=COMPLETED')
+    await screen.findByRole('link', { name: /공구 1/ })
+    const btn = screen.getByRole('button', { name: '정렬·상태 필터 (마감 임박순, 모집 완료)' })
+    expect(btn.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByLabelText('정렬')).toBeNull()
+    await userEvent.click(btn)
+    expect(btn.getAttribute('aria-expanded')).toBe('true')
+    expect((screen.getByLabelText('정렬') as HTMLSelectElement).value).toBe('deadline')
+  })
+
+  test('design-v2: 마감 알약은 24시간 안이면 곧 마감, 지나면 일반', () => {
+    const now = Date.parse('2026-12-05T00:00:00Z')
+    expect(deadlineTone('2026-12-05T23:59:00Z', now)).toBe('soon')
+    expect(deadlineTone('2026-12-06T00:00:00Z', now)).toBe('warm')
+    expect(deadlineTone('2026-12-04T23:59:00Z', now)).toBe('neutral')
+    expect(deadlineTone('bad', now)).toBe('neutral')
   })
 })

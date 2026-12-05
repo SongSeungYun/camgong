@@ -96,6 +96,7 @@ describe('학교 범위 목록 (009)', () => {
     server.use(http.get('/api/groupbuys', ({ request }) => void (sent = new URL(request.url).searchParams.get('school'))))
     renderApp('/?school=snu.ac.kr')
     await screen.findByText('우리 학교 · school.ac.kr')
+    screen.getByRole('heading', { name: '우리 학교 공구' }) // design-v2 3.2: 로그인 제목
     expect(screen.queryByRole('combobox', { name: '학교 검색' })).toBeNull()
     expect(screen.queryByText(/선택한 학교/)).toBeNull()
     await waitFor(() => expect(sent).toBeNull())
