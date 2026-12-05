@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { mockState } from '../../../mocks/state'
 import { server } from '../../../mocks/server'
 import { toKstLocalInput } from '../../../shared/lib/time'
@@ -319,6 +319,19 @@ describe('뒤로 가기는 다 쓴 폼으로 돌아가지 않는다 (design-v2 4
     await userEvent.click(screen.getByRole('button', { name: '수정 저장' }))
     await screen.findByRole('heading', { name: '햇반 고친 공구' })
     expect(router.state.location.pathname).toBe('/groupbuys/1')
+    await userEvent.click(screen.getByRole('link', { name: '뒤로' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  test('새 탭에서 연 공구 열기(첫 기록) → 만들기 → 뒤로 = 목록 (replace는 idx를 그대로 두고 key만 바꾼다)', async () => {
+    asOrganizer()
+    vi.spyOn(window.history, 'state', 'get').mockReturnValue({ idx: 0 }) // 브라우저의 첫 기록
+    onTestFinished(() => { vi.restoreAllMocks() })
+    const { router } = renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    await fillForm()
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await screen.findByRole('heading', { name: '햇반 24개 공구' })
     await userEvent.click(screen.getByRole('link', { name: '뒤로' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })

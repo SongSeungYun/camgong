@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useGroupBuyDetail } from '../features/groupbuy/detail/useGroupBuyDetail'
 import { EMPTY_VALUES, type FormValues } from '../features/groupbuy/form/fieldMap'
 import { GroupBuyForm } from '../features/groupbuy/form/GroupBuyForm'
@@ -7,6 +7,7 @@ import { ApiError } from '../shared/api/client'
 import type { GroupBuyDetail } from '../shared/api/types'
 import { toKstLocalInput } from '../shared/lib/time'
 import { routeId } from '../shared/lib/routeId'
+import { useCameFromApp } from '../shared/lib/useCameFromApp'
 import { Layout, StateView } from '../shared/ui'
 
 const valuesOf = (d: GroupBuyDetail): FormValues => ({
@@ -29,7 +30,7 @@ export default function EditPage() {
   const q = useGroupBuyDetail(id)
   const update = useUpdateGroupBuy(id)
   const navigate = useNavigate()
-  const inApp = useLocation().key !== 'default'
+  const inApp = useCameFromApp()
   const back = <Link to={`/groupbuys/${id}`}>상세로</Link>
 
   if (!Number.isInteger(id) || (q.error instanceof ApiError && q.error.status === 404)) return <Layout><p>찾을 수 없는 공구예요.</p><Link to="/">목록으로</Link></Layout>

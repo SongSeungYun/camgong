@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { categoryLabel, type GroupBuyDetail as Detail } from '../../../shared/api/types'
 import { formatWon } from '../../../shared/lib/money'
+import { useCameFromApp } from '../../../shared/lib/useCameFromApp'
 import { externalLinkProps, safeHttpsUrl } from '../../../shared/lib/safeLink'
 import { formatKst, remainingText } from '../../../shared/lib/time'
 import { Badge, CategoryIcon, Pill, ProgressBar } from '../../../shared/ui'
@@ -11,10 +12,10 @@ import { ParticipationPanel } from '../../participation/ParticipationPanel'
 import { OrganizerActions } from './OrganizerActions'
 import { visibleActions } from './visibleActions'
 
-/** 앱 안에서 왔으면 뒤로(목록 조건·위치 유지), 주소로 바로 열었으면 목록으로. 첫 화면의 location.key는 'default'다 */
+/** 앱 안에서 왔으면 뒤로(목록 조건·위치 유지), 주소로 바로 열었으면 목록으로 */
 function BackLink() {
   const navigate = useNavigate()
-  const inApp = useLocation().key !== 'default'
+  const inApp = useCameFromApp()
   return (
     <Link
       to="/"
