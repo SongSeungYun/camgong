@@ -4,6 +4,7 @@ import type { MyRole } from '../features/groupbuy/api'
 import { GroupBuyCard } from '../features/groupbuy/list/GroupBuyCard'
 import s from '../features/groupbuy/list/GroupBuyCard.module.css'
 import { useMyGroupBuys } from '../features/groupbuy/mine/useMyGroupBuys'
+import { LogoutSection } from '../features/auth/LogoutSection'
 import { WithdrawSection } from '../features/auth/WithdrawSection'
 import { Button, Layout, StateView } from '../shared/ui'
 
@@ -55,6 +56,7 @@ export default function MyPage() {
         )}
       </StateView>
       </div>
+      <LogoutSection />
       <WithdrawSection />
     </Layout>
   )

@@ -47,7 +47,7 @@ test('실서버 011: 재설정 요청 → 로그의 링크로 새 비밀번호 �
   await expect(page.getByText('이메일 또는 비밀번호가 맞지 않아요.')).toBeVisible()
   await page.getByLabel('비밀번호').fill('new-password-1')
   await page.getByRole('button', { name: '로그인', exact: true }).click()
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^알림/ })).toBeVisible()
 
   expect((await old.request.get('/api/auth/me')).status()).toBe(401) // 재설정 전 세션은 끝남
   await old.close()

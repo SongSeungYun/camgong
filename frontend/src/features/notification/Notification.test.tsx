@@ -144,9 +144,9 @@ describe('알림 (US7)', () => {
 
   test('로그아웃하면 배지가 사라진다', async () => {
     asParticipant(note())
-    renderApp('/')
+    renderApp('/me') // 로그아웃은 내 활동 아래(design-v2 3.1)
     await waitFor(() => expect(badge()).not.toBeNull())
-    await userEvent.click(screen.getByRole('button', { name: '로그아웃' }))
+    await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
     await waitFor(() => expect(badge()).toBeNull())
     expect(within(document.body).queryByRole('link', { name: /알림/ })).toBeNull()
   })

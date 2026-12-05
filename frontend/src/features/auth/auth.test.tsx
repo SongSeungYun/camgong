@@ -23,7 +23,7 @@ describe('로그인·보호 라우트', () => {
     await screen.findByRole('heading', { name: '로그인' })
     expect(router.state.location.pathname).toBe('/login')
     await fillLogin('organizer@school.ac.kr', 'password1234')
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 
@@ -70,7 +70,7 @@ describe('로그인·보호 라우트', () => {
     const pw = await screen.findByLabelText('비밀번호')
     expect(pw.getAttribute('type')).toBe('password')
     await fillLogin('organizer@school.ac.kr', 'password1234')
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     expect(localStorage.length).toBe(0)
     expect(sessionStorage.length).toBe(0)
     expect(router.state.location.search + router.state.location.pathname).not.toContain('password')
@@ -81,7 +81,8 @@ describe('로그인·보호 라우트', () => {
     mockState.sessionMemberId = 1
     const { router, client } = renderApp('/groupbuys/1')
     await screen.findByRole('heading', { name: '햇반 24개 공구' })
-    await userEvent.click(screen.getByRole('button', { name: '로그아웃' }))
+    await userEvent.click(screen.getByRole('link', { name: '내 활동' })) // 로그아웃은 내 활동 아래(design-v2 3.1)
+    await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
     await screen.findByRole('heading', { name: '로그인' })
     expect(client.getQueryCache().getAll()).toHaveLength(0)
     await router.navigate(-1)
@@ -189,7 +190,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     expect(mockState.pending).toHaveLength(1) // 열기만으로는 소진되지 않는다
     expect(mockState.members.some((m) => m.email === EMAIL)).toBe(false)
     await fillVerify()
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     expect(router.state.location.pathname).toBe('/')
     expect(mockState.pending).toHaveLength(0)
   })
@@ -218,7 +219,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     await userEvent.clear(pw)
     await userEvent.type(pw, 'password1234')
     await userEvent.click(screen.getByRole('button', { name: '인증 완료하기' }))
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
   })
 
   test('9. 동의하지 않고 제출하면 동의 오류', async () => {
@@ -226,7 +227,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     await screen.findByRole('heading', { name: '이메일 인증' })
     await fillVerify({ consent: false })
     await screen.findByText('동의가 필요해요')
-    expect(screen.queryByRole('button', { name: '로그아웃' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^알림/ })).toBeNull()
   })
 
   test('9. 이름이 이미 쓰이면 이름 입력란 오류이고, 이름만 바꿔 다시 제출하면 성공한다', async () => {
@@ -240,7 +241,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     await userEvent.clear(name)
     await userEvent.type(name, '다른이름')
     await userEvent.click(screen.getByRole('button', { name: '인증 완료하기' }))
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
   })
 
   test.each([
@@ -277,7 +278,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     const { router } = renderApp(`/verify?token=${await newToken()}`)
     await screen.findByRole('heading', { name: '이메일 인증' })
     await fillVerify({ pw: 'secret-pass-99' })
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     expect(router.state.location.search + router.state.location.pathname).not.toContain('secret-pass-99')
     expect(JSON.stringify({ ...localStorage })).not.toContain('secret-pass-99')
     expect(JSON.stringify({ ...sessionStorage })).not.toContain('secret-pass-99')

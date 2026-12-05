@@ -34,7 +34,7 @@ describe('로그아웃 실패 (검수 3)', () => {
     seedGroupBuy()
     mockState.sessionMemberId = 1
     server.use(http.post('/api/auth/logout', () => new HttpResponse(null, { status: 500 })))
-    renderApp('/')
+    renderApp('/me') // 로그아웃은 내 활동 아래(design-v2 3.1)
     await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
     await screen.findByText('로그아웃을 서버에 알리지 못했어요. 다시 시도해 주세요.')
     screen.getByRole('button', { name: '로그아웃' })
@@ -47,7 +47,7 @@ describe('비밀번호는 mutation 캐시에 남지 않는다 (검수 4)', () =>
     await userEvent.type(await screen.findByLabelText('이메일'), 'organizer@school.ac.kr')
     await userEvent.type(screen.getByLabelText('비밀번호'), 'password1234')
     await userEvent.click(screen.getByRole('button', { name: '로그인' }))
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     await waitFor(() => expect(client.getMutationCache().getAll().filter((m) => JSON.stringify(m.state.variables ?? '').includes('password1234'))).toHaveLength(0))
   })
   test('인증', async () => {
@@ -57,7 +57,7 @@ describe('비밀번호는 mutation 캐시에 남지 않는다 (검수 4)', () =>
     await userEvent.type(screen.getByLabelText('비밀번호'), 'password1234')
     await userEvent.click(screen.getByRole('checkbox'))
     await userEvent.click(screen.getByRole('button', { name: '인증 완료하기' }))
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     await waitFor(() => expect(client.getMutationCache().getAll().filter((m) => JSON.stringify(m.state.variables ?? '').includes('password1234'))).toHaveLength(0))
   })
 })
@@ -332,10 +332,10 @@ describe('재검수 보완', () => {
     seedGroupBuy()
     mockState.sessionMemberId = 1
     server.use(http.post('/api/auth/logout', () => new HttpResponse(null, { status: 500 })))
-    const { router } = renderApp('/')
+    const { router } = renderApp('/me') // 로그아웃은 내 활동 아래(design-v2 3.1)
     await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
     await screen.findByText('로그아웃을 서버에 알리지 못했어요. 다시 시도해 주세요.')
-    await router.navigate('/me')
+    await router.navigate('/')
     await waitFor(() => expect(screen.queryByText('로그아웃을 서버에 알리지 못했어요. 다시 시도해 주세요.')).toBeNull())
   })
 
@@ -343,7 +343,7 @@ describe('재검수 보완', () => {
     seedGroupBuy()
     mockState.sessionMemberId = 1
     server.use(http.post('/api/auth/logout', () => HttpResponse.json({ title: 'UNAUTHENTICATED', status: 401 }, { status: 401 })))
-    const { router } = renderApp('/')
+    const { router } = renderApp('/me') // 로그아웃은 내 활동 아래(design-v2 3.1)
     await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
     await screen.findByRole('heading', { name: '로그인' })
     expect(screen.queryByText('로그인이 필요해요. 입력하던 내용은 저장되지 않아요.')).toBeNull()

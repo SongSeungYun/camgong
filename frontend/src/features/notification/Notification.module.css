@@ -3,5 +3,3 @@
 .item[data-unread='true'] { border-color: var(--color-primary); }
 .item[data-unread='true'] .msg { font-weight: 700; }
 .meta { font-size: 0.875rem; }
-.bell { position: relative; display: inline-flex; align-items: center; min-height: var(--touch); }
-.badge { margin-left: var(--space-1); min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--color-badge); color: var(--color-badge-text); font-size: 0.75rem; text-align: center; line-height: 20px; }

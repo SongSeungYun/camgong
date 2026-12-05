@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { Link, Outlet, ScrollRestoration, useRouteError, type RouteObject } from 'react-router'
 import { Layout, StateView } from '../shared/ui'
-import { Header } from './Header'
+import { BottomNav, Header } from './Header'
 import { RequireAuth } from './RequireAuth'
 import s from './Footer.module.css'
 
@@ -12,16 +12,17 @@ function Root() {
     <>
       <Header />
       <Outlet />
-      <Footer />
+      <Footer withNav />
+      <BottomNav />
       <ScrollRestoration />
     </>
   )
 }
 
 /** 모든 화면 아래. 처리방침 링크는 다른 고지와 구분되게 굵게 둔다(시행령 제31조 제2항, 작성지침) */
-function Footer() {
+function Footer({ withNav }: { withNav?: boolean }) {
   return (
-    <footer className={s.footer}>
+    <footer className={withNav ? `${s.footer} ${s.withNav}` : s.footer}>
       <Link to="/privacy" className={s.privacy}>개인정보 처리방침</Link>
     </footer>
   )

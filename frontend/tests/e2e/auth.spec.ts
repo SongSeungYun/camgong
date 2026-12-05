@@ -20,6 +20,7 @@ test('보호 라우트 → 로그인 → /, 로그아웃', async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/)
   await login(page)
   await expect(page).toHaveURL(/\/$/)
+  await page.getByRole('link', { name: '내 활동' }).click() // 로그아웃은 내 활동 아래(design-v2 3.1)
   await page.getByRole('button', { name: '로그아웃' }).click()
   await expect(page).toHaveURL(/\/login$/)
 })
@@ -38,7 +39,7 @@ test('이메일만 가입 → 인증 링크 → 이름·비밀번호·동의 입
   await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: '인증 완료하기' }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^알림/ })).toBeVisible()
 })
 
 test('만료된 인증 링크는 이유와 재발송을 보여준다', async ({ page }) => {

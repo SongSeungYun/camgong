@@ -261,7 +261,7 @@ describe('학교 범위 목록 (009)', () => {
     server.use(http.get('/api/auth/me', () => new HttpResponse(null, { status: 503 }), { once: true }))
     renderApp('/')
     await userEvent.click(await screen.findByRole('button', { name: '로그인 다시 확인' }))
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     await screen.findByText('우리 학교 · school.ac.kr')
   })
 })

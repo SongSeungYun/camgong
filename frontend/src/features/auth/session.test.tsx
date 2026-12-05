@@ -10,19 +10,19 @@ import { renderApp } from '../../test/utils'
 test('시작 시 me로 로그인 상태를 정한다(authenticated)', async () => {
   mockState.sessionMemberId = 1
   renderApp('/')
-  await screen.findByRole('button', { name: '로그아웃' })
+  await screen.findByRole('link', { name: /^알림/ })
 })
 
 test('me가 401이면 anonymous(로그인·가입 링크)', async () => {
   renderApp('/')
   await screen.findByRole('link', { name: '로그인' })
-  expect(screen.queryByRole('button', { name: '로그아웃' })).toBeNull()
+  expect(screen.queryByRole('link', { name: /^알림/ })).toBeNull()
 })
 
 test('요청이 401을 받으면 세션을 비우고 쿼리 캐시를 전부 비운다', async () => {
   mockState.sessionMemberId = 1
   const { client } = renderApp('/')
-  await screen.findByRole('button', { name: '로그아웃' })
+  await screen.findByRole('link', { name: /^알림/ })
   client.setQueryData(['groupbuy', 1], { secret: true })
   mockState.sessionExpired = true
   await get('/api/auth/me').catch(() => {})
@@ -32,7 +32,7 @@ test('요청이 401을 받으면 세션을 비우고 쿼리 캐시를 전부 비
 
 test('로그아웃하면 anonymous가 되고 캐시를 비운다', async () => {
   mockState.sessionMemberId = 1
-  const { client } = renderApp('/')
+  const { client } = renderApp('/me') // 로그아웃은 내 활동 아래(design-v2 3.1)
   client.setQueryData(['groupbuys'], { x: 1 })
   await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
   await screen.findByRole('link', { name: '로그인' })
@@ -56,7 +56,7 @@ test('시작 시 me가 5xx·네트워크 오류면 anonymous로 정하지 않는
     expect(router.state.location.pathname).toBe('/me')
     expect(screen.queryByRole('link', { name: '로그인' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: '다시 시도' }))
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     expect(router.state.location.pathname).toBe('/me')
     unmount()
   }
@@ -68,15 +68,15 @@ test('시작 시 느린 me(401)가 로그인 성공 뒤에 도착해도 로그�
   await userEvent.type(await screen.findByLabelText('이메일'), 'organizer@school.ac.kr')
   await userEvent.type(screen.getByLabelText('비밀번호'), 'password1234')
   await userEvent.click(screen.getByRole('button', { name: '로그인' }))
-  await screen.findByRole('button', { name: '로그아웃' })
+  await screen.findByRole('link', { name: /^알림/ })
   await new Promise((r) => setTimeout(r, 400))
-  screen.getByRole('button', { name: '로그아웃' })
+  screen.getByRole('link', { name: /^알림/ })
 })
 
 test('401이 연달아 와도(예: 화면 이동 시 상세와 읽지 않은 수) 만료 안내가 사라지지 않는다', async () => {
   mockState.sessionMemberId = 1
   renderApp('/me')
-  await screen.findByRole('button', { name: '로그아웃' })
+  await screen.findByRole('link', { name: /^알림/ })
   mockState.sessionExpired = true
   await Promise.all([get('/api/auth/me').catch(() => {}), get('/api/notifications/unread-count').catch(() => {})])
   await screen.findByText('로그인이 필요해요. 입력하던 내용은 저장되지 않아요.')
@@ -97,7 +97,7 @@ test('T028 경로 1: A 세션이 다른 탭에서 끝나 anonymous가 된 뒤 �
   await userEvent.type(await screen.findByLabelText('이메일'), 'participant@school.ac.kr')
   await userEvent.type(screen.getByLabelText('비밀번호'), 'password1234')
   await userEvent.click(screen.getByRole('button', { name: '로그인' }))
-  await screen.findByRole('button', { name: '로그아웃' })
+  await screen.findByRole('link', { name: /^알림/ })
   expect(client.getQueryData(['myGroupbuys', 'A'])).toBeUndefined()
 })
 
@@ -125,6 +125,6 @@ test('T028: 같은 회원이 다시 로그인하면 캐시를 지우지 않는�
   await userEvent.type(await screen.findByLabelText('이메일'), 'organizer@school.ac.kr')
   await userEvent.type(screen.getByLabelText('비밀번호'), 'password1234')
   await userEvent.click(screen.getByRole('button', { name: '로그인' }))
-  await screen.findByRole('button', { name: '로그아웃' })
+  await screen.findByRole('link', { name: /^알림/ })
   expect(client.getQueryData(['myGroupbuys', 'A'])).toBe('A의 내 활동')
 })
