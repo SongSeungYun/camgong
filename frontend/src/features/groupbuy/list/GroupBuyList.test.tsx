@@ -174,12 +174,15 @@ describe('GroupBuyList (US1)', () => {
     server.use(http.get('/api/groupbuys', () => page([card(1, { status: 'COMPLETED' })])))
     renderApp('/?sort=deadline&status=COMPLETED')
     await screen.findByRole('link', { name: /공구 1/ })
+    screen.getByText('모집 완료 · 마감 임박순') // 접혀 있어도 지금 조건이 보인다
     const btn = screen.getByRole('button', { name: '정렬·상태 필터 (마감 임박순, 모집 완료)' })
     expect(btn.getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByLabelText('정렬')).toBeNull()
     await userEvent.click(btn)
     expect(btn.getAttribute('aria-expanded')).toBe('true')
     expect((screen.getByLabelText('정렬') as HTMLSelectElement).value).toBe('deadline')
+    await userEvent.selectOptions(screen.getByLabelText('상태'), 'OPEN')
+    await screen.findByText('모집 중 · 마감 임박순')
   })
 
   test('design-v2: 마감 알약은 24시간 안이면 곧 마감, 지나면 일반', () => {

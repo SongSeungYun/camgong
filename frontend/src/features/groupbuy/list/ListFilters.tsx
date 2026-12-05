@@ -69,6 +69,8 @@ export function ListFilters({ params, qInput, onQ, onChange, children }: Props) 
           </button>
         ))}
       </div>
+      {/* 필터를 접어도 지금 조건이 보이게(params에서 만들어 바꾸면 따라 바뀐다) */}
+      <p className={s.current}>{statusLabel} · {SORT_OPTIONS[params.sort]}</p>
     </section>
   )
 }
