@@ -1,9 +1,5 @@
 /* 상세(design-v2 3.3) */
 .page { display: flex; flex-direction: column; gap: 14px; }
-.back {
-  width: var(--touch); height: var(--touch); border-radius: 16px; background: var(--color-surface); border: 1px solid var(--color-border);
-  display: inline-flex; align-items: center; justify-content: center; color: var(--color-text);
-}
 .head { display: flex; flex-direction: column; gap: 10px; padding: 0 4px; }
 .head p { margin: 0; }
 .kind { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: var(--font-small); color: var(--color-muted); }

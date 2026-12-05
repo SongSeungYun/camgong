@@ -173,7 +173,7 @@ describe('방어와 경합 (검수 12)', () => {
     await userEvent.type(screen.getByLabelText('개당 가격'), '1200')
     await userEvent.type(screen.getByLabelText('총 수량'), '24')
     await userEvent.type(screen.getByLabelText('내 수량'), '9')
-    await userEvent.selectOptions(screen.getByLabelText('카테고리'), 'FOOD')
+    await userEvent.click(screen.getByRole('radio', { name: '식품' })) // 카테고리는 라디오(design-v2 3.4)
     await userEvent.type(screen.getByLabelText('상품명'), '햇반')
     fireEvent.change(screen.getByLabelText('마감 (한국 시각)'), { target: { value: toKstLocalInput(new Date(Date.now() + 2 * 86_400_000).toISOString()) } })
     await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))

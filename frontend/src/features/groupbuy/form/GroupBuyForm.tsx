@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { ApiError } from '../../../shared/api/client'
 import { CATEGORY_LABELS, type KnownCategory } from '../../../shared/api/types'
@@ -6,7 +6,8 @@ import { applyServerErrors } from '../../../shared/lib/formErrors'
 import { errorMessage } from '../../../shared/lib/errorMessage'
 import { amount, formatWon } from '../../../shared/lib/money'
 import { toKstLocalInput } from '../../../shared/lib/time'
-import { Button, SelectField, TextAreaField, TextField } from '../../../shared/ui'
+import { Button, CategoryIcon, TextAreaField, TextField } from '../../../shared/ui'
+import s from './GroupBuyForm.module.css'
 import { EMPTY_VALUES, FORM_FIELDS, toRequestBody, type FormValues, type GroupBuyRequest } from './fieldMap'
 
 interface Props {
@@ -26,7 +27,13 @@ export function GroupBuyForm({ submitLabel, defaultValues = EMPTY_VALUES, notes,
 
   const price = Number(watch('unitPrice'))
   const qty = Number(watch('organizerQuantity'))
-  const preview = Number.isInteger(price) && Number.isInteger(qty) && price >= 1 && qty >= 1 ? formatWon(amount(price, qty)) : '-'
+  const total = Number(watch('totalQuantity'))
+  const positive = (n: number) => Number.isInteger(n) && n >= 1 // 빈 칸은 0이라 걸러진다
+  const preview = positive(price) && positive(qty) ? formatWon(amount(price, qty)) : '-'
+  // 계산 안내: 화면 표시일 뿐 서버로 보내지 않는다. 내 수량 < 총 수량은 서버 규칙(공구 열기)과 같다
+  const split = positive(price) && positive(qty) && positive(total) && qty < total
+  const category = watch('category')
+  const catId = useId()
 
   const submit = handleSubmit(async (v) => {
     setTopErrors([])
@@ -42,31 +49,56 @@ export function GroupBuyForm({ submitLabel, defaultValues = EMPTY_VALUES, notes,
   })
 
   return (
-    <form noValidate onSubmit={submit}>
-      <TextField label="제목" error={errors.title?.message} {...register('title')} />
-      <p>100자 이하</p>
-      <TextAreaField label="설명" rows={4} hint="전화번호·계좌번호는 적지 마세요. 입금 안내는 오픈채팅에서 해요." error={errors.description?.message} {...register('description')} />
-      <SelectField label="카테고리" error={errors.category?.message} {...register('category')}>
-        <option value="">선택해 주세요</option>
-        {(Object.keys(CATEGORY_LABELS) as KnownCategory[]).map((c) => (
-          <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
-        ))}
-      </SelectField>
-      <TextField label="상품명" error={errors.itemName?.message} {...register('itemName')} />
-      <TextField label="구매처 링크" type="url" inputMode="url" error={errors.itemUrl?.message} {...register('itemUrl')} />
-      <p>필수예요. https 주소만 쓸 수 있어요.</p>
-      <TextField label="개당 가격" type="number" inputMode="numeric" error={errors.unitPrice?.message} {...register('unitPrice')} />
-      <p>1~1,000,000원</p>
-      <TextField label="총 수량" type="number" inputMode="numeric" error={errors.totalQuantity?.message} {...register('totalQuantity')} />
-      <TextField label="내 수량" type="number" inputMode="numeric" error={errors.organizerQuantity?.message} {...register('organizerQuantity')} />
-      <p>1 이상, 총 수량보다 적게(2~1,000개 중)</p>
-      <p>{`내 부담 금액 ${preview}`}</p>
-      <TextField label="마감 (한국 시각)" type="datetime-local" error={errors.deadline?.message} {...register('deadline')} />
-      <p>지금부터 30일 이내</p>
-      <TextField label="오픈채팅 링크" type="url" inputMode="url" error={errors.openChatUrl?.message} {...register('openChatUrl')} />
-      <p>필수예요. https 주소만 쓸 수 있어요. 모집이 끝나면 참여자에게만 보여요.</p>
-      {notes}
-      {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
+    <form noValidate onSubmit={submit} className={s.form}>
+      <fieldset className={s.group}>
+        <legend>무엇을 사나요</legend>
+        <TextField label="제목" error={errors.title?.message} {...register('title')} />
+        <p className={s.hint}>100자 이하</p>
+        <div className={s.cats} role="radiogroup" aria-labelledby={`${catId}-l`} aria-describedby={errors.category ? `${catId}-e` : undefined} aria-invalid={!!errors.category}>
+          <span id={`${catId}-l`} className={s.label}>카테고리</span>
+          <div className={s.pills}>
+            {(Object.keys(CATEGORY_LABELS) as KnownCategory[]).map((c) => (
+              <label key={c} className={s.pill} data-checked={category === c}>
+                <input type="radio" value={c} {...register('category')} />
+                <CategoryIcon category={c} size={28} selected={category === c} />
+                {CATEGORY_LABELS[c]}
+              </label>
+            ))}
+          </div>
+          {errors.category && <p id={`${catId}-e`} className={s.error} role="alert">{errors.category.message}</p>}
+        </div>
+        <TextField label="상품명" error={errors.itemName?.message} {...register('itemName')} />
+        <TextField label="구매처 링크" type="url" inputMode="url" error={errors.itemUrl?.message} {...register('itemUrl')} />
+        <p className={s.hint}>필수예요. https 주소만 쓸 수 있어요.</p>
+      </fieldset>
+
+      <fieldset className={s.group}>
+        <legend>어떻게 나누나요</legend>
+        <TextField label="개당 가격" type="number" inputMode="numeric" error={errors.unitPrice?.message} {...register('unitPrice')} />
+        <p className={s.hint}>1~1,000,000원</p>
+        <div className={s.pair}>
+          <TextField label="총 수량" type="number" inputMode="numeric" error={errors.totalQuantity?.message} {...register('totalQuantity')} />
+          <TextField label="내 수량" type="number" inputMode="numeric" error={errors.organizerQuantity?.message} {...register('organizerQuantity')} />
+        </div>
+        <p className={s.hint}>1 이상, 총 수량보다 적게(2~1,000개 중)</p>
+        <p>{`내 부담 금액 ${preview}`}</p>
+        {split && <p className={s.split}>{`나머지 ${total - qty}개를 다른 사람과 나눠요. 내 몫은 ${formatWon(amount(price, qty))}이에요.`}</p>}
+      </fieldset>
+
+      <fieldset className={s.group}>
+        <legend>언제까지</legend>
+        <TextField label="마감 (한국 시각)" type="datetime-local" error={errors.deadline?.message} {...register('deadline')} />
+        <p className={s.hint}>지금부터 30일 이내</p>
+      </fieldset>
+
+      <fieldset className={s.group}>
+        <legend>연락과 설명</legend>
+        <TextField label="오픈채팅 링크" type="url" inputMode="url" error={errors.openChatUrl?.message} {...register('openChatUrl')} />
+        <p className={s.hint}>필수예요. https 주소만 쓸 수 있어요. 모집이 끝나면 참여자에게만 보여요.</p>
+        <TextAreaField label="설명" rows={4} hint="전화번호·계좌번호는 적지 마세요. 입금 안내는 오픈채팅에서 해요." error={errors.description?.message} {...register('description')} />
+      </fieldset>
+      {notes && <div className={s.notes}>{notes}</div>}
+      {topErrors.map((t) => <p key={t} role="alert" className={s.error}>{t}</p>)}
       <Button type="submit" pending={isSubmitting}>{submitLabel}</Button>
     </form>
   )

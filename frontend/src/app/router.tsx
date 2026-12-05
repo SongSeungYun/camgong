@@ -8,9 +8,10 @@ import s from './Footer.module.css'
 const page = (load: () => Promise<{ default: ComponentType }>): RouteObject['lazy'] => async () => ({ Component: (await load()).default })
 
 function Root() {
-  // 상세는 하단 탭 대신 자기 하단 바를 쓴다(design-v2 3.3). /groupbuys/new는 같은 모양이라 따로 뺀다
-  const detail = useMatch('/groupbuys/:id')
-  const nav = !detail || detail.params.id === 'new'
+  // 상세는 자기 하단 바(design-v2 3.3), 공구 열기·수정은 위 닫기 버튼을 써서 하단 탭을 숨긴다
+  const detailOrNew = useMatch('/groupbuys/:id')
+  const edit = useMatch('/groupbuys/:id/edit')
+  const nav = !detailOrNew && !edit
   return (
     <>
       <Header />

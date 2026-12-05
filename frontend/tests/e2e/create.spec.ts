@@ -13,7 +13,7 @@ test('틀린 값 여러 개 → 필드별 오류 → 올바른 값으로 개설 
   const kst = new Date(future.getTime() + 9 * 3_600_000).toISOString().slice(0, 16)
 
   await page.getByLabel('제목').fill('e2e 공구')
-  await page.getByLabel('카테고리').selectOption('FOOD')
+  await page.getByRole('radio', { name: '식품' }).check() // 카테고리는 라디오(design-v2 3.4)
   await page.getByLabel('상품명').fill('e2e 상품')
   await page.getByLabel('구매처 링크').fill('http://insecure.example.com')
   await page.getByLabel('개당 가격').fill('0')

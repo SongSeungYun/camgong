@@ -1,37 +1,15 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { categoryLabel, type GroupBuyDetail as Detail } from '../../../shared/api/types'
 import { formatWon } from '../../../shared/lib/money'
-import { useCameFromApp } from '../../../shared/lib/useCameFromApp'
 import { externalLinkProps, safeHttpsUrl } from '../../../shared/lib/safeLink'
 import { formatKst, remainingText } from '../../../shared/lib/time'
-import { Badge, CategoryIcon, Pill, ProgressBar } from '../../../shared/ui'
+import { BackLink, Badge, CategoryIcon, Pill, ProgressBar } from '../../../shared/ui'
 import { deadlineTone } from '../list/GroupBuyCard'
 import s from './GroupBuyDetail.module.css'
 import { ParticipationPanel } from '../../participation/ParticipationPanel'
 import { OrganizerActions } from './OrganizerActions'
 import { visibleActions } from './visibleActions'
-
-/** 앱 안에서 왔으면 뒤로(목록 조건·위치 유지), 주소로 바로 열었으면 목록으로 */
-function BackLink() {
-  const navigate = useNavigate()
-  const inApp = useCameFromApp()
-  return (
-    <Link
-      to="/"
-      aria-label="뒤로"
-      className={s.back}
-      onClick={(e) => {
-        if (inApp) {
-          e.preventDefault()
-          navigate(-1)
-        }
-      }}
-    >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-    </Link>
-  )
-}
 
 /** 서버 텍스트는 JSX 텍스트로만 렌더링한다(FR-010). nowMs는 불러온 시점. */
 export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
@@ -42,7 +20,7 @@ export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
   const [orgMessage, setOrgMessage] = useState<string | null>(null)
   return (
     <article className={s.page}>
-      <BackLink />
+      <BackLink to="/" label="뒤로" icon="back" />
       <div className={s.head}>
         <p className={s.kind}>
           <CategoryIcon category={d.category} size={44} />

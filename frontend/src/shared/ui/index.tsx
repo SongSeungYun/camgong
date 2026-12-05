@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode, type RefObject } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useCameFromApp } from '../lib/useCameFromApp'
 import { isKnownCategory, isKnownStatus, type KnownCategory, type KnownStatus } from '../api/types'
 import s from './ui.module.css'
 
@@ -224,4 +226,35 @@ export function ConfirmDialog({ open, title, message, confirmLabel = '확인', c
       </div>
     </div>
   )
+}
+
+const ICONS = {
+  back: <path d="m15 18-6-6 6-6" />,
+  close: <><path d="M6 6l12 12" /><path d="M18 6 6 18" /></>,
+}
+
+/** 위 왼쪽 뒤로·닫기. 앱 안에서 왔으면 뒤로(온 화면의 조건·위치 유지), 주소로 바로 열었으면 to로 */
+export function BackLink({ to, label, icon }: { to: string; label: string; icon: keyof typeof ICONS }) {
+  const navigate = useNavigate()
+  const inApp = useCameFromApp()
+  return (
+    <Link
+      to={to}
+      aria-label={label}
+      className={s.iconLink}
+      onClick={(e) => {
+        if (inApp) {
+          e.preventDefault()
+          navigate(-1)
+        }
+      }}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[icon]}</svg>
+    </Link>
+  )
+}
+
+/** 화면 제목 줄: 위 왼쪽 버튼 + h1 */
+export function TitleRow({ back, children }: { back: ReactNode; children: ReactNode }) {
+  return <div className={s.titleRow}>{back}<h1>{children}</h1></div>
 }

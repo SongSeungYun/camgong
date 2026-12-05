@@ -8,7 +8,7 @@ import type { GroupBuyDetail } from '../shared/api/types'
 import { toKstLocalInput } from '../shared/lib/time'
 import { routeId } from '../shared/lib/routeId'
 import { useCameFromApp } from '../shared/lib/useCameFromApp'
-import { Layout, StateView } from '../shared/ui'
+import { BackLink, Layout, StateView, TitleRow } from '../shared/ui'
 
 const valuesOf = (d: GroupBuyDetail): FormValues => ({
   ...EMPTY_VALUES,
@@ -36,7 +36,7 @@ export default function EditPage() {
   if (!Number.isInteger(id) || (q.error instanceof ApiError && q.error.status === 404)) return <Layout><p>찾을 수 없는 공구예요.</p><Link to="/">목록으로</Link></Layout>
   return (
     <Layout>
-      <h1>공구 수정</h1>
+      <TitleRow back={<BackLink to={`/groupbuys/${id}`} label="닫기" icon="close" />}>공구 수정</TitleRow>
       {/* 재조회가 실패해도 폼(입력값)을 언마운트하지 않는다 */}
       <StateView state={q.isPending ? 'loading' : q.isError && !q.data ? 'error' : 'ready'} onRetry={() => void q.refetch()}>
         {q.data && !q.data.isOrganizer && <><p>개설자만 쓸 수 있어요.</p>{back}</>}

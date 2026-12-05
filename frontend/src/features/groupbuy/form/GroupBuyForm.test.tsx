@@ -13,7 +13,7 @@ const inDays = (n: number) => toKstLocalInput(new Date(Date.now() + n * 86_400_0
 async function fillForm(over: Record<string, string> = {}) {
   const v = { title: '햇반 24개 공구', itemName: '햇반 210g', itemUrl: 'https://example.com/a', unitPrice: '1200', totalQuantity: '24', organizerQuantity: '9', deadline: inDays(2), openChatUrl: 'https://open.kakao.com/o/x', ...over }
   await userEvent.type(screen.getByLabelText('제목'), v.title)
-  await userEvent.selectOptions(screen.getByLabelText('카테고리'), 'FOOD')
+  await userEvent.click(screen.getByRole('radio', { name: '식품' })) // 카테고리는 라디오(design-v2 3.4)
   await userEvent.type(screen.getByLabelText('상품명'), v.itemName)
   await userEvent.type(screen.getByLabelText('구매처 링크'), v.itemUrl)
   await userEvent.type(screen.getByLabelText('개당 가격'), v.unitPrice)
@@ -344,5 +344,60 @@ describe('뒤로 가기는 다 쓴 폼으로 돌아가지 않는다 (design-v2 4
     expect(screen.getByRole('link', { name: '뒤로' }).getAttribute('href')).toBe('/')
     await userEvent.click(screen.getByRole('link', { name: '뒤로' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+})
+
+describe('공구 열기 화면 (design-v2 3.4)', () => {
+  const split = () => screen.queryByText(/를 다른 사람과 나눠요/)
+  async function setNumbers(price: string, total: string, mine: string) {
+    for (const [label, v] of [['개당 가격', price], ['총 수량', total], ['내 수량', mine]] as const) {
+      const el = screen.getByLabelText(label)
+      await userEvent.clear(el)
+      if (v) await userEvent.type(el, v)
+    }
+  }
+
+  test('계산 안내는 셋 다 1 이상 정수이고 내 수량 < 총 수량일 때만 보인다', async () => {
+    asOrganizer()
+    renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    expect(split()).toBeNull()
+    await setNumbers('1050', '24', '')
+    expect(split()).toBeNull() // 비었음
+    await setNumbers('1050', '24', '1.5')
+    expect(split()).toBeNull() // 정수 아님
+    await setNumbers('0', '24', '6')
+    expect(split()).toBeNull() // 1 미만
+    await setNumbers('1050', '24', '24')
+    expect(split()).toBeNull() // 내 수량 = 총 수량
+    await setNumbers('1050', '24', '23')
+    screen.getByText('나머지 1개를 다른 사람과 나눠요. 내 몫은 24,150원이에요.')
+    await setNumbers('1050', '24', '6')
+    screen.getByText('나머지 18개를 다른 사람과 나눠요. 내 몫은 6,300원이에요.')
+  })
+
+  test('카테고리는 "카테고리" 라디오 묶음이고 하단 탭 대신 닫기가 있다', async () => {
+    asOrganizer()
+    const { router } = renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    const group = screen.getByRole('radiogroup', { name: '카테고리' })
+    expect(within(group).getAllByRole('radio')).toHaveLength(6)
+    await userEvent.click(within(group).getByRole('radio', { name: '주방' }))
+    expect((within(group).getByRole('radio', { name: '주방' }) as HTMLInputElement).checked).toBe(true)
+    expect(screen.queryByRole('navigation', { name: '주 메뉴' })).toBeNull()
+    await userEvent.click(screen.getByRole('link', { name: '닫기' })) // 주소로 바로 열었으면 목록으로
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    await screen.findByRole('navigation', { name: '주 메뉴' })
+  })
+
+  test('수정 화면의 닫기: 주소로 바로 열었으면 상세로, 하단 탭 없음', async () => {
+    seedGroupBuy({ openChatUrl: 'https://open.kakao.com/o/abc' })
+    asOrganizer()
+    const { router } = renderApp('/groupbuys/1/edit')
+    await screen.findByRole('heading', { name: '공구 수정' })
+    expect(screen.queryByRole('navigation', { name: '주 메뉴' })).toBeNull()
+    await waitFor(() => expect((screen.getByRole('radio', { name: '식품' }) as HTMLInputElement).checked).toBe(true))
+    await userEvent.click(screen.getByRole('link', { name: '닫기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/groupbuys/1'))
   })
 })
