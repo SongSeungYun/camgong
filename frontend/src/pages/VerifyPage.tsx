@@ -9,7 +9,7 @@ import { useState } from 'react'
 import { ApiError } from '../shared/api/client'
 import { errorMessage } from '../shared/lib/errorMessage'
 import { applyServerErrors } from '../shared/lib/formErrors'
-import { Button, Layout, TextField } from '../shared/ui'
+import { Button, Card, Layout, TextField } from '../shared/ui'
 
 // 개인정보 수집·이용 안내문 버전. 안내문이 바뀌면 같이 올린다. (안내문 문구와 버전은 초안: 사용자가 확정한다)
 const CONSENT_VERSION = 'v1'
@@ -78,7 +78,8 @@ export default function VerifyPage() {
     <Layout>
       <h1>이메일 인증</h1>
       <p>사용할 이름과 비밀번호를 정해 가입을 마쳐요.</p>
-      <form noValidate onSubmit={handleSubmit((f) => { setTopErrors([]); setAlready(false); m.mutate(f) })}>
+      <Card>
+        <form noValidate onSubmit={handleSubmit((f) => { setTopErrors([]); setAlready(false); m.mutate(f) })}>
         <TextField label="표시 이름" autoComplete="nickname" error={errors.displayName?.message} {...register('displayName')} />
         <p>2~20자. 다른 사람에게 보이는 이름이에요.</p>
         <TextField label="비밀번호" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
@@ -95,6 +96,7 @@ export default function VerifyPage() {
         {already && <p><Link to="/login">로그인하러 가기</Link></p>}
         <Button type="submit" pending={m.isPending}>인증 완료하기</Button>
       </form>
+      </Card>
     </Layout>
   )
 }

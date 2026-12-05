@@ -258,3 +258,8 @@ export function BackLink({ to, label, icon }: { to: string; label: string; icon:
 export function TitleRow({ back, children }: { back: ReactNode; children: ReactNode }) {
   return <div className={s.titleRow}>{back}<h1>{children}</h1></div>
 }
+
+/** 흰 카드(design-v2 3.5): 폼·안내 묶음. 안의 역할 없는 글(안내)은 작은 보조 글자로 보인다 */
+export function Card({ children, className, ...rest }: ComponentProps<'section'>) {
+  return <section {...rest} className={[s.card, className].filter(Boolean).join(' ')}>{children}</section>
+}

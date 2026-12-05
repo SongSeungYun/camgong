@@ -7,7 +7,7 @@ import { useSession } from '../features/auth/session'
 import { ApiError } from '../shared/api/client'
 import { applyServerErrors } from '../shared/lib/formErrors'
 import { errorMessage } from '../shared/lib/errorMessage'
-import { Button, Layout, TextField } from '../shared/ui'
+import { Button, Card, Layout, TextField } from '../shared/ui'
 
 const TOKEN_CODES = ['TOKEN_USED', 'TOKEN_EXPIRED', 'INVALID_TOKEN']
 
@@ -57,7 +57,8 @@ export default function PasswordResetConfirmPage() {
     <Layout>
       <h1>새 비밀번호 정하기</h1>
       <p>바꾸면 모든 기기에서 로그아웃돼요. 새 비밀번호로 다시 로그인해 주세요.</p>
-      <form
+      <Card>
+        <form
         noValidate
         onSubmit={handleSubmit((f) => {
           setTopErrors([])
@@ -71,6 +72,7 @@ export default function PasswordResetConfirmPage() {
         {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
         <Button type="submit" pending={m.isPending}>비밀번호 바꾸기</Button>
       </form>
+      </Card>
     </Layout>
   )
 }

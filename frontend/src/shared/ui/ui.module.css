@@ -56,3 +56,15 @@
 /* 화면 제목 줄: 닫기 + h1 */
 .titleRow { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
 .titleRow h1 { margin: 0; font-size: 1.5rem; }
+/* 흰 카드: 폼·안내 묶음 */
+.card {
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 24px; padding: 20px;
+  margin: 0 0 var(--space-4); display: flex; flex-direction: column; gap: var(--space-2);
+}
+.card > form { display: flex; flex-direction: column; gap: var(--space-2); }
+.card p { margin: 0; }
+.card form > p:not([role]) { font-size: 13px; color: var(--color-muted); margin-top: -8px; }
+.card h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 19px; }
+.card details { font-size: var(--font-small); }
+.card summary { min-height: var(--touch); display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+input[type='checkbox'] { accent-color: var(--color-link); width: 20px; height: 20px; }

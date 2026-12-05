@@ -284,3 +284,13 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     expect(JSON.stringify({ ...sessionStorage })).not.toContain('secret-pass-99')
   })
 })
+
+test('design-v2 3.5: 로그인 화면의 인증 메일 다시 받기는 처음엔 접혀 있다', async () => {
+  renderApp('/login')
+  const summary = await screen.findByText('가입했는데 아직 인증 전이라면 인증 메일 다시 받기')
+  const details = summary.closest('details')!
+  expect(details.open).toBe(false)
+  await userEvent.click(summary)
+  expect(details.open).toBe(true)
+  screen.getByRole('button', { name: '인증 메일 다시 받기' })
+})
