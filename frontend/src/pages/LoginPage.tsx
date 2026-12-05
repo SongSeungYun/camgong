@@ -8,7 +8,7 @@ import { useSession } from '../features/auth/session'
 import { ApiError } from '../shared/api/client'
 import { errorMessage } from '../shared/lib/errorMessage'
 import { useArrivalNotice } from '../shared/lib/useArrivalNotice'
-import { Button, Layout, TextField } from '../shared/ui'
+import { Button, Card, Layout, TextField } from '../shared/ui'
 
 interface Form {
   email: string
@@ -31,22 +31,27 @@ export default function LoginPage() {
       <h1>로그인</h1>
       {notice && <p role="status" tabIndex={-1} ref={noticeRef}>{notice}</p>}
       {expired && <p role="status">로그인이 필요해요. 입력하던 내용은 저장되지 않아요.</p>}
-      <form noValidate onSubmit={handleSubmit((f) => m.mutate(f))}>
-        <TextField label="이메일" type="email" autoComplete="email" {...register('email')} />
-        <TextField label="비밀번호" type="password" autoComplete="current-password" {...register('password')} />
-        {failText && <p role="alert">{failText}</p>}
-        <Button type="submit" pending={m.isPending}>로그인</Button>
-      </form>
+      <Card>
+        <form noValidate onSubmit={handleSubmit((f) => m.mutate(f))}>
+          <TextField label="이메일" type="email" autoComplete="email" {...register('email')} />
+          <TextField label="비밀번호" type="password" autoComplete="current-password" {...register('password')} />
+          {failText && <p role="alert">{failText}</p>}
+          <Button type="submit" pending={m.isPending}>로그인</Button>
+        </form>
+      </Card>
       <p>
         <Link to="/password-reset">비밀번호를 잊었어요</Link>
       </p>
       <p>
         <Link to="/signup">가입하기</Link>
       </p>
-      <section aria-label="인증 메일">
-        <p>가입했는데 아직 인증 전이라면 인증 메일 다시 받기</p>
-        <ResendBox initialEmail={watch('email')} />
-      </section>
+      {/* 자주 쓰지 않아 접어 둔다(design-v2 3.5) */}
+      <Card aria-label="인증 메일">
+        <details>
+          <summary>가입했는데 아직 인증 전이라면 인증 메일 다시 받기</summary>
+          <ResendBox initialEmail={watch('email')} />
+        </details>
+      </Card>
     </Layout>
   )
 }

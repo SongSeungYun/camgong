@@ -1,31 +1,77 @@
 .page { max-width: var(--read-width); margin: 0 auto; padding: var(--space-4); }
 .button {
-  min-height: var(--touch); padding: 0 var(--space-4); border: 1px solid var(--color-primary);
-  border-radius: var(--radius); background: var(--color-primary); color: var(--color-primary-text);
-  font: inherit; cursor: pointer;
+  min-height: var(--touch); padding: 0 var(--space-4); border: 1px solid var(--color-border);
+  border-radius: var(--radius); background: var(--color-surface); color: var(--color-text);
+  font: inherit; font-weight: 700; cursor: pointer;
 }
-.button.secondary { background: var(--color-bg); color: var(--color-primary); }
+/* 주 버튼: 노란 바탕, 아래 단색 4px 그림자(흐린 그림자·그라데이션 없음). 폰에서는 가로를 꽉 채운다 */
+.button.primary {
+  min-height: 54px; border: 0; border-radius: var(--radius-button); background: var(--color-primary);
+  color: var(--color-primary-text); box-shadow: 0 4px 0 var(--color-primary-shadow); margin-bottom: 4px;
+}
+@media (max-width: 640px) { .button.primary { width: 100%; } }
 .button[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
-.field { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); }
-.field label { font-size: var(--font-small); color: var(--color-muted); }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--space-4); }
+.field label { font-size: var(--font-small); font-weight: 500; }
 .field input, .field select, .field textarea {
-  min-height: var(--touch); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border);
-  border-radius: var(--radius); font: inherit; width: 100%;
+  min-height: 50px; padding: var(--space-2) 14px; border: 1px solid var(--color-input-border);
+  border-radius: var(--radius); background: var(--color-input-bg); color: var(--color-text);
+  font: inherit; width: 100%;
 }
+.field p { margin: 0; font-size: 13px; color: var(--color-muted); }
 .field [aria-invalid='true'] { border-color: var(--color-danger); }
-.error { color: var(--color-danger); font-size: var(--font-small); margin: 0; }
-.badge {
-  display: inline-block; padding: 2px var(--space-2); border-radius: 999px; background: var(--color-surface);
-  border: 1px solid var(--color-border); font-size: var(--font-small);
+.field .error, .error { color: var(--color-danger); font-size: var(--font-small); margin: 0; }
+.pill {
+  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--pill-neutral-bg); color: var(--pill-neutral-text);
 }
-.progress { height: 8px; background: var(--color-surface); border-radius: 999px; overflow: hidden; }
-.progress > div { height: 100%; background: var(--color-primary); }
+.warm { background: var(--pill-warm-bg); color: var(--pill-warm-text); }
+.soon { background: var(--pill-soon-bg); color: var(--pill-soon-text); }
+.green { background: var(--pill-green-bg); color: var(--pill-green-text); }
+.progress { height: 10px; background: var(--color-track); border-radius: 5px; overflow: hidden; }
+.progress > div { height: 100%; background: var(--color-primary); border-radius: 5px; }
+.cat { flex-shrink: 0; width: 48px; height: 48px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; background: var(--cat-etc); }
+.FOOD { background: var(--cat-food); }
+.DAILY { background: var(--cat-daily); }
+.KITCHEN { background: var(--cat-kitchen); }
+.HEALTH_BEAUTY { background: var(--cat-health-beauty); }
+.STATIONERY { background: var(--cat-stationery); }
+.cat.selected { background: var(--color-primary); }
 .state { padding: var(--space-6) var(--space-4); text-align: center; color: var(--color-muted); }
 .backdrop {
-  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); display: flex; align-items: center;
+  position: fixed; inset: 0; z-index: 10; background: rgba(46, 36, 25, 0.45); display: flex; align-items: center;
   justify-content: center; padding: var(--space-4);
 }
-.dialog { background: var(--color-bg); border-radius: var(--radius); padding: var(--space-4); max-width: 360px; width: 100%; max-height: 100%; overflow-y: auto; } /* 낮은 화면에서도 안을 스크롤해 버튼까지 닿게 */
+.dialog { background: var(--color-surface); border-radius: 24px; padding: 20px; max-width: 360px; width: 100%; max-height: 100%; overflow-y: auto; } /* 낮은 화면에서도 안을 스크롤해 버튼까지 닿게 */
+.dialog h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; margin: 0 0 var(--space-2); }
 .actions { display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-4); }
+.actions > * { flex: 1; width: auto; }
 
 .page:focus { outline: none; }
+/* 위 왼쪽 뒤로·닫기 */
+.iconLink {
+  flex-shrink: 0; width: var(--touch); height: var(--touch); border-radius: 16px; background: var(--color-surface);
+  border: 1px solid var(--color-border); display: inline-flex; align-items: center; justify-content: center; color: var(--color-text);
+}
+/* 화면 제목 줄: 닫기 + h1 */
+.titleRow { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.titleRow h1 { margin: 0; font-size: 1.5rem; }
+/* 흰 카드: 폼·안내 묶음 */
+.card {
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 24px; padding: 20px;
+  margin: 0 0 var(--space-4); display: flex; flex-direction: column; gap: var(--space-2);
+}
+.card > form { display: flex; flex-direction: column; gap: var(--space-2); }
+.card p { margin: 0; }
+.card form > p:not([role]) { font-size: 13px; color: var(--color-muted); margin-top: -8px; }
+.card h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 19px; }
+.card details { font-size: var(--font-small); }
+.card summary { min-height: var(--touch); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); cursor: pointer; font-weight: 700; list-style: none; }
+/* 기본 펼침 표시는 숨기고(겹치지 않게) 오른쪽에 화살표(글자 아님, 읽히지 않음)를 그려 펼치면 위로 돌린다. 카드 안 모든 접기에 같이 쓴다 */
+.card summary::-webkit-details-marker { display: none; }
+.card summary::after {
+  content: ''; flex-shrink: 0; width: 8px; height: 8px; margin: 0 4px 4px 0;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.card details[open] > summary::after { margin: 4px 4px 0 0; transform: rotate(-135deg); }
+input[type='checkbox'] { accent-color: var(--color-link); width: 20px; height: 20px; }

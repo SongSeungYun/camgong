@@ -66,7 +66,7 @@ test('서버 필드 오류 뒤 포커스는 화면 순서상 첫 오류 필드�
   await page.getByRole('link', { name: '공구 열기' }).click()
   const kst = new Date(Date.now() + 2 * 86_400_000 + 9 * 3_600_000).toISOString().slice(0, 16)
   await page.getByLabel('제목').fill('포커스 시험')
-  await page.getByLabel('카테고리').selectOption('FOOD')
+  await page.getByRole('radio', { name: '식품' }).check() // 카테고리는 라디오(design-v2 3.4)
   await page.getByLabel('상품명').fill('상품')
   await page.getByLabel('구매처 링크').fill('http://insecure.example.com')
   await page.getByLabel('개당 가격').fill('1200')

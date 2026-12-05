@@ -7,7 +7,7 @@ import { ApiError } from '../shared/api/client'
 import { applyServerErrors } from '../shared/lib/formErrors'
 import { errorMessage } from '../shared/lib/errorMessage'
 import { remainingText } from '../shared/lib/time'
-import { Button, Layout, TextField } from '../shared/ui'
+import { Button, Card, Layout, TextField } from '../shared/ui'
 
 /** 011 재설정 요청. 응답은 가입 여부와 무관하게 같다(안내도 "가입한 학교 메일이면"). 로그인 없이 쓴다 */
 export default function PasswordResetPage() {
@@ -36,11 +36,13 @@ export default function PasswordResetPage() {
     <Layout>
       <h1>비밀번호 재설정</h1>
       <p>가입한 학교 이메일을 넣으면 새 비밀번호를 정하는 링크를 보내요.</p>
-      <form noValidate onSubmit={handleSubmit((f) => { setTopErrors([]); setSent(null); m.mutate(f.email.trim()) })}>
-        <TextField label="이메일" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
-        <Button type="submit" pending={m.isPending} disabled={sameEmail}>재설정 링크 받기</Button>
-      </form>
+      <Card>
+        <form noValidate onSubmit={handleSubmit((f) => { setTopErrors([]); setSent(null); m.mutate(f.email.trim()) })}>
+          <TextField label="이메일" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+          {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
+          <Button type="submit" pending={m.isPending} disabled={sameEmail}>재설정 링크 받기</Button>
+        </form>
+      </Card>
       <p role="status">
         {sent && '가입한 학교 메일이면 재설정 링크를 보냈어요. 1시간 안에 열어 주세요.'}
         {sameEmail && ` ${remainingText(sent.retryAt, now)}이라 아직 다시 요청할 수 없어요.`}

@@ -1,0 +1,27 @@
+/* 공구 열기·수정(design-v2 3.4): 4묶음 카드 */
+.form { display: flex; flex-direction: column; gap: 14px; }
+.group {
+  margin: 0; padding: 20px; border: 1px solid var(--color-border); border-radius: 24px; background: var(--color-surface);
+  display: flex; flex-direction: column; gap: var(--space-2); min-width: 0;
+}
+.group legend { float: left; width: 100%; padding: 0; margin-bottom: var(--space-2); font-family: var(--font-display); font-size: 19px; }
+.group > div { margin-bottom: 0; }
+.group p { margin: 0; }
+.hint { font-size: 13px; color: var(--color-muted); margin-top: -4px !important; }
+.label { font-size: var(--font-small); font-weight: 500; }
+.cats { display: flex; flex-direction: column; gap: var(--space-2); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  position: relative; min-height: var(--touch); padding: 0 12px 0 8px; display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg); color: var(--color-muted);
+  font-size: var(--font-small); cursor: pointer;
+}
+.pill[data-checked='true'] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); font-weight: 700; }
+/* 라디오는 알약 전체를 덮어 눌리게 하고 보이지 않게(스크린리더·키보드는 그대로) */
+.pill input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pill:has(input:focus-visible) { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.split { font-size: var(--font-small); color: var(--pill-green-text); background: var(--pill-green-bg); border-radius: var(--radius); padding: 12px 14px; }
+.notes { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--font-small); color: var(--color-muted); }
+.notes p { margin: 0; }
+.error { color: var(--color-danger); font-size: var(--font-small); margin: 0; }

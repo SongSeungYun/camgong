@@ -1,17 +1,47 @@
-.card { display: block; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); color: inherit; text-decoration: none; min-height: var(--touch); }
-.top { display: flex; justify-content: space-between; gap: var(--space-2); align-items: center; }
-.title { margin: var(--space-1) 0; font-size: var(--font-base); overflow-wrap: anywhere; }
-.meta { color: var(--color-muted); font-size: var(--font-small); margin: var(--space-1) 0; overflow-wrap: anywhere; }
-.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
-.chip { min-height: var(--touch); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-bg); font: inherit; cursor: pointer; }
-.chip[aria-pressed='true'], .chip[aria-selected='true'] { background: var(--color-primary); color: var(--color-primary-text); border-color: var(--color-primary); }
+/* 목록 카드(design-v2 3.2): 카테고리 아이콘 | 알약·제목·상품·막대·남은 수량 */
+.card { display: flex; gap: 14px; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); color: inherit; text-decoration: none; }
+.body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.title { margin: 0; font-size: var(--font-base); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.meta { color: var(--color-muted); font-size: 13px; overflow-wrap: anywhere; }
+.body > [role='progressbar'] { margin-top: 6px; }
+.count { font-size: 13px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 검색 칸 + 필터 버튼 */
+.searchRow { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
+.search {
+  flex: 1; min-width: 0; height: 48px; display: flex; align-items: center; gap: var(--space-2); padding: 0 14px;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; color: var(--color-muted);
+}
+.search:focus-within { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; font: inherit; color: var(--color-text); }
+.search input::placeholder { color: var(--color-muted); }
+.filterButton {
+  flex-shrink: 0; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; color: var(--color-text);
+}
+.filterButton[aria-expanded='true'] { background: var(--color-primary); border-color: var(--color-primary); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+/* 카테고리 타일: 가로 스크롤 */
+.cats { display: flex; gap: 6px; overflow-x: auto; margin: 0 calc(-1 * var(--space-4)) 18px; padding: 0 var(--space-4) 4px; scrollbar-width: none; }
+.cat {
+  flex-shrink: 0; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0;
+  border: 0; background: transparent; font: inherit; font-size: 12px; color: var(--color-muted); cursor: pointer;
+}
+.cat[aria-pressed='true'] { color: var(--color-text); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.chip { min-height: var(--touch); padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); font: inherit; font-weight: 700; cursor: pointer; }
+.chip[aria-pressed='true'], .chip[aria-selected='true'] { background: var(--color-primary); color: var(--color-primary-text); border-color: var(--color-primary); }
 .more { margin: var(--space-4) auto; display: block; }
 /* 009 학교 검색(콤보박스): 입력칸은 shared/ui의 .field와 같은 모양 */
-.school { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); position: relative; }
-.school label { font-size: var(--font-small); color: var(--color-muted); }
-.school input { min-height: var(--touch); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); font: inherit; width: 100%; }
-.options { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg); }
+.school { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--space-4); position: relative; }
+.school label { font-size: var(--font-small); font-weight: 500; }
+.school input { min-height: 50px; padding: var(--space-2) 14px; border: 1px solid var(--color-input-border); border-radius: var(--radius); background: var(--color-input-bg); color: var(--color-text); font: inherit; width: 100%; }
+.options { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
 .option { min-height: var(--touch); display: flex; align-items: center; padding: 0 var(--space-3); cursor: pointer; overflow-wrap: anywhere; }
 .option[aria-selected='true'] { background: var(--color-primary); color: var(--color-primary-text); }
+.pageTitle { margin: var(--space-2) 0 var(--space-1); }
+.scope { margin: 0 0 var(--space-3); font-size: 13px; color: var(--color-muted); }
+.school p { margin: 0; }
+.current { margin: 0 0 10px; font-family: var(--font-display); font-size: 19px; }

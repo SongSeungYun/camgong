@@ -7,7 +7,8 @@ import { ApiError } from '../shared/api/client'
 import type { GroupBuyDetail } from '../shared/api/types'
 import { toKstLocalInput } from '../shared/lib/time'
 import { routeId } from '../shared/lib/routeId'
-import { Layout, StateView } from '../shared/ui'
+import { useCameFromApp } from '../shared/lib/useCameFromApp'
+import { BackLink, Layout, StateView, TitleRow } from '../shared/ui'
 
 const valuesOf = (d: GroupBuyDetail): FormValues => ({
   ...EMPTY_VALUES,
@@ -29,12 +30,13 @@ export default function EditPage() {
   const q = useGroupBuyDetail(id)
   const update = useUpdateGroupBuy(id)
   const navigate = useNavigate()
+  const inApp = useCameFromApp()
   const back = <Link to={`/groupbuys/${id}`}>상세로</Link>
 
   if (!Number.isInteger(id) || (q.error instanceof ApiError && q.error.status === 404)) return <Layout><p>찾을 수 없는 공구예요.</p><Link to="/">목록으로</Link></Layout>
   return (
     <Layout>
-      <h1>공구 수정</h1>
+      <TitleRow back={<BackLink to={`/groupbuys/${id}`} label="닫기" icon="close" />}>공구 수정</TitleRow>
       {/* 재조회가 실패해도 폼(입력값)을 언마운트하지 않는다 */}
       <StateView state={q.isPending ? 'loading' : q.isError && !q.data ? 'error' : 'ready'} onRetry={() => void q.refetch()}>
         {q.data && !q.data.isOrganizer && <><p>개설자만 쓸 수 있어요.</p>{back}</>}
@@ -54,7 +56,9 @@ export default function EditPage() {
             }
             onSubmit={async (body) => {
               await update.mutateAsync(body)
-              navigate(`/groupbuys/${id}`)
+              // 상세에서 왔으면 그 기록으로 돌아가 뒤로 가기가 수정 폼을 다시 열지 않게 한다
+              if (inApp) navigate(-1)
+              else navigate(`/groupbuys/${id}`, { replace: true })
             }}
           />
         )}

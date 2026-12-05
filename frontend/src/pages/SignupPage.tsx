@@ -8,7 +8,7 @@ import { ApiError } from '../shared/api/client'
 import { applyServerErrors } from '../shared/lib/formErrors'
 import { errorMessage } from '../shared/lib/errorMessage'
 import { remainingText } from '../shared/lib/time'
-import { Button, Layout, TextField } from '../shared/ui'
+import { Button, Card, Layout, TextField } from '../shared/ui'
 
 interface Form {
   email: string
@@ -34,14 +34,16 @@ export default function SignupPage() {
   return (
     <Layout>
       <h1>가입</h1>
-      <form noValidate onSubmit={handleSubmit((f) => { setTopErrors([]); setAlready(false); m.mutate(f) })}>
-        <TextField label="이메일" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <p>대학 메일(ac.kr 등)로만 가입할 수 있어요.</p>
-        <p>이름과 비밀번호는 메일의 링크를 열었을 때 정해요.</p>
-        {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
-        {already && <p><Link to="/login">로그인하러 가기</Link></p>}
-        <Button type="submit" pending={m.isPending}>가입하기</Button>
-      </form>
+      <Card>
+        <form noValidate onSubmit={handleSubmit((f) => { setTopErrors([]); setAlready(false); m.mutate(f) })}>
+          <TextField label="이메일" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+          <p>대학 메일(ac.kr 등)로만 가입할 수 있어요.</p>
+          <p>이름과 비밀번호는 메일의 링크를 열었을 때 정해요.</p>
+          {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
+          {already && <p><Link to="/login">로그인하러 가기</Link></p>}
+          <Button type="submit" pending={m.isPending}>가입하기</Button>
+        </form>
+      </Card>
       <p>이미 계정이 있나요? <Link to="/login">로그인</Link></p>
     </Layout>
   )

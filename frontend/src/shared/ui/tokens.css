@@ -1,12 +1,43 @@
+/* Jua: 로고·화면 제목·큰 숫자 같은 고정 문구에만(design-v2 2.3). 회원이 쓴 글(공구 제목)에는 쓰지 않는다.
+   원본 2.1MB라 KS X 1001 한글 2350자 + ASCII만 남긴 부분 파일이다(라이선스 OFL.txt 같이 둔다).
+   구글 폰트 서버에서 받지 않는다: 방문자 IP가 구글로 가면 처리방침에 없는 국외 이전이 된다. */
+@font-face {
+  font-family: 'Jua';
+  src: url('./fonts/Jua-subset.woff2') format('woff2');
+  font-display: swap;
+}
 :root {
-  --color-bg: #ffffff;
-  --color-surface: #f5f7fa;
-  --color-text: #1a1d21;
-  --color-muted: #5b6573;
-  --color-primary: #2563eb;
-  --color-primary-text: #ffffff;
+  --color-bg: #fff8ee;
+  --color-surface: #ffffff; /* 카드, 하단 탭·바 */
+  --color-input-bg: #fffcf7;
+  --color-text: #2e2419;
+  --color-muted: #75654f;
+  --color-primary: #ffc043;
+  --color-primary-text: #2e2419;
+  --color-primary-shadow: #e8a920;
+  --color-track: #f6eedf;
+  --color-link: #8a5a00;
   --color-danger: #c62828;
-  --color-border: #d5dbe3;
+  --color-border: #f2e6d4;
+  --color-input-border: #eadcc8;
+  --color-badge: #c2410c;
+  --color-badge-text: #ffffff;
+  /* 알약: 마감 여유 / 곧 마감(24시간 안) / 모집 중·내 수량 / 그 밖 상태 */
+  --pill-warm-bg: #fff1d6;
+  --pill-warm-text: #8a5a00;
+  --pill-soon-bg: #fde2d9;
+  --pill-soon-text: #b23b17;
+  --pill-green-bg: #e3f0dc;
+  --pill-green-text: #3d5a32;
+  --pill-neutral-bg: #efe8dd;
+  --pill-neutral-text: #2e2419;
+  /* 카테고리 아이콘 바탕 */
+  --cat-food: #ffe9c7;
+  --cat-daily: #e3f0dc;
+  --cat-kitchen: #fce3da;
+  --cat-health-beauty: #f8e1ec;
+  --cat-stationery: #e2e9f8;
+  --cat-etc: #efe8dd;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -14,7 +45,11 @@
   --space-6: 24px;
   --font-base: 16px;
   --font-small: 14px;
-  --radius: 8px;
+  --font-body: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-display: 'Jua', var(--font-body);
+  --radius: 14px; /* 입력칸·작은 버튼 */
+  --radius-button: 18px; /* 주 버튼 */
+  --radius-card: 20px;
   --touch: 44px;
   --read-width: 640px;
 }
@@ -24,7 +59,8 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   overflow-wrap: anywhere; /* 공백 없는 긴 제목·이름도 줄바꿈 */
-  font: var(--font-base) / 1.5 system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font: var(--font-base) / 1.5 var(--font-body);
 }
-a { color: var(--color-primary); }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 1.625rem; line-height: 1.3; }
+a { color: var(--color-link); }
 img, video { max-width: 100%; }

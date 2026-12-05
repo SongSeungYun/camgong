@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { mockState } from '../../../mocks/state'
 import { server } from '../../../mocks/server'
 import { toKstLocalInput } from '../../../shared/lib/time'
@@ -13,7 +13,7 @@ const inDays = (n: number) => toKstLocalInput(new Date(Date.now() + n * 86_400_0
 async function fillForm(over: Record<string, string> = {}) {
   const v = { title: '햇반 24개 공구', itemName: '햇반 210g', itemUrl: 'https://example.com/a', unitPrice: '1200', totalQuantity: '24', organizerQuantity: '9', deadline: inDays(2), openChatUrl: 'https://open.kakao.com/o/x', ...over }
   await userEvent.type(screen.getByLabelText('제목'), v.title)
-  await userEvent.selectOptions(screen.getByLabelText('카테고리'), 'FOOD')
+  await userEvent.click(screen.getByRole('radio', { name: '식품' })) // 카테고리는 라디오(design-v2 3.4)
   await userEvent.type(screen.getByLabelText('상품명'), v.itemName)
   await userEvent.type(screen.getByLabelText('구매처 링크'), v.itemUrl)
   await userEvent.type(screen.getByLabelText('개당 가격'), v.unitPrice)
@@ -287,5 +287,129 @@ describe('취소·권한', () => {
     await screen.findByRole('heading', { name: '햇반 24개 공구' })
     expect(screen.queryByRole('link', { name: '수정' })).toBeNull()
     expect(screen.queryByRole('button', { name: '공구 취소' })).toBeNull()
+  })
+})
+
+describe('뒤로 가기는 다 쓴 폼으로 돌아가지 않는다 (design-v2 4단계 검수 2)', () => {
+  test('목록 → 공구 열기 → 만들기 → 상세에서 뒤로 = 목록', async () => {
+    asOrganizer()
+    const { router } = renderApp('/')
+    await screen.findByRole('heading', { name: '우리 학교 공구' })
+    await router.navigate('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    await fillForm()
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await screen.findByRole('heading', { name: '햇반 24개 공구' })
+    await userEvent.click(screen.getByRole('link', { name: '뒤로' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  test('목록 → 상세 → 수정 → 저장 → 상세에서 뒤로 = 목록', async () => {
+    seedGroupBuy({ openChatUrl: 'https://open.kakao.com/o/abc' })
+    asOrganizer()
+    const { router } = renderApp('/')
+    await screen.findByRole('heading', { name: '우리 학교 공구' })
+    await router.navigate('/groupbuys/1')
+    await screen.findByRole('heading', { name: '햇반 24개 공구' })
+    await router.navigate('/groupbuys/1/edit')
+    const title = await screen.findByLabelText('제목')
+    await waitFor(() => expect((title as HTMLInputElement).value).toBe('햇반 24개 공구'))
+    await userEvent.clear(title)
+    await userEvent.type(title, '햇반 고친 공구')
+    await userEvent.click(screen.getByRole('button', { name: '수정 저장' }))
+    await screen.findByRole('heading', { name: '햇반 고친 공구' })
+    expect(router.state.location.pathname).toBe('/groupbuys/1')
+    await userEvent.click(screen.getByRole('link', { name: '뒤로' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  test('새 탭에서 연 공구 열기(첫 기록) → 만들기 → 뒤로 = 목록 (replace는 idx를 그대로 두고 key만 바꾼다)', async () => {
+    asOrganizer()
+    vi.spyOn(window.history, 'state', 'get').mockReturnValue({ idx: 0 }) // 브라우저의 첫 기록
+    onTestFinished(() => { vi.restoreAllMocks() })
+    const { router } = renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    await fillForm()
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await screen.findByRole('heading', { name: '햇반 24개 공구' })
+    await userEvent.click(screen.getByRole('link', { name: '뒤로' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  test('주소로 바로 연 상세의 뒤로는 목록으로 간다', async () => {
+    seedGroupBuy()
+    asOrganizer()
+    const { router } = renderApp('/groupbuys/1')
+    await screen.findByRole('heading', { name: '햇반 24개 공구' })
+    expect(screen.getByRole('link', { name: '뒤로' }).getAttribute('href')).toBe('/')
+    await userEvent.click(screen.getByRole('link', { name: '뒤로' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+})
+
+describe('공구 열기 화면 (design-v2 3.4)', () => {
+  const split = () => screen.queryByText(/를 다른 사람과 나눠요/)
+  async function setNumbers(price: string, total: string, mine: string) {
+    for (const [label, v] of [['개당 가격', price], ['총 수량', total], ['내 수량', mine]] as const) {
+      const el = screen.getByLabelText(label)
+      await userEvent.clear(el)
+      if (v) await userEvent.type(el, v)
+    }
+  }
+
+  test('계산 안내는 셋 다 1 이상 정수이고 내 수량 < 총 수량일 때만 보인다', async () => {
+    asOrganizer()
+    renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    expect(split()).toBeNull()
+    await setNumbers('1050', '24', '')
+    expect(split()).toBeNull() // 비었음
+    await setNumbers('1050', '24', '1.5')
+    expect(split()).toBeNull() // 정수 아님
+    await setNumbers('0', '24', '6')
+    expect(split()).toBeNull() // 1 미만
+    await setNumbers('1050', '24', '24')
+    expect(split()).toBeNull() // 내 수량 = 총 수량
+    await setNumbers('1050', '24', '23')
+    screen.getByText('나머지 1개를 다른 사람과 나눠요.')
+    await setNumbers('1050', '24', '6')
+    screen.getByText('나머지 18개를 다른 사람과 나눠요.')
+  })
+
+  test('카테고리는 "카테고리" 라디오 묶음이고 하단 탭 대신 닫기가 있다', async () => {
+    asOrganizer()
+    const { router } = renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    const group = screen.getByRole('radiogroup', { name: '카테고리' })
+    expect(within(group).getAllByRole('radio')).toHaveLength(6)
+    await userEvent.click(within(group).getByRole('radio', { name: '주방' }))
+    expect((within(group).getByRole('radio', { name: '주방' }) as HTMLInputElement).checked).toBe(true)
+    expect(screen.queryByRole('navigation', { name: '주 메뉴' })).toBeNull()
+    await userEvent.click(screen.getByRole('link', { name: '닫기' })) // 주소로 바로 열었으면 목록으로
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    await screen.findByRole('navigation', { name: '주 메뉴' })
+  })
+
+  test('수정 화면의 닫기: 주소로 바로 열었으면 상세로, 하단 탭 없음', async () => {
+    seedGroupBuy({ openChatUrl: 'https://open.kakao.com/o/abc' })
+    asOrganizer()
+    const { router } = renderApp('/groupbuys/1/edit')
+    await screen.findByRole('heading', { name: '공구 수정' })
+    expect(screen.queryByRole('navigation', { name: '주 메뉴' })).toBeNull()
+    await waitFor(() => expect((screen.getByRole('radio', { name: '식품' }) as HTMLInputElement).checked).toBe(true))
+    await userEvent.click(screen.getByRole('link', { name: '닫기' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/groupbuys/1'))
+  })
+
+  test('카테고리가 첫 서버 오류면 포커스가 첫 라디오로 간다(라디오는 setError의 shouldFocus로 안 간다)', async () => {
+    asOrganizer()
+    server.use(http.post('/api/groupbuys', () => HttpResponse.json({ type: 'about:blank', title: 'Bad Request', status: 400, errors: [{ field: 'category', message: '카테고리를 선택해 주세요' }] }, { status: 400 })))
+    renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    await userEvent.type(screen.getByLabelText('제목'), '카테고리 없음')
+    fireEvent.change(screen.getByLabelText('마감 (한국 시각)'), { target: { value: inDays(2) } }) // 마감이 비면 요청 전에 막힌다
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await screen.findByText('카테고리를 선택해 주세요')
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('radio', { name: '식품' })))
   })
 })

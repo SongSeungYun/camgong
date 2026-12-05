@@ -47,7 +47,7 @@ test('실서버: 가입 → 개설 → 참여 → 체크표 → 알림, 취소·
   // 폼: 틀린 값 → 필드별 오류(서버 400 포함) → 입력값 유지
   await page.getByRole('link', { name: '공구 열기' }).click()
   await page.getByLabel('제목').fill('UI 통합 공구')
-  await page.getByLabel('카테고리').selectOption('FOOD')
+  await page.getByRole('radio', { name: '식품' }).check() // 카테고리는 라디오(design-v2 3.4)
   await page.getByLabel('상품명').fill('햇반')
   await page.getByLabel('구매처 링크').fill('http://insecure.example.com')
   await page.getByLabel('개당 가격').fill('0')

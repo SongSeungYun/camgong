@@ -96,6 +96,7 @@ describe('학교 범위 목록 (009)', () => {
     server.use(http.get('/api/groupbuys', ({ request }) => void (sent = new URL(request.url).searchParams.get('school'))))
     renderApp('/?school=snu.ac.kr')
     await screen.findByText('우리 학교 · school.ac.kr')
+    screen.getByRole('heading', { name: '우리 학교 공구' }) // design-v2 3.2: 로그인 제목
     expect(screen.queryByRole('combobox', { name: '학교 검색' })).toBeNull()
     expect(screen.queryByText(/선택한 학교/)).toBeNull()
     await waitFor(() => expect(sent).toBeNull())
@@ -261,7 +262,7 @@ describe('학교 범위 목록 (009)', () => {
     server.use(http.get('/api/auth/me', () => new HttpResponse(null, { status: 503 }), { once: true }))
     renderApp('/')
     await userEvent.click(await screen.findByRole('button', { name: '로그인 다시 확인' }))
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     await screen.findByText('우리 학교 · school.ac.kr')
   })
 })

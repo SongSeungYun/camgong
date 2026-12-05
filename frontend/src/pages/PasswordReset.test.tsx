@@ -74,11 +74,11 @@ describe('새 비밀번호 정하기 (011)', () => {
     const token = await resetToken()
     mockState.sessionMemberId = 1
     const { router } = renderApp(`/password-reset/confirm?token=${token}`)
-    await screen.findByRole('button', { name: '로그아웃' })
+    await screen.findByRole('link', { name: /^알림/ })
     await fill('new-password-1')
     await screen.findByText(NOTICE)
     expect(router.state.location.pathname).toBe('/login')
-    expect(screen.queryByRole('button', { name: '로그아웃' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^알림/ })).toBeNull()
   })
 
   test('두 칸이 다르면 보내지 않고 확인 칸 옆에 안내', async () => {

@@ -49,11 +49,12 @@ export default function ListPage() {
 
   return (
     <Layout>
-      <h1>공구 목록</h1>
+      <h1 className={s.pageTitle}>{mySchool !== null ? '우리 학교 공구' : '공구 목록'}</h1>
       {notice && <p role="status" tabIndex={-1} ref={noticeRef}>{notice}</p>}
-      {mySchool !== null && <p>우리 학교 · {mySchool}</p>}
-      {anonymous && <SchoolSearch selected={params.school} onSelect={(school) => setParams({ school })} />}
-      <ListFilters params={params} qInput={qInput} onQ={setQInput} onChange={setParams} />
+      {mySchool !== null && <p className={s.scope}>우리 학교 · {mySchool}</p>}
+      <ListFilters params={params} qInput={qInput} onQ={setQInput} onChange={setParams}>
+        {anonymous && <SchoolSearch selected={params.school} onSelect={(school) => setParams({ school })} />}
+      </ListFilters>
       <StateView
         state={state}
         onRetry={mismatch ? fix : () => void q.refetch()}

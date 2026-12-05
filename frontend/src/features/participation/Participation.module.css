@@ -1,0 +1,9 @@
+/* 상세 하단 바 안의 참여 영역(design-v2 3.3) */
+.summary { font-size: 13px; color: var(--color-muted); }
+.form { display: flex; flex-direction: column; gap: var(--space-2); }
+.form p { margin: 0; }
+.form > button { width: 100%; }
+/* 수량 −/+: 라벨이 있는 칸 아래쪽에 버튼을 맞춘다 */
+.stepper { display: flex; align-items: flex-end; gap: var(--space-2); }
+.stepper > div { flex: 1; margin-bottom: 0; }
+.stepper > button { width: 50px; min-height: 50px; padding: 0; font-size: 20px; }

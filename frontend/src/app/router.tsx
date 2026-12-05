@@ -1,27 +1,32 @@
 import type { ComponentType } from 'react'
-import { Link, Outlet, ScrollRestoration, useRouteError, type RouteObject } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useMatch, useRouteError, type RouteObject } from 'react-router'
 import { Layout, StateView } from '../shared/ui'
-import { Header } from './Header'
+import { BottomNav, Header } from './Header'
 import { RequireAuth } from './RequireAuth'
 import s from './Footer.module.css'
 
 const page = (load: () => Promise<{ default: ComponentType }>): RouteObject['lazy'] => async () => ({ Component: (await load()).default })
 
 function Root() {
+  // 상세는 자기 하단 바(design-v2 3.3), 공구 열기·수정은 위 닫기 버튼을 써서 하단 탭을 숨긴다
+  const detailOrNew = useMatch('/groupbuys/:id')
+  const edit = useMatch('/groupbuys/:id/edit')
+  const nav = !detailOrNew && !edit
   return (
     <>
       <Header />
       <Outlet />
-      <Footer />
+      <Footer withNav={nav} />
+      {nav && <BottomNav />}
       <ScrollRestoration />
     </>
   )
 }
 
 /** 모든 화면 아래. 처리방침 링크는 다른 고지와 구분되게 굵게 둔다(시행령 제31조 제2항, 작성지침) */
-function Footer() {
+function Footer({ withNav }: { withNav?: boolean }) {
   return (
-    <footer className={s.footer}>
+    <footer className={withNav ? `${s.footer} ${s.withNav}` : s.footer}>
       <Link to="/privacy" className={s.privacy}>개인정보 처리방침</Link>
     </footer>
   )

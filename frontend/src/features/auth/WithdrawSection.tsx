@@ -3,7 +3,7 @@ import { startTransition, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../../shared/api/client'
 import { errorMessage } from '../../shared/lib/errorMessage'
-import { Button, ConfirmDialog, TextField } from '../../shared/ui'
+import { Button, Card, ConfirmDialog, TextField } from '../../shared/ui'
 import { withdraw, type WithdrawBlocker } from './api'
 import { useSession } from './session'
 
@@ -78,7 +78,7 @@ export function WithdrawSection() {
   }
 
   return (
-    <section aria-labelledby={`${id}-h`}>
+    <Card aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`}>탈퇴</h2>
       <Facts />
       <p>탈퇴는 되돌릴 수 없어요.</p>
@@ -128,6 +128,6 @@ export function WithdrawSection() {
         </form>
         {formError && <p role="alert">{formError}</p>}
       </ConfirmDialog>
-    </section>
+    </Card>
   )
 }
