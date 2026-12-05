@@ -5,6 +5,7 @@ import { errorMessage } from '../../shared/lib/errorMessage'
 import { amount, formatWon } from '../../shared/lib/money'
 import { Button, ConfirmDialog, TextField } from '../../shared/ui'
 import { visibleActions } from '../groupbuy/detail/visibleActions'
+import s from './Participation.module.css'
 import { useChangeQuantity, useJoin, useLeave } from './useParticipation'
 
 type Mode = 'join' | 'change'
@@ -29,6 +30,8 @@ export function ParticipationPanel({ d }: { d: GroupBuyDetail }) {
   }
   return (
     <>
+      {/* "남은"이 아니라 "남음": 상세 현황의 "남은 N개"와 글자가 겹치지 않게 */}
+      {v.join && mode !== 'join' && <p className={s.summary}>{`개당 ${formatWon(d.unitPrice)} · ${d.remainingQuantity}개 남음`}</p>}
       {v.join && mode !== 'join' && <Button onClick={() => open('join')}>참여하기</Button>}
       {v.changeParticipation && mode !== 'change' && <Button variant="secondary" onClick={() => open('change')}>수량 변경</Button>}
       {v.changeParticipation && <Button variant="secondary" onClick={() => { setMessage(null); setLeaving(true) }}>참여 취소</Button>}
@@ -67,6 +70,9 @@ function QuantityForm({ mode, d, onDone, onMessage }: { mode: Mode; d: GroupBuyD
   const max = mode === 'join' ? d.remainingQuantity : d.remainingQuantity + mine
   const q = Number(text)
   const valid = text.trim() !== '' && Number.isInteger(q) && q >= 1 && q <= max
+  // −/+: 수량 칸 검사와 같은 범위(1~max)를 넘지 않는다. 비었거나 정수가 아니면 0에서 시작
+  const base = text.trim() !== '' && Number.isInteger(q) ? q : 0
+  const step = (delta: number) => setText(String(Math.min(max, Math.max(1, base + delta))))
   const submitLabel = mode === 'join' ? '참여 신청' : '수량 변경 저장'
 
   const submit = () => {
@@ -88,8 +94,12 @@ function QuantityForm({ mode, d, onDone, onMessage }: { mode: Mode; d: GroupBuyD
   }
 
   return (
-    <form noValidate style={{ flexBasis: '100%' }} onSubmit={(e) => { e.preventDefault(); if (valid && !needsReconfirm && !m.isPending) submit() }}>
-      <TextField label="수량" autoFocus type="number" inputMode="numeric" min={1} max={max} value={text} onChange={(e) => setText(e.target.value)} />
+    <form noValidate className={s.form} onSubmit={(e) => { e.preventDefault(); if (valid && !needsReconfirm && !m.isPending) submit() }}>
+      <div className={s.stepper}>
+        <Button variant="secondary" aria-label="1개 줄이기" disabled={base <= 1} onClick={() => step(-1)}>−</Button>
+        <TextField label="수량" autoFocus type="number" inputMode="numeric" min={1} max={max} value={text} onChange={(e) => setText(e.target.value)} />
+        <Button variant="secondary" aria-label="1개 늘리기" disabled={base >= max} onClick={() => step(1)}>+</Button>
+      </div>
       {text.trim() !== '' && !valid && <p>{mode === 'join' ? `남은 수량(${max}개) 이하로 입력해 주세요.` : `최대 ${max}개까지 입력할 수 있어요.`}</p>}
       <p>개당 {formatWon(price)}</p>
       <p>{`내 부담 금액 ${valid ? formatWon(amount(price, q)) : '-'}`}</p>

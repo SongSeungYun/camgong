@@ -81,7 +81,7 @@ describe('로그인·보호 라우트', () => {
     mockState.sessionMemberId = 1
     const { router, client } = renderApp('/groupbuys/1')
     await screen.findByRole('heading', { name: '햇반 24개 공구' })
-    await userEvent.click(screen.getByRole('link', { name: '내 활동' })) // 로그아웃은 내 활동 아래(design-v2 3.1)
+    await router.navigate('/me') // 로그아웃은 내 활동 아래(design-v2 3.1), 상세엔 하단 탭이 없다(3.3)
     await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
     await screen.findByRole('heading', { name: '로그인' })
     expect(client.getQueryCache().getAll()).toHaveLength(0)

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { Link, Outlet, ScrollRestoration, useRouteError, type RouteObject } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useMatch, useRouteError, type RouteObject } from 'react-router'
 import { Layout, StateView } from '../shared/ui'
 import { BottomNav, Header } from './Header'
 import { RequireAuth } from './RequireAuth'
@@ -8,12 +8,15 @@ import s from './Footer.module.css'
 const page = (load: () => Promise<{ default: ComponentType }>): RouteObject['lazy'] => async () => ({ Component: (await load()).default })
 
 function Root() {
+  // 상세는 하단 탭 대신 자기 하단 바를 쓴다(design-v2 3.3). /groupbuys/new는 같은 모양이라 따로 뺀다
+  const detail = useMatch('/groupbuys/:id')
+  const nav = !detail || detail.params.id === 'new'
   return (
     <>
       <Header />
       <Outlet />
-      <Footer withNav />
-      <BottomNav />
+      <Footer withNav={nav} />
+      {nav && <BottomNav />}
       <ScrollRestoration />
     </>
   )

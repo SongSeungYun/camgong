@@ -222,4 +222,36 @@ describe('참여 (US4)', () => {
     await screen.findByText('모집 실패')
     for (const n of ['참여하기', '수량 변경', '참여 취소']) expect(screen.queryByRole('button', { name: n })).toBeNull()
   })
+
+  test('design-v2: −/+는 1~남은 수량(변경이면 내 수량+남은 수량)을 넘지 않고 끝에서 비활성', async () => {
+    asOutsider()
+    renderApp('/groupbuys/1')
+    await screen.findByText('개당 1,200원 · 15개 남음') // 참여 전 바의 요약
+    await openJoin()
+    const minus = screen.getByRole('button', { name: '1개 줄이기' })
+    const plus = screen.getByRole('button', { name: '1개 늘리기' })
+    expect(minus.getAttribute('aria-disabled')).toBe('true') // 비어 있음
+    await userEvent.click(plus)
+    expect(qty().value).toBe('1')
+    expect(minus.getAttribute('aria-disabled')).toBe('true')
+    await typeQty('15')
+    expect(plus.getAttribute('aria-disabled')).toBe('true')
+    await userEvent.click(plus)
+    expect(qty().value).toBe('15')
+    await typeQty('40') // 범위 밖에서 −는 끝(15)으로 돌아온다
+    await userEvent.click(minus)
+    expect(qty().value).toBe('15')
+  })
+
+  test('design-v2: 수량 변경의 + 끝은 내 수량 + 남은 수량', async () => {
+    seedGroupBuy()
+    mockState.sessionMemberId = 2 // 6개 참여 중, 남은 15
+    renderApp('/groupbuys/1')
+    await userEvent.click(await screen.findByRole('button', { name: '수량 변경' }))
+    await typeQty('20')
+    const plus = screen.getByRole('button', { name: '1개 늘리기' })
+    await userEvent.click(plus)
+    expect(qty().value).toBe('21')
+    expect(plus.getAttribute('aria-disabled')).toBe('true')
+  })
 })
