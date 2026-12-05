@@ -371,9 +371,9 @@ describe('공구 열기 화면 (design-v2 3.4)', () => {
     await setNumbers('1050', '24', '24')
     expect(split()).toBeNull() // 내 수량 = 총 수량
     await setNumbers('1050', '24', '23')
-    screen.getByText('나머지 1개를 다른 사람과 나눠요. 내 몫은 24,150원이에요.')
+    screen.getByText('나머지 1개를 다른 사람과 나눠요.')
     await setNumbers('1050', '24', '6')
-    screen.getByText('나머지 18개를 다른 사람과 나눠요. 내 몫은 6,300원이에요.')
+    screen.getByText('나머지 18개를 다른 사람과 나눠요.')
   })
 
   test('카테고리는 "카테고리" 라디오 묶음이고 하단 탭 대신 닫기가 있다', async () => {
@@ -399,5 +399,17 @@ describe('공구 열기 화면 (design-v2 3.4)', () => {
     await waitFor(() => expect((screen.getByRole('radio', { name: '식품' }) as HTMLInputElement).checked).toBe(true))
     await userEvent.click(screen.getByRole('link', { name: '닫기' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/groupbuys/1'))
+  })
+
+  test('카테고리가 첫 서버 오류면 포커스가 첫 라디오로 간다(라디오는 setError의 shouldFocus로 안 간다)', async () => {
+    asOrganizer()
+    server.use(http.post('/api/groupbuys', () => HttpResponse.json({ type: 'about:blank', title: 'Bad Request', status: 400, errors: [{ field: 'category', message: '카테고리를 선택해 주세요' }] }, { status: 400 })))
+    renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    await userEvent.type(screen.getByLabelText('제목'), '카테고리 없음')
+    fireEvent.change(screen.getByLabelText('마감 (한국 시각)'), { target: { value: inDays(2) } }) // 마감이 비면 요청 전에 막힌다
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await screen.findByText('카테고리를 선택해 주세요')
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('radio', { name: '식품' })))
   })
 })

@@ -22,7 +22,7 @@ interface Props {
 
 /** 개설·수정 공용 폼. 범위는 안내용이고 최종 판단은 서버 응답이다(FR-024). */
 export function GroupBuyForm({ submitLabel, defaultValues = EMPTY_VALUES, notes, originalDeadline, onSubmit }: Props) {
-  const { register, handleSubmit, setError, watch, formState: { errors, isSubmitting } } = useForm<FormValues>({ defaultValues })
+  const { register, handleSubmit, setError, setFocus, watch, formState: { errors, isSubmitting } } = useForm<FormValues>({ defaultValues })
   const [topErrors, setTopErrors] = useState<string[]>([])
 
   const price = Number(watch('unitPrice'))
@@ -44,7 +44,7 @@ export function GroupBuyForm({ submitLabel, defaultValues = EMPTY_VALUES, notes,
       if (originalDeadline && v.deadline === toKstLocalInput(originalDeadline)) body.deadline = originalDeadline
       await onSubmit(body)
     } catch (e) {
-      setTopErrors(e instanceof ApiError ? applyServerErrors(e, setError, FORM_FIELDS) : [errorMessage(new ApiError(0))])
+      setTopErrors(e instanceof ApiError ? applyServerErrors(e, setError, FORM_FIELDS, setFocus) : [errorMessage(new ApiError(0))])
     }
   })
 
@@ -82,7 +82,8 @@ export function GroupBuyForm({ submitLabel, defaultValues = EMPTY_VALUES, notes,
         </div>
         <p className={s.hint}>1 이상, 총 수량보다 적게(2~1,000개 중)</p>
         <p>{`내 부담 금액 ${preview}`}</p>
-        {split && <p className={s.split}>{`나머지 ${total - qty}개를 다른 사람과 나눠요. 내 몫은 ${formatWon(amount(price, qty))}이에요.`}</p>}
+        {/* 금액은 바로 위 "내 부담 금액" 줄에 있어 안내에는 넣지 않는다 */}
+        {split && <p className={s.split}>{`나머지 ${total - qty}개를 다른 사람과 나눠요.`}</p>}
       </fieldset>
 
       <fieldset className={s.group}>
