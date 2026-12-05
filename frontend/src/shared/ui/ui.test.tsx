@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import { Badge, Button, ConfirmDialog, StateView, TextField } from '.'
+import { Badge, Button, CategoryIcon, ConfirmDialog, StateView, TextField } from '.'
 
 // 네이티브 disabled는 포커스를 잃게 해(키보드 사용자가 body로 튕김) aria-disabled + 클릭 무시로 막는다
 test('Button은 pending·disabled 동안 aria-disabled이고 포커스를 유지하며 클릭(제출 포함)을 무시한다', async () => {
@@ -41,6 +41,13 @@ test('Badge는 알 수 없는 status도 일반 표시', () => {
   render(<><Badge status="OPEN" /><Badge status="WHATEVER" /></>)
   screen.getByText('모집 중')
   screen.getByText('알 수 없음')
+})
+
+test('CategoryIcon은 장식이라 읽히지 않고, 알 수 없는 카테고리도 그린다', () => {
+  const { container } = render(<><CategoryIcon category="FOOD" /><CategoryIcon category="WHATEVER" /></>)
+  const tiles = container.querySelectorAll('[aria-hidden="true"]')
+  expect(tiles).toHaveLength(2)
+  expect(tiles[1]!.querySelector('svg circle')).not.toBeNull() // 기타 모양
 })
 
 test('StateView는 로딩·빈·오류(다시 시도)·정상을 구분한다', async () => {

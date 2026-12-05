@@ -18,9 +18,18 @@ test.each([
   ['color-text', 'color-surface'],
   ['color-muted', 'color-bg'],
   ['color-muted', 'color-surface'],
-  ['color-primary', 'color-bg'], // 링크
-  ['color-primary-text', 'color-primary'], // 기본 버튼
+  ['color-text', 'color-input-bg'],
+  ['color-muted', 'color-input-bg'],
+  ['color-link', 'color-bg'], // 링크(design-v2: 주 색이 노랑이라 링크 색을 따로 둔다)
+  ['color-link', 'color-surface'],
+  ['color-primary-text', 'color-primary'], // 기본 버튼, 선택된 카테고리
   ['color-danger', 'color-bg'],
+  ['color-danger', 'color-surface'],
+  ['color-badge-text', 'color-badge'], // 알림 배지
+  ['pill-warm-text', 'pill-warm-bg'],
+  ['pill-soon-text', 'pill-soon-bg'],
+  ['pill-green-text', 'pill-green-bg'],
+  ['pill-neutral-text', 'pill-neutral-bg'],
 ])('%s on %s ≥ 4.5', (fg, bg) => {
   expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5)
 })

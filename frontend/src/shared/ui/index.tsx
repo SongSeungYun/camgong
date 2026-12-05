@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode, type RefObject } from 'react'
-import { isKnownStatus, type KnownStatus } from '../api/types'
+import { isKnownCategory, isKnownStatus, type KnownCategory, type KnownStatus } from '../api/types'
 import s from './ui.module.css'
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -13,7 +13,7 @@ type ButtonProps = ComponentProps<'button'> & { variant?: 'primary' | 'secondary
  * 네이티브 disabled는 포커스를 잃게 해(키보드 사용자가 body로 튕김) aria-disabled로 표시한다.
  */
 export function Button({ variant = 'primary', pending = false, disabled, className, onClick, ...rest }: ButtonProps) {
-  const cls = [s.button, variant === 'secondary' && s.secondary, className].filter(Boolean).join(' ')
+  const cls = [s.button, variant === 'primary' && s.primary, className].filter(Boolean).join(' ')
   const off = disabled || pending
   return (
     <button
@@ -77,9 +77,35 @@ const STATUS_LABELS: Record<KnownStatus, string> = {
   FAILED: '모집 실패',
 }
 
+/** 작은 둥근 표시. warm: 마감까지 여유, soon: 곧 마감(24시간 안), green: 모집 중·내 수량 */
+export function Pill({ tone = 'neutral', children }: { tone?: 'neutral' | 'warm' | 'soon' | 'green'; children: ReactNode }) {
+  return <span className={[s.pill, tone !== 'neutral' && s[tone]].filter(Boolean).join(' ')}>{children}</span>
+}
+
 /** 서버 status를 그대로 뱃지로. 알 수 없는 값은 일반 표시(FR-008). */
 export function Badge({ status }: { status: string }) {
-  return <span className={s.badge}>{isKnownStatus(status) ? STATUS_LABELS[status] : '알 수 없음'}</span>
+  return <Pill tone={status === 'OPEN' ? 'green' : 'neutral'}>{isKnownStatus(status) ? STATUS_LABELS[status] : '알 수 없음'}</Pill>
+}
+
+// 시안 B의 선 아이콘. 알 수 없는 카테고리는 기타 모양
+const CATEGORY_ICONS: Record<KnownCategory | 'ALL', ReactNode> = {
+  ALL: <g strokeLinejoin="round"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></g>,
+  FOOD: <g strokeLinecap="round" strokeLinejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0z" /><path d="M9 7c0-1.5 1-2 1-3.5" /><path d="M14 7c0-1.5 1-2 1-3.5" /></g>,
+  DAILY: <g strokeLinejoin="round"><rect x="5" y="4" width="14" height="16" rx="4" /><circle cx="12" cy="12" r="3" /></g>,
+  KITCHEN: <g strokeLinecap="round" strokeLinejoin="round"><path d="M7 3v7a2 2 0 0 0 4 0V3" /><path d="M9 12v9" /><path d="M17 3c-2 0-3 3-3 6s1 4 3 4v8" /></g>,
+  HEALTH_BEAUTY: <path strokeLinejoin="round" d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />,
+  STATIONERY: <g strokeLinecap="round" strokeLinejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z" /><path d="m14 6 3 3" /></g>,
+  ETC: <g fill="currentColor" stroke="none"><circle cx="6" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18" cy="12" r="1.6" /></g>,
+}
+
+/** 카테고리 아이콘 타일(장식). 이름은 옆 글자가 맡는다. category='ALL'은 목록 필터의 "전체" */
+export function CategoryIcon({ category, selected, size = 48 }: { category: string; selected?: boolean; size?: number }) {
+  const key = category === 'ALL' || isKnownCategory(category) ? category : 'ETC'
+  return (
+    <span className={[s.cat, s[key], selected && s.selected].filter(Boolean).join(' ')} style={{ width: size, height: size }} aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">{CATEGORY_ICONS[key]}</svg>
+    </span>
+  )
 }
 
 export function ProgressBar({ value, max }: { value: number; max: number }) {

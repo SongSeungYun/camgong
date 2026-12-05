@@ -19,7 +19,7 @@ export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
   const [orgMessage, setOrgMessage] = useState<string | null>(null)
   return (
     <article>
-      <h1>{d.title}</h1>
+      <h1 className={s.title}>{d.title}</h1>
       <p><Badge status={d.status} /> {categoryLabel(d.category)}</p>
       {d.description && <p className={s.desc}>{d.description}</p>}
       <div className={s.facts}>
