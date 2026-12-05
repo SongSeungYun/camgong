@@ -85,7 +85,7 @@ describe('로그인·보호 라우트', () => {
     await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
     await screen.findByRole('heading', { name: '로그인' })
     expect(client.getQueryCache().getAll()).toHaveLength(0)
-    await router.navigate(-1)
+    await router.navigate(-2) // /me를 건너 상세 기록으로
     await screen.findByRole('heading', { name: '로그인' })
     expect(screen.queryByText('햇반 24개 공구')).toBeNull()
   })

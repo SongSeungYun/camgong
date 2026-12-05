@@ -9,7 +9,8 @@ export default function CreatePage() {
   return (
     <Layout>
       <h1>공구 열기</h1>
-      <GroupBuyForm submitLabel="공구 열기" onSubmit={async (body) => navigate(`/groupbuys/${(await create.mutateAsync(body)).id}`)} />
+      {/* replace: 상세에서 뒤로 가면 다 쓴 폼이 아니라 온 곳으로 */}
+      <GroupBuyForm submitLabel="공구 열기" onSubmit={async (body) => navigate(`/groupbuys/${(await create.mutateAsync(body)).id}`, { replace: true })} />
     </Layout>
   )
 }
