@@ -156,14 +156,14 @@
 
 ## Phase 6: 관제탑 (문서)
 
-- [ ] T024 `docs/domain.md`의 I7과 상태 전이 표를 고친다(plan 결정 1).
-- [ ] T025 `specs/008-frontend-web/contracts/ui-api-map.md`를 고친다.
+- [x] T024 `docs/domain.md`의 I7과 상태 전이 표를 고친다(plan 결정 1).
+- [x] T025 `specs/008-frontend-web/contracts/ui-api-map.md`를 고친다.
   - 화면과 API를 잇는 표에 운영 API 4개를 더한다.
   - 3절 문구표에 `ACCOUNT_BLOCKED`, `OPERATOR_ONLY`, `CANNOT_BLOCK_SELF`, `ORGANIZER_WITHDRAWN`, `MEMBER_NOT_FOUND`와 내림 알림 문구를 더한다.
-- [ ] T026 처리방침과 동의문을 고친다(plan 결정 9).
+- [x] T026 처리방침과 동의문을 고친다(plan 결정 9).
   - `docs/privacy-policy-v1.md`
   - `docs/consent-v1.md`는 한 줄만 고친다.
-- [ ] T027 `docs/deploy-checklist.md`를 고친다.
+- [x] T027 `docs/deploy-checklist.md`를 고친다.
   - 환경변수 표에 `OPERATOR_EMAIL`을 더한다.
   - 7.1-6 복구 뒤 할 일에 "최근 7일 신고를 다시 본다"를 더한다(plan 결정 10).
 

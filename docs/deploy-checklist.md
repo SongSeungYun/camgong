@@ -45,13 +45,14 @@
 | `RESET_LINK_BASE_URL` | `http://localhost:5173/password-reset/confirm?token=` | **반드시 설정** | 011. 빠뜨리면 재설정 메일 링크가 localhost를 가리킨다. 예: `https://<도메인>/password-reset/confirm?token=` |
 | `COOKIE_SECURE` | `true` | 기본값 유지 | HTTPS 배포 전제. local 프로필만 false |
 | `ALLOWED_ORIGINS` | 빈 값 | 배포 형태에 따라 (아래 3) | 쉼표로 여러 개 |
+| `OPERATOR_EMAIL` | 빈 값 | 운영자 회원의 학교 메일 | 015. 비어 있으면 운영자가 없다(운영 API는 모두 403, 나머지 기능은 그대로). 대소문자·공백은 로그인과 같이 정규화한다. 그 회원이 탈퇴하면 자동으로 운영자가 아니게 된다. 바꾸면 백엔드를 다시 띄운다 |
 
 ### 2.1 Gmail SMTP (2026-11-18 결정)
 
 - 서비스 전용 Gmail 계정을 새로 만드는 걸 추천한다(개인 주소가 보낸 사람으로 보이지 않게). 2단계 인증을 켠 뒤 앱 비밀번호를 만든다.
 - 환경변수: `SPRING_MAIL_HOST=smtp.gmail.com`, `SPRING_MAIL_PORT=587`, `SPRING_MAIL_USERNAME=<그 Gmail 주소>`, `SPRING_MAIL_PASSWORD=<앱 비밀번호>`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true`.
 - 일반 Gmail은 하루 발송 수 제한이 있다(정확한 값은 확인 못 함). 기숙사 규모 가입 메일에는 충분할 것으로 본다.
-- 실제 발송은 아직 해 보지 않았다.
+- 실제 발송은 2026-12-05 운영 서버 가입 시험에서 처음 했고, 메일 수신과 `/verify` 링크, 가입 완료까지 확인했다.
 
 프로필: 운영은 프로필 없이(기본) 띄운다. `local`은 쿠키 Secure를 끄고 메일을 로그로만 남기므로 운영에서 쓰지 않는다.
 
@@ -82,8 +83,8 @@
 ## 6. 배포 직후 확인 순서
 
 1. 기동 로그에 `DatabaseSettingsCheck` 오류가 없는지 본다.
-2. 학교 메일로 가입 → 실제 메일 수신 → 링크가 운영 도메인 `/verify`로 열림 → 가입 완료. **실제 SMTP 발송은 아직 한 번도 안 해 봤다.**
-3. 로그인 쿠키에 `Secure`·`HttpOnly`가 붙었는지 본다.
+2. 학교 메일로 가입 → 실제 메일 수신 → 링크가 운영 도메인 `/verify`로 열림 → 가입 완료. 2026-12-05 운영 서버에서 통과했다.
+3. 로그인 쿠키에 `Secure`·`HttpOnly`가 붙었는지 본다(2026-12-05 확인).
 4. 개설 → 다른 계정으로 참여 → 상세 확인(쓰기 요청이 403 아님).
 5. 다른 Origin으로 쓰기 요청 → 403.
 6. 폰에서 홈 화면 추가(PWA).
@@ -95,42 +96,46 @@
 - **서버**: **결정(2026-11-24): Vultr 서울, Cloud Compute(Regular Performance) 1 vCPU·1GB·25GB SSD 월 $5, Ubuntu 26.04 LTS(2026-11-25 생성, 지원 2031-04까지).** 확인함: 위치 Seoul, `Ubuntu 26.04.1 LTS`, 루트 디스크 23G(6.1G 사용), 공인 IPv4가 `enp1s0`에 바로 붙음, Auto Backups Not Enabled, SSH 키 접속(방화벽 그룹 `camgong`). 처음 실수로 만든 Atlanta·26.10 서버는 지웠고, 월 청구 $5를 확인했다(2026-11-25 사용자). 메모리가 모자라면 같은 서버를 2GB(월 $10)로 올린다(Vultr는 올리기만 되고 내리기는 안 된다). Vultr 자동 백업은 쓰지 않는다(보관 위치·기간 확인 못 함, 백업은 아래 덤프로). 버린 후보: Azure for Students(2026-11-23 골랐으나 학교 메일 인증 뒤 "무료 계정 자격 없음"으로 거절, 새 Microsoft 계정도 같음, 원인 확인 못 함), AWS Lightsail 2GB 월 $12(기존 계정이라 새 계정 크레딧 대상 아님), Oracle 무료(2026년 춘천 A1 비활성·유휴 회수), 네이버 Micro(디스크 10GB, 공인 IP 별도).
   - **1GB 메모리**: 로컬 MySQL 컨테이너가 기본 설정으로 531MB를 쓴다(2026-11-23). 013에서 한도를 정하고 로컬 측정을 통과했다(2026-11-25, 백엔드 PR #37 `9f25801`).
     - 한도: mysql 288m(`deploy/mysql/camgong.cnf`), backend 460m(JVM 힙 224m 고정), web 128m. 합은 876m다.
-    - 서버에 스왑 2GB를 붙이고, 이미지는 서버 밖에서 빌드한다.
+    - 스왑은 Vultr 이미지에 2.3GB(`/swapfile`)가 이미 있어서 그대로 쓴다(2026-12-05). 이미지는 서버 밖에서 빌드한다.
     - 측정 기록은 `docs/benchmarks/one-gb-server.md`에 있다. 서버에서 할 확인은 7.1-4-1이다.
   - **포트**: Vultr 방화벽 그룹으로 연다. 인바운드는 80·443(TCP)·443(UDP)과 SSH 22(내 IP만). 서버 안의 ufw는 Docker가 연 포트를 막지 못하므로(Docker가 iptables 규칙을 직접 넣는다) 방화벽 그룹이 기준이다. Vultr는 바깥으로 나가는 25만 막고 587(Gmail SMTP)은 막지 않는다.
 - **도메인**: 1년 단위로 하나 산다. HTTPS가 있어야 PWA 설치가 된다. 2026-11-22 조회: `camgong.com`·`camgong.co.kr`은 이미 남이 등록했고, `camgong.kr`·`camgong.app`은 비어 있다. 관제탑 추천은 Cloudflare에서 `camgong.app`(첫해 약 $8.20, 갱신 약 $14.20, 가격은 비공식 집계 기준이라 결제 화면에서 확인). Cloudflare Registrar는 Cloudflare DNS를 써야 한다. Caddy가 인증서를 받게 레코드는 프록시 끔(DNS only)으로 둔다. `.kr`은 카페24·가비아에서 첫해 약 1.5만원·갱신 약 2.2~2.4만원이고, 국내 주소가 필요하며 whois에 이름·주소가 공개된다(비공개 서비스 필요). **결정(2026-11-23): 가비아에서 `camgong.app` 구매.** `.env`의 `DOMAIN=camgong.app`. 유료 SSL 인증서는 사지 않는다(Caddy가 Let's Encrypt로 받는다). 가비아 DNS 관리툴에 `camgong.app` A 레코드(호스트 `@`, TTL 600)를 Vultr 서버 IP로 넣었다(2026-11-25, 가비아 네임서버 3개와 1.1.1.1·8.8.8.8에서 조회 확인). AAAA·`www`는 없다. 가비아 부가서비스(포워딩·파킹·도메인 연결)는 .app이라 쓸 수 없고 쓰지 않는다. 자동 갱신과 whois 정보 비공개는 사용자가 가비아에서 확인한다(확인 못 함).
-- **백업**: DB가 서버 한 대에만 있으므로 백업 없이 열지 않는다. 매일 `mysqldump`를 서버 디스크에 두고(7.1-5), **운영자 맥이 매일 내려받아 서버 밖에 둔다**(2026-11-26 사용자 선택 "열기 전, 맥으로 받기", `specs/014-offsite-backup`). 서버 자동 스냅샷은 쓰지 않는다. 복구를 한 번 해 본다. **어느 쪽이든 7일이 지나면 지워지게 한다**(동의문 "백업과 인증 메일 발송 기록에서는 7일 안에 지워집니다", 2026-11-19 사용자 "7일"). 서버 스냅샷과 서버 디스크 덤프(7.1-5)를 같이 쓰면 스냅샷 안에 최대 7일 된 덤프가 들어가 약 13일 남는다. 스냅샷을 켜면 덤프 디렉터리를 빼거나 둘 중 하나만 쓴다.
+- **백업**: DB가 서버 한 대에만 있으므로 백업 없이 열지 않는다. 매일 `mysqldump`를 서버 디스크에 두고(7.1-5), **운영자 맥이 매일 내려받아 서버 밖에 둔다**(2026-11-26 사용자 선택 "열기 전, 맥으로 받기", `specs/014-offsite-backup`). 서버 자동 스냅샷은 쓰지 않는다. 복구를 한 번 해 본다(로컬에서만 했다. 실서버 복구는 아직 안 했다). **어느 쪽이든 7일이 지나면 지워지게 한다**(동의문 "백업과 인증 메일 발송 기록에서는 7일 안에 지워집니다", 2026-11-19 사용자 "7일"). 서버 스냅샷과 서버 디스크 덤프(7.1-5)를 같이 쓰면 스냅샷 안에 최대 7일 된 덤프가 들어가 약 13일 남는다. 스냅샷을 켜면 덤프 디렉터리를 빼거나 둘 중 하나만 쓴다.
 - Gmail SMTP는 587 포트를 쓴다. Vultr는 587을 막지 않는다(위 서버 항목).
 - 결정되면 `Dockerfile`·`compose.yaml`·`Caddyfile`은 작업 세션이 만들고 관제탑이 검수한다. 시크릿은 서버의 `.env`에만 둔다.
 
 ### 7.1 운영 절차 (`deploy/`, 2026-11-19 백엔드 세션 초안 반영)
 
-1. 서버 준비(처음 한 번, 사용자가 SSH로 한다). 방화벽 그룹과 DNS A 레코드는 이미 됐다(7). 아래 명령은 서버에서 돌려 보지 않았다(확인 못 함).
+1. 서버 준비(처음 한 번, 사용자가 SSH로 한다). 방화벽 그룹과 DNS A 레코드는 이미 됐다(7). 2026-12-05 실서버에서 했고, 아래는 실제로 한 대로 고친 것이다.
    - 시간대: `sudo timedatectl set-timezone Asia/Seoul` → `timedatectl`로 확인한다. 클라우드 이미지는 보통 UTC라 그대로 두면 crontab의 04:00(7.1-5)이 한국 13:00이 된다. 맥 내려받기(7.2, 05:00)가 서버 백업 뒤에 돌게 맞춘다. 컨테이너와 앱의 시간(UTC 저장)은 바뀌지 않는다.
    - 스왑 2GB(013 plan 결정 3):
-     - 먼저 `swapon --show`로 이미 있는지 본다.
+     - 먼저 `swapon --show`로 이미 있는지 본다. 실서버(Vultr 이미지)에는 2.3GB `/swapfile`이 이미 있었고 `/etc/fstab`에도 줄이 있었다. 있으면 만들기를 건너뛴다.
      - 없으면 `sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab`.
-     - 그다음 `echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-camgong.conf && sudo sysctl --system`.
-     - `free -m`의 Swap이 약 2047인지 본다. Docker를 띄우기 전의 `free -m` used 값도 적어 둔다(OS 몫).
+     - 그다음 `echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-camgong.conf && sudo sysctl --system` → `cat /proc/sys/vm/swappiness`가 10인지 본다. sysctl은 같은 키면 나중에 읽은 파일이 이기므로 `99-`가 맞다(SSH 설정과 반대).
+     - 새로 만들었으면 `free -m`의 Swap이 약 2047인지 본다. Docker를 띄우기 전의 `free -m` used 값도 적어 둔다(OS 몫).
    - Docker: 공식 문서(docs.docker.com/engine/install/ubuntu)의 apt 저장소 방식으로 `docker-ce`·`docker-compose-plugin`을 설치한다. 26.04용 저장소(`resolute`)가 있다(2026-11-25 download.docker.com에서 확인). 설치 뒤 `docker compose version`을 본다.
    - 작업 계정: root 대신 쓴다.
-     - `adduser deploy && usermod -aG sudo,docker deploy` → `rsync --archive --chown=deploy:deploy ~/.ssh /home/deploy`.
-     - **root 창을 닫지 말고** 새 터미널에서 `ssh deploy@<서버>` → `sudo true`가 되는지 본다.
-     - 된 뒤에 `/etc/ssh/sshd_config.d/99-camgong.conf`에 `PermitRootLogin no`와 `PasswordAuthentication no`를 적고 `sudo systemctl reload ssh`.
+     - `adduser deploy && usermod -aG sudo,docker deploy` → `install -d -m 700 -o deploy -g deploy /home/deploy/.ssh && install -m 600 -o deploy -g deploy /root/.ssh/authorized_keys /home/deploy/.ssh/authorized_keys`. 필요한 건 `authorized_keys` 하나라 `.ssh`를 통째로 복사하지 않는다.
+     - 맥 `~/.ssh/config`에 `Host camgong`(`HostName <서버 IP>`, `IdentityFile <로그인 키>`, `IdentitiesOnly yes`)을 둔다.
+     - **root 창을 닫지 말고 맥의** 새 터미널에서 `ssh camgong` → `sudo true`가 되는지 본다. 서버 안에서 `ssh deploy@…`로 확인하면 서버에는 개인키가 없어 비밀번호로 들어가 버리므로 키 확인이 안 된다(2026-12-05 실제로 그랬다).
+     - 된 뒤에 `ssh camgong` 창에서 `/etc/ssh/sshd_config.d/01-camgong.conf`에 `PermitRootLogin no`, `PasswordAuthentication no`, `KbdInteractiveAuthentication no`를 `sudo tee`로 적는다. sshd는 같은 키를 처음 읽은 값으로 쓰므로 cloud-init의 `50-cloud-init.conf`(`PasswordAuthentication yes`일 수 있음)보다 앞 이름이어야 한다.
+     - `sudo sshd -t && sudo systemctl reload ssh` → `sudo sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication) '`가 셋 다 `no`인지 본다.
+     - 맥에서 `ssh root@camgong`(로그인 키를 내미는 별칭)과 `ssh -o PubkeyAuthentication=no deploy@<서버 IP>`가 둘 다 거부되는지 본다. `ssh root@<서버 IP>`는 기본 이름의 키만 내밀어 설정과 상관없이 막히므로 증거가 되지 않는다.
      - `docker` 그룹은 root와 같은 권한이다.
      - 집 IP가 바뀌면 SSH가 막힌다. Vultr 방화벽 그룹의 22 규칙을 고치거나, Vultr 웹 콘솔로 들어간다.
 2. `sudo mkdir -p /srv/camgong && sudo chown deploy: /srv/camgong && git clone https://github.com/SongSeungYun/camgong /srv/camgong/repo` → `cd /srv/camgong/repo/deploy && cp .env.example .env` → 값 채우기 → `chmod 600 .env`. `ALLOWED_ORIGINS`·`VERIFY_LINK_BASE_URL`·`RESET_LINK_BASE_URL`은 compose가 `DOMAIN`으로 만든다. 장부 디렉터리는 6번에 적힌 대로 같이 만든다.
 3. 이미지는 서버에서 빌드하지 않는다(013 plan 결정 4, 1GB에서 Gradle·Vite 빌드는 메모리가 모자란다).
    - 맥(백엔드 세션이 할 수 있다)에서 빌드하고 묶는다: `cd deploy && DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose build && docker save camgong/backend:latest camgong/web:latest | gzip > camgong-images.tar.gz`.
-     - compose가 `.env`와 필수 값을 읽으므로 맥에는 가짜 값의 임시 `deploy/.env`를 두고, 끝나면 지운다.
-     - web 빌드는 처리방침 자리표시 4개가 남아 있으면 일부러 멈춘다.
+     - compose가 `.env`와 필수 값을 읽으므로 맥에는 가짜 값의 임시 `deploy/.env`를 두고, 끝나면 지운다. `WITHDRAW_LEDGER_DIR`은 가짜여도 경로 모양이어야 한다(예: `/tmp/camgong-ledger-dummy`). compose는 콜론 앞이 `/`·`./`·`~`로 시작하지 않으면 이름 있는 볼륨으로 읽어서, `dummy` 같은 값이면 `refers to undefined volume`으로 멈춘다(2026-12-06).
+     - web 빌드는 처리방침에 `[`로 시작하는 자리표시가 남아 있으면 일부러 멈춘다. 지금 남은 것은 `[시행일]` 하나다. 시험 배포(2026-12-05·06)는 빌드 복사본에만 임시 시행일을 넣었고 커밋하지 않았다. 정식으로 열 때 시행일을 정해 커밋하고 다시 빌드한다.
    - 옮기기: `scp camgong-images.tar.gz deploy@<서버>:/srv/camgong/`.
-   - 서버에서 띄우기: `docker load -i /srv/camgong/camgong-images.tar.gz` → `docker image inspect -f '{{.Architecture}}' camgong/backend:latest`가 `amd64`인지 본다 → `cd /srv/camgong/repo/deploy && docker compose up -d --no-build`.
+   - 서버에서 띄우기: `docker load -i /srv/camgong/camgong-images.tar.gz` → `docker image inspect -f '{{.Architecture}}' camgong/backend:latest camgong/web:latest`가 두 줄 다 `amd64`인지 본다 → `cd /srv/camgong/repo/deploy && docker compose up -d --no-build`.
    - `docker compose logs backend`에서 Flyway 적용과 `Started`를 본 뒤 아래 §6 순서로 확인한다.
    - backend·web은 `pull_policy: never`다. `camgong/*` 이름은 Docker Hub의 남의 계정으로도 풀리기 때문이다. load를 빠뜨리면 `No such image`로 멈추는 게 정상이다. `docker compose pull`은 `mysql:8.4`만 받는다.
 4. 업데이트:
    - compose·Caddyfile·cnf가 바뀌었으면 서버에서 `git pull`.
-   - 맥에서 3번대로 빌드해 옮긴 뒤, 서버에서 `docker load -i …` → `docker compose up -d --no-build`. 백엔드가 다시 뜨는 몇 초 동안은 요청이 실패한다.
+   - 맥에서 3번대로 빌드해 옮긴 뒤, 서버에서 `docker load -i …` → `docker compose up -d --no-build`. 백엔드가 다시 뜨는 동안 API 요청이 실패한다. 실서버 첫 기동은 83초 걸렸다(2026-12-05). 업데이트 때 다시 뜨는 시간은 아직 재지 않았다.
+   - 프론트만 바뀌었으면 맥에서 `docker compose build web`, `docker save camgong/web:latest`로 web만 옮긴다. `docker compose up -d --no-build`는 이미지가 바뀐 web만 다시 만들고 백엔드는 그대로 둔다(2026-12-06 design-v2 재배포).
    - 태그가 빠진 옛 이미지는 가끔 `docker image prune`으로 지운다(태그 없는 것만 지운다).
 4-1. 메모리 확인(013): 배포 직후, 며칠 뒤, 백업(5) 도중에 본다. `deploy/`에서 돌린다.
    - `free -m`, `swapon --show`, `docker stats --no-stream`
@@ -140,18 +145,18 @@
    - 통과: `oom=false`, `restarts=0`, `oom_kill 0`.
    - `free`의 Swap used와 컨테이너 `memory.swap.current`가 배포 직후보다 며칠 뒤에 계속 늘어 있으면, 2GB(월 $10) 전환을 사용자에게 묻는다(013 plan 결정 6).
    - backend `memory.peak`가 한도(460m)에 닿는 건 측정에서도 그랬다(페이지 캐시를 비우며 돈다). 볼 것은 스왑이다.
-5. 백업: crontab에 `0 4 * * * /경로/deploy/backup.sh`. 7일이 지난 덤프는 스크립트가 지운다(010 T017). **덤프가 실패한 날은 지우지 않는다**(남은 백업을 지키려고). 실패가 이어지면 7일을 넘겨 남는다. 그래서 healthchecks.io(무료)로 알아챈다(2026-11-22 사용자 선택, 010 plan 결정 5-3): 서비스 Gmail로 가입 → 주기 1일·유예 1시간 확인을 하나 만든다 → 그 주소를 `.env`의 `HC_PING_URL`에 넣는다. 스크립트가 성공하면 호출하고 실패하면 `/fail`을 호출한다. 호출이 끊기면(cron이 안 돎, 서버가 죽음) 메일이 온다(010 T036). 서버 밖 보관은 운영자 맥이 매일 내려받는다(014, 7.2, 열기 전에 한다). 맥에서도 같은 7일 수명 규칙을 건다. **014가 끝나기 전에는 서버가 사라지면 백업도 사라진다.** MySQL binlog는 compose에서 끈다(탈퇴 전 값이 30일 남기 때문, 010 plan 결정 5-1). binlog를 켠 채 돌던 볼륨이면 이미 남은 `binlog.*`는 끈 뒤에도 지워지지 않는다. 끄기 전에 `RESET BINARY LOGS AND GTIDS`를 한 번 실행한다. 새 볼륨으로 시작하면 필요 없다.
-6. 복구: 백엔드 중지(`docker compose stop backend`) → `gunzip -c <파일> | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot camgong'` → 백엔드 시작 → 로그에서 `reanonymized=N` 확인 → 5분 뒤 `retention-cleanup groupBuys=N members=M` 확인(012: 덤프에 남아 있던, 끝난 지 1년 지난 공구가 다시 지워진다). 장부 준비(처음 한 번, 2단계와 같이): `.env`의 `WITHDRAW_LEDGER_DIR`에 호스트 절대 경로(예: `/srv/camgong/ledger`)를 넣고 `mkdir -p /srv/camgong/ledger && sudo chown 10001 /srv/camgong/ledger`(백엔드는 uid 10001로 돈다). 비어 있거나 쓸 수 없으면 백엔드가 뜨지 않는다. **복구하면 백업 시점 뒤의 탈퇴가 되살아난다.** 앱이 탈퇴 장부(컨테이너 밖 `WITHDRAW_LEDGER` 파일, 8일 보관)를 기동 때 읽어 그 회원들을 다시 익명화한다(2026-11-22 사용자 선택 "장부 파일 + 자동 재적용", 010 plan 결정 5-2, T032~T037). WARN에 OPEN 공구 id가 나오면 그 공구를 확인한다(되살아난 상태에서 탈퇴자가 개설자·참여자인 공구). 장부도 서버 디스크에 있어서 서버째 잃으면 같이 사라진다. 014에서 덤프와 함께 맥으로 내려받는다(7.2). 장부가 생긴 뒤에는 docker 로그 회전을 건다(가린 수신 주소가 기한 없이 남는 문제도 같이 풀린다, T035).
-6-1. Gmail 보낸편지함(서비스 계정): SMTP로 보낸 인증·재설정 메일이 자동 저장되고, 반송 메일은 받은편지함에 쌓인다. 서비스 계정의 Apps Script가 매일 6일 지난 보낸 메일·반송 메일을 휴지통을 거치지 않고 지운다. 설정 순서와 코드는 `docs/gmail-cleanup.md`. 돌려 보지는 않았다(확인 못 함).
+5. 백업: 먼저 `./backup.sh`를 손으로 한 번 돌려 덤프 경로 한 줄만 나오는지, `~/camgong-backups`의 파일이 `-rw-------`인지 본다. 그다음 crontab에 `0 4 * * * /srv/camgong/repo/deploy/backup.sh >> /home/deploy/camgong-backup.log 2>&1`(2026-12-07 설정). 시간대를 바꾼 뒤면 `sudo systemctl restart cron`으로 cron이 새 시간대를 읽게 한다. 7일이 지난 덤프는 스크립트가 지운다(010 T017). **덤프가 실패한 날은 지우지 않는다**(남은 백업을 지키려고). 실패가 이어지면 7일을 넘겨 남는다. 그래서 healthchecks.io(무료)로 알아챈다(2026-11-22 사용자 선택, 010 plan 결정 5-3): 서비스 Gmail로 가입 → 주기 1일·유예 1시간 확인을 하나 만든다 → 그 주소를 `.env`의 `HC_PING_URL`에 넣는다. 스크립트가 성공하면 호출하고 실패하면 `/fail`을 호출한다. 호출이 끊기면(cron이 안 돎, 서버가 죽음) 메일이 온다(010 T036). 알림 시험: `curl -fsS -o /dev/null "$(sed -n 's/^HC_PING_URL=//p' .env)/fail"` → DOWN 메일 → `./backup.sh`로 되돌린다. 서버 밖 보관은 운영자 맥이 매일 내려받는다(014, 7.2, 열기 전에 한다). 맥에서도 같은 7일 수명 규칙을 건다. 맥 받기는 2026-12-07 설정했다(7.2). MySQL binlog는 compose에서 끈다(탈퇴 전 값이 30일 남기 때문, 010 plan 결정 5-1). binlog를 켠 채 돌던 볼륨이면 이미 남은 `binlog.*`는 끈 뒤에도 지워지지 않는다. 끄기 전에 `RESET BINARY LOGS AND GTIDS`를 한 번 실행한다. 새 볼륨으로 시작하면 필요 없다.
+6. 복구: 백엔드 중지(`docker compose stop backend`) → `gunzip -c <파일> | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot camgong'` → 백엔드 시작 → 로그에서 `reanonymized=N` 확인 → 5분 뒤 `retention-cleanup groupBuys=N members=M` 확인(012: 덤프에 남아 있던, 끝난 지 1년 지난 공구가 다시 지워진다). 장부 준비(처음 한 번, 2단계와 같이): `.env`의 `WITHDRAW_LEDGER_DIR`에 호스트 절대 경로(예: `/srv/camgong/ledger`)를 넣고 `mkdir -p /srv/camgong/ledger && sudo chown 10001 /srv/camgong/ledger`(백엔드는 uid 10001로 돈다). 비어 있거나 쓸 수 없으면 백엔드가 뜨지 않는다. **복구하면 백업 시점 뒤의 탈퇴가 되살아난다.** 앱이 탈퇴 장부(컨테이너 밖 `WITHDRAW_LEDGER` 파일, 8일 보관)를 기동 때 읽어 그 회원들을 다시 익명화한다(2026-11-22 사용자 선택 "장부 파일 + 자동 재적용", 010 plan 결정 5-2, T032~T037). WARN에 OPEN 공구 id가 나오면 그 공구를 확인한다(되살아난 상태에서 탈퇴자가 개설자·참여자인 공구). **015 뒤: 복구하면 백업 시점 뒤의 공구 내리기와 회원 막기도 사라진다.** 운영 기록도 같은 덤프에 있어 같이 사라진다. 복구 뒤 최근 7일의 신고 메일을 다시 보고 내리기·막기를 다시 한다(015 plan 결정 10). 장부도 서버 디스크에 있어서 서버째 잃으면 같이 사라진다. 014에서 덤프와 함께 맥으로 내려받는다(7.2). 장부가 생긴 뒤에는 docker 로그 회전을 건다(가린 수신 주소가 기한 없이 남는 문제도 같이 풀린다, T035).
+6-1. Gmail 보낸편지함(서비스 계정): SMTP로 보낸 인증·재설정 메일이 자동 저장되고, 반송 메일은 받은편지함에 쌓인다. 서비스 계정의 Apps Script가 매일 6일 지난 보낸 메일·반송 메일을 휴지통을 거치지 않고 지운다. 설정 순서와 코드는 `docs/gmail-cleanup.md`. 돌려 보지는 않았다(확인 못 함). 열기 전에 한다.
 6-2. 개인정보 처리방침: 배포 전에 만들어 공개한다. 보호책임자 연락처는 서비스 Gmail로 한다(2026-11-19 사용자 선택 "동의문엔 빼고 처리방침엔 서비스 메일"). 비밀번호를 잊은 회원은 학교 메일로 비밀번호를 재설정한 뒤 직접 탈퇴한다(2026-11-22 사용자 "다시 본인인증하면되지", 선택 "비밀번호 재설정", `specs/011-password-reset`). 학교 메일을 더는 받을 수 없는 회원(졸업 등)은 본인 확인 수단이 없다. 처리방침에 그렇게 적는다.
 7. `docker compose down -v`는 쓰지 않는다. 볼륨(`mysql-data`, `caddy-data`)이 지워진다.
 8. `DB_USER`/`DB_PASSWORD`/`MYSQL_ROOT_PASSWORD`는 볼륨을 처음 만들 때만 쓰인다. 나중에 `.env`를 바꿔도 DB 계정은 바뀌지 않는다.
 
-로컬 확인(백엔드 세션, `DOMAIN=localhost`): 목록 200, 깊은 경로 index.html, 없는 자산 404, http→https 308, 다른 Origin 403, 백업 파일 복구까지 됐다. 메모리는 백엔드 약 480MiB, MySQL 약 485MiB, Caddy 15MiB(16GB 맥 기준, 013 한도 전, 실서버 확인 못 함). 한도를 건 측정은 `docs/benchmarks/one-gb-server.md`. 실제 SMTP 발송은 확인 못 함.
+로컬 확인(백엔드 세션, `DOMAIN=localhost`): 목록 200, 깊은 경로 index.html, 없는 자산 404, http→https 308, 다른 Origin 403, 백업 파일 복구까지 됐다. 메모리는 백엔드 약 480MiB, MySQL 약 485MiB, Caddy 15MiB(16GB 맥 기준, 013 한도 전, 실서버 확인 못 함). 한도를 건 측정은 `docs/benchmarks/one-gb-server.md`. 실서버 SMTP 발송은 2026-12-05 확인했다(6절).
 
 ### 7.2 서버 밖 백업: 운영자 맥이 내려받기 (014, 백엔드 PR #39 `8b6e93c`)
 
-2026-11-26 사용자 선택 "열기 전, 맥으로 받기". 설계는 `specs/014-offsite-backup/plan.md`, 코드는 `deploy/offsite-pull.sh`·`deploy/app.camgong.offsite-pull.plist`, `deploy/backup.sh`(장부 복사)다. 맥·서버 명령은 사용자가 한다. 실서버에서는 돌려 보지 않았다(확인 못 함). 로컬 디렉터리를 원천으로 한 검사(`bash deploy/offsite-pull.test.sh`, 35개)와 로컬 DB 덤프 → 맥 스크립트 → 버리는 MySQL 복구(표 10개 행 수 일치)는 했다.
+2026-11-26 사용자 선택 "열기 전, 맥으로 받기". 설계는 `specs/014-offsite-backup/plan.md`, 코드는 `deploy/offsite-pull.sh`·`deploy/app.camgong.offsite-pull.plist`, `deploy/backup.sh`(장부 복사)다. 맥·서버 명령은 사용자가 한다. 2026-12-07 실서버로 설정하고 손 실행과 launchd 등록까지 했다(첫 자동 실행 05:00은 확인 전). 로컬 디렉터리를 원천으로 한 검사(`bash deploy/offsite-pull.test.sh`, 35개)와 로컬 DB 덤프 → 맥 스크립트 → 버리는 MySQL 복구(표 10개 행 수 일치)는 했다.
 
 - 맥이 서버 22번에 닿아야 받는다. 방화벽 그룹은 22를 집 IP에만 연다(7). 그래서 노트북을 학교에서 처음 깨우면 그날은 실패 알림이 온다. 집 IP가 바뀌어도 그렇다.
 
@@ -159,12 +164,13 @@
 1. 전용 키(암호 없음, 무인 실행용): `ssh-keygen -t ed25519 -N '' -C camgong-offsite -f ~/.ssh/camgong_offsite`
 2. 설정 파일 `~/.config/camgong-offsite.conf`(`chmod 600`). 저장소에 넣지 않는다.
    ```
-   SOURCE=deploy@<서버 IP 또는 camgong.app>:
+   SOURCE=deploy@<서버 IP>:
    DEST=$HOME/camgong-offsite
    SSH_KEY=$HOME/.ssh/camgong_offsite
    HC_PING_URL=https://hc-ping.com/<맥용 확인 주소>
    ```
    healthchecks.io에 서버용(7.1-5)과 별개로 확인을 하나 더 만든다(주기 1일, 유예 1시간).
+   - `SOURCE`에 ssh 별칭(`camgong`)을 쓰지 않는다. 별칭의 `IdentityFile`(로그인 키)도 함께 내밀어서, 제한 키가 거절되면 로그인 키로 제한 없이 들어간다. 끝의 `:`가 원격이라는 표시다.
 3. 스크립트: `install -m 700 deploy/offsite-pull.sh ~/.local/bin/camgong-offsite-pull.sh`. 저장소에서 바뀌면 다시 복사한다.
 4. 보관 디렉터리: `mkdir -m 700 ~/camgong-offsite && tmutil addexclusion ~/camgong-offsite` → `tmutil isexcluded ~/camgong-offsite`가 `[Excluded]`인지 본다. Time Machine에 남으면 7일 규칙이 깨진다. iCloud로 동기화되는 Desktop·Documents 아래에 두지 않는다.
 5. FileVault: `fdesetup status`가 `FileVault is On.`인지 본다. 아니면 시스템 설정 → 개인정보 보호 및 보안 → FileVault에서 켠다(처리방침 8 "디스크 암호화").
@@ -176,6 +182,7 @@
 8. launchd(매일 05:00, 자고 있으면 깨어날 때):
    - plist의 `/Users/USER`를 본인 홈으로 바꿔 `~/Library/LaunchAgents/`에 둔다.
    - `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/app.camgong.offsite-pull.plist` → `launchctl kickstart gui/$(id -u)/app.camgong.offsite-pull`(바로 한 번) → `tail ~/Library/Logs/camgong-offsite-pull.log`.
+   - 새로 받을 덤프가 없으면 로그는 비어 있는 게 정상이다. 돌았는지는 `launchctl print gui/$(id -u)/app.camgong.offsite-pull | grep -E 'runs|last exit'`로 본다(`last exit code = 0`, 2026-12-07 이렇게 확인).
    - 멈추기: `launchctl bootout gui/$(id -u)/app.camgong.offsite-pull`.
 
 **서버 (deploy 계정)**
@@ -185,11 +192,12 @@
    - 클라이언트가 무엇을 요청하든 이 보내기 전용 명령(이 디렉터리만)이 돈다. 셸·포워딩은 `restrict`가 막는다.
    - 백업 디렉터리를 바꿨으면(`BACKUP_DIR`) 경로를 맞춘다. 끝의 `/`를 지킨다.
    - `rrsync -ro`는 맥 기본 rsync(openrsync)가 보내는 `--dirs`를 거부해서 쓰지 않는다(plan 결정 2).
+   - 긴 줄을 붙여넣다 잘리지 않게 맥에서 한 번에 넣을 수 있다(2026-12-07 이렇게 함). 기존 `ssh camgong` 창 하나는 열어 두고, 끝나면 새 창에서 로그인이 되는지 본다: `printf '\nrestrict,command="rsync --server --sender --delete-before -r -t --dirs . /home/deploy/camgong-backups/" %s\n' "$(cat ~/.ssh/camgong_offsite.pub)" | ssh camgong 'cat >> ~/.ssh/authorized_keys; command -v rsync; tail -1 ~/.ssh/authorized_keys'`. 앞의 빈 줄은 기존 마지막 줄에 붙는 것을 막는다.
    - macOS 업데이트로 맥 rsync가 보내는 명령이 바뀌면 실패 알림이 온다. 그때 `/usr/bin/rsync -rt --delete -e 'ssh -v -i ~/.ssh/camgong_offsite' deploy@<서버>: /tmp/x/ 2>&1 | grep 'Sending command'`로 새 명령을 보고, `.` 자리만 백업 디렉터리로 바꿔 `command=`를 맞춘다.
 3. 제한 확인(맥에서):
-   - `ssh -i ~/.ssh/camgong_offsite -o IdentitiesOnly=yes deploy@<서버> id` → 아무것도 안 나오고 멈추면 Ctrl-C, 이게 정상이다. `uid=…`가 나오면 실패다.
-   - `echo x > /tmp/x && /usr/bin/rsync -e 'ssh -i ~/.ssh/camgong_offsite -o IdentitiesOnly=yes' /tmp/x deploy@<서버>:` → 실패하거나 멈춰야 한다(Ctrl-C). 서버 백업 디렉터리에 `x`가 없어야 한다.
-4. 다음 백업(04:00) 뒤 `ls -l ~/camgong-backups`에 `withdraw-ledger.tsv`(`-rw-------`)가 있는지 본다. `backup.sh`는 장부를 백엔드 컨테이너 안에서 읽는다. 백엔드가 내려가 있으면 그날 백업은 실패로 알린다(덤프는 남는다).
+   - `ssh -i ~/.ssh/camgong_offsite -o IdentitiesOnly=yes deploy@<서버 IP> id` → 멈추면 Ctrl-C, 이게 정상이다. 멈추기 전에 `!` 같은 글자가 찍힐 수 있다(2026-12-07 실서버). `uid=…`가 나오면 실패다.
+   - `echo x > /tmp/x && /usr/bin/rsync -e 'ssh -i ~/.ssh/camgong_offsite -o IdentitiesOnly=yes' /tmp/x deploy@<서버>:` → 실패하거나 멈춰야 한다(Ctrl-C). 서버 백업 디렉터리에 `x`가 없어야 한다. 대상 끝의 `:`를 빠뜨리면 rsync가 원격이 아니라 맥의 현재 폴더에 `deploy@<서버 IP>`라는 파일로 복사해서 아무것도 시험하지 못한다(2026-12-07 실제로 그랬다).
+4. 다음 백업(04:00) 뒤 `ls -l ~/camgong-backups`에 `withdraw-ledger.tsv`(`-rw-------`)가 있는지 본다(2026-12-07 손 실행에서 확인, 탈퇴가 없어 0바이트). `backup.sh`는 장부를 백엔드 컨테이너 안에서 읽는다. 백엔드가 내려가 있으면 그날 백업은 실패로 알린다(덤프는 남는다).
 
 **복구: 서버를 통째로 잃었을 때 맥 사본으로**
 0. 맥 launchd를 먼저 멈춘다(`launchctl bootout …`). 새 서버를 같은 주소로 붙이면 빈 장부가 맥의 마지막 장부를 덮는다. 가장 새 덤프와 `withdraw-ledger.tsv`를 다른 작업 디렉터리로 `cp -p` 해 둔다.
@@ -210,6 +218,12 @@
 - 맥 보관본에 2일 안의 덤프가 없음: 서버 덤프가 멈췄거나, `BACKUP_DIR`과 `authorized_keys` 경로가 어긋남.
 - 수정 시각이 미래인 덤프가 있음: 서버 시계를 `timedatectl`로 본다.
 - 어느 경우든 맥 사본은 지우지 않는다. 맥이 아예 안 돌면(꺼짐) 알림 호출이 끊겨 healthchecks가 메일을 보낸다. 로그는 `~/Library/Logs/camgong-offsite-pull.log`.
+
+### 7.3 가동 감시 (UptimeRobot, 2026-12-07)
+
+- 서비스 Gmail로 무료 가입하고 HTTP(s) 모니터 하나를 만든다: `https://camgong.app/api/groupbuys`, 5분.
+- `/`는 Caddy가 혼자 내보내서 백엔드·DB가 죽어도 200이라 쓰지 않는다. `/api/groupbuys`는 로그인 없이 열리는 목록 API라 Caddy·백엔드·DB를 모두 거친다.
+- 알림 메일은 Gmail 정리 규칙(6-1, 30일)으로 지워진다. 알림이 실제로 오는지는 시험하지 않았다(확인 못 함).
 
 ## 8. README 문구 초안 (사용자가 넣는다)
 
