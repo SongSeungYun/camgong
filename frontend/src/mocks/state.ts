@@ -43,6 +43,8 @@ export const mockState = {
   sessionMemberId: null as number | null,
   loginFailures: 0,
   nextMemberId: 6,
+  /** 015 OPERATOR_EMAIL. 비우면 운영자가 없다 */
+  operatorEmail: 'operator@school.ac.kr',
   nextToken: 1,
   /** 시나리오: true면 다음 인증 요청부터 세션이 만료된 것처럼 401 */
   sessionExpired: false,
@@ -62,6 +64,7 @@ export const mockState = {
     this.sessionMemberId = null
     this.loginFailures = 0
     this.nextMemberId = 6
+    this.operatorEmail = 'operator@school.ac.kr'
     this.nextToken = 1
     this.sessionExpired = false
     this.loginLocked = false
@@ -73,5 +76,9 @@ mockState.reset()
 
 export const currentMember = () => {
   if (mockState.sessionExpired) mockState.sessionMemberId = null
-  return mockState.members.find((m) => m.id === mockState.sessionMemberId && !m.withdrawn) ?? null
+  // 015: 막힌 회원의 세션은 없는 세션이다
+  return mockState.members.find((m) => m.id === mockState.sessionMemberId && !m.withdrawn && !m.blocked) ?? null
 }
+
+/** 015: 탈퇴하면 이메일이 비어 운영자가 아니게 된다 */
+export const isOperator = (m: SeedMember) => !!mockState.operatorEmail && m.email === mockState.operatorEmail

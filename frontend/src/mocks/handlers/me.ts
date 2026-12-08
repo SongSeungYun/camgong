@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { currentMember, mockState } from '../state'
-import { decodeCursor, encodeCursor, toCard } from './groupbuys'
+import { decodeCursor, encodeCursor, isHidden, toCard } from './groupbuys'
 
 const problem = (status: number, title: string, extra: Record<string, unknown> = {}) =>
   HttpResponse.json({ title, status, ...extra }, { status })
@@ -19,6 +19,7 @@ export const meHandlers = [
     if (!Number.isInteger(size) || size < 1 || size > 50) return badRequest('size', '1~50 사이여야 해요')
 
     const rows = mockState.groupBuys
+      .filter((g) => !isHidden(g))
       .filter((g) => (role === 'organizer' ? g.organizerId === me.id : g.participations.some((p) => p.memberId === me.id)))
       .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id)
 
