@@ -16,7 +16,7 @@
 | S07 참여 | 상세 안 시트/폼 | `POST /api/groupbuys/{id}/participations`, `PUT …/participations/me`, `DELETE …/participations/me` | 필수 | 004 |
 | S08 내 활동 | `/me` | `GET /api/me/groupbuys?role=organizer|participant&cursor&size`. 아래 탈퇴 영역과 확인 대화상자에서 `POST /api/auth/withdraw` `{ password }`. 운영자면 회원 풀기 칸에서 `POST /api/operator/members/unblock` `{ email }` | 필수 | 003, 010, 015 |
 | S09 체크표 | `/groupbuys/:id/check` | `GET …/check-sheet?filter`, `PUT …/participations/{memberId}/payment`, `PUT …/receipt` | 필수(개설자) | 006 |
-| S10 알림함 | `/notifications` | `GET /api/notifications`, `PUT /api/notifications/{id}/read`; 헤더 배지 `GET /api/notifications/unread-count`. `GROUPBUY_REMOVED`(015)는 "운영자가 '{제목}' 공구를 내렸어요. 문의는 {보호책임자 메일}로 보내 주세요."이고 링크가 없다(`linkable=false`) | 필수 | 007, 015 |
+| S10 알림함 | `/notifications` | `GET /api/notifications`, `PUT /api/notifications/{id}/read`; 헤더 배지 `GET /api/notifications/unread-count`. `GROUPBUY_REMOVED`(015)는 "운영자가 「{제목}」 공구를 내렸어요. 문의는 {보호책임자 메일}로 보내 주세요."이고 링크가 없다(`linkable=false`) | 필수 | 007, 015 |
 
 비로그인으로 보호 라우트를 열면 로그인(`/login`)으로 보내고 로그인 뒤에는 항상 `/`로 간다(FR-002). 존재하지 않는 앱 라우트는 찾을 수 없음 화면으로 간다.
 
