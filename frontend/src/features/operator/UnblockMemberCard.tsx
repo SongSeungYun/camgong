@@ -1,9 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { ApiError } from '../../shared/api/client'
 import { applyServerErrors } from '../../shared/lib/formErrors'
 import { errorMessage } from '../../shared/lib/errorMessage'
+import { useFocusIfLost } from '../../shared/lib/useFocusIfLost'
 import { Button, Card, TextField } from '../../shared/ui'
 import { useSession } from '../auth/session'
 import { unblockMember } from './api'
@@ -17,6 +18,9 @@ export function UnblockMemberCard() {
   const { register, handleSubmit, setError, formState } = useForm<{ email: string }>()
   const [done, setDone] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const lostRef = useRef<HTMLParagraphElement>(null)
+  const operator = member?.operator === true
+  useFocusIfLost(lostRef, formError !== null, [operator]) // 403으로 카드가 사라지면 포커스를 안내로
   const m = useMutation({
     mutationFn: (email: string) => unblockMember(email),
     onSuccess: () => setDone(true),
@@ -28,7 +32,7 @@ export function UnblockMemberCard() {
     },
   })
 
-  if (member?.operator !== true) return formError ? <p role="alert">{formError}</p> : null
+  if (!operator) return formError ? <p role="alert" tabIndex={-1} ref={lostRef}>{formError}</p> : null
   return (
     <Card aria-label="회원 풀기">
       <h2>회원 풀기</h2>

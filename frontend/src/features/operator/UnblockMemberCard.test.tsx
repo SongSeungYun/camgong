@@ -55,5 +55,6 @@ describe('회원 풀기 카드', () => {
     await submit(card, 'blocked@school.ac.kr')
     await screen.findByText('운영자만 쓸 수 있어요.')
     await waitFor(() => expect(screen.queryByRole('region', { name: '회원 풀기' })).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText('운영자만 쓸 수 있어요.'))) // 카드가 사라져도 포커스는 안내로
   })
 })

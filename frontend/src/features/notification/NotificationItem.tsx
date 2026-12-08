@@ -25,8 +25,8 @@ function message(n: AppNotification): string {
     case 'GROUPBUY_FAILED': return `${t} 모집이 실패했어요.`
     case 'GROUPBUY_CHANGED': return `${t} 정보가 수정됐어요.`
     case 'GROUPBUY_CANCELLED': return `${t} 공구가 취소됐어요.`
-    // 015: 문구는 ui-api-map S10 그대로(따옴표 포함). 링크 없음(linkable=false)
-    case 'GROUPBUY_REMOVED': return `운영자가 '${n.groupBuyTitle}' 공구를 내렸어요. 문의는 ${PRIVACY_OFFICER_EMAIL}로 보내 주세요.`
+    // 015: ui-api-map S10(f407ebc). 제목은 다른 알림과 같은 「」. 링크 없음(linkable=false)
+    case 'GROUPBUY_REMOVED': return `운영자가 ${t} 공구를 내렸어요. 문의는 ${PRIVACY_OFFICER_EMAIL}로 보내 주세요.`
     default: return `${t} 새 소식이 있어요.`
   }
 }

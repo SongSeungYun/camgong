@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { categoryLabel, type GroupBuyDetail as Detail } from '../../../shared/api/types'
 import { formatWon } from '../../../shared/lib/money'
@@ -12,6 +12,7 @@ import { OrganizerActions } from './OrganizerActions'
 import { visibleActions } from './visibleActions'
 import { OperatorCard } from '../../operator/OperatorCard'
 import { useSession } from '../../auth/session'
+import { useFocusIfLost } from '../../../shared/lib/useFocusIfLost'
 
 /** 서버 텍스트는 JSX 텍스트로만 렌더링한다(FR-010). nowMs는 불러온 시점. */
 export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
@@ -25,6 +26,9 @@ export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
   const operator = me?.operator === true
   // 운영자도 참여는 자기 학교만이다(015 FR-003). 다른 학교 공구에선 늘 404인 참여 버튼을 보이지 않는다
   const canJoin = me?.school === d.school
+  // 403으로 운영자 카드가 사라지면 포커스를 안내로
+  const opMessageRef = useRef<HTMLParagraphElement>(null)
+  useFocusIfLost(opMessageRef, opMessage !== null, [operator])
   const hidden = d.status === 'CANCELLED' || d.status === 'REMOVED' // 운영자에게만 온다(015)
   return (
     <article className={s.page}>
@@ -96,7 +100,7 @@ export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
       )}
 
       {operator && <OperatorCard d={d} onMessage={setOpMessage} />}
-      {opMessage && <p role="alert">{opMessage}</p>}
+      {opMessage && <p role="alert" tabIndex={-1} ref={opMessageRef}>{opMessage}</p>}
 
       {/* 하단 고정 바: 노출 규칙(visibleActions)대로 상태마다 다르다. 폼·안내·오류는 바 위로 펼친다. 보일 것이 없으면 CSS(:empty)로 숨는다 */}
       <div className={s.bar}>

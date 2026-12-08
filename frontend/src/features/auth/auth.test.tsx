@@ -46,13 +46,15 @@ describe('로그인·보호 라우트', () => {
   })
 
   test('015: 막힌 회원은 막힘 안내와 문의 메일을 보고, 세션 만료로 처리되지 않는다', async () => {
-    const { router } = renderApp('/login')
+    const { router, client } = renderApp('/login')
     await screen.findByRole('heading', { name: '로그인' })
+    client.setQueryData(['probe'], 1) // 401처럼 처리되면 세션 비우기(queryClient.clear)로 사라진다
     await fillLogin('blocked@school.ac.kr', 'password1234')
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toBe('이용이 제한된 계정이에요. 문의는 sundakgukbab1234@gmail.com로 보내 주세요.')
     expect(screen.queryByText('로그인이 필요해요. 입력하던 내용은 저장되지 않아요.')).toBeNull()
     expect(router.state.location.pathname).toBe('/login')
+    expect(client.getQueryData(['probe'])).toBe(1)
     // 틀린 비밀번호면 지금과 같은 실패 문구(막힌 사실을 드러내지 않는다)
     await userEvent.clear(screen.getByLabelText('비밀번호'))
     await userEvent.type(screen.getByLabelText('비밀번호'), 'wrong-password')
