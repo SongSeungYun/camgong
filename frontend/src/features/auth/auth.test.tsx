@@ -45,6 +45,21 @@ describe('로그인·보호 라우트', () => {
     expect(alert.textContent).toContain('남음')
   })
 
+  test('015: 막힌 회원은 막힘 안내와 문의 메일을 보고, 세션 만료로 처리되지 않는다', async () => {
+    const { router } = renderApp('/login')
+    await screen.findByRole('heading', { name: '로그인' })
+    await fillLogin('blocked@school.ac.kr', 'password1234')
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toBe('이용이 제한된 계정이에요. 문의는 sundakgukbab1234@gmail.com로 보내 주세요.')
+    expect(screen.queryByText('로그인이 필요해요. 입력하던 내용은 저장되지 않아요.')).toBeNull()
+    expect(router.state.location.pathname).toBe('/login')
+    // 틀린 비밀번호면 지금과 같은 실패 문구(막힌 사실을 드러내지 않는다)
+    await userEvent.clear(screen.getByLabelText('비밀번호'))
+    await userEvent.type(screen.getByLabelText('비밀번호'), 'wrong-password')
+    await userEvent.click(screen.getByRole('button', { name: '로그인' }))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('이메일 또는 비밀번호가 맞지 않아요.'))
+  })
+
   test('18. 인증 전 안내와 재발송 진입이 항상 보이고, 인증 전 로그인도 같은 실패 문구', async () => {
     await post('/api/auth/signup', { email: EMAIL })
     renderApp('/login')
