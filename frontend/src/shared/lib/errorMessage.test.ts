@@ -17,6 +17,14 @@ describe('errorMessage', () => {
   test('403 ORGANIZER_NOT_ALLOWED', () =>
     expect(errorMessage(e(403, 'ORGANIZER_NOT_ALLOWED'))).toBe('개설자는 직접 참여할 수 없어요. 수량은 공구 수정에서 바꿔요.'))
   test('403 ORGANIZER_ONLY', () => expect(errorMessage(e(403, 'ORGANIZER_ONLY'))).toBe('개설자만 쓸 수 있어요.'))
+  // 015 운영자 기능. 문의 메일은 처리방침과 같은 상수
+  test.each([
+    [403, 'ACCOUNT_BLOCKED', '이용이 제한된 계정이에요. 문의는 sundakgukbab1234@gmail.com로 보내 주세요.'],
+    [403, 'OPERATOR_ONLY', '운영자만 쓸 수 있어요.'],
+    [409, 'CANNOT_BLOCK_SELF', '내가 연 공구의 개설자는 막을 수 없어요.'],
+    [409, 'ORGANIZER_WITHDRAWN', '탈퇴한 회원이라 막을 수 없어요.'],
+    [404, 'MEMBER_NOT_FOUND', '이 이메일로 가입한 회원이 없어요.'],
+  ])('%i %s', (status, code, text) => expect(errorMessage(e(status, code))).toBe(text))
   test('404 공구 없음', () => expect(errorMessage(e(404))).toBe('찾을 수 없는 공구예요.'))
   test('404 PARTICIPATION_NOT_FOUND', () => expect(errorMessage(e(404, 'PARTICIPATION_NOT_FOUND'))).toBe('참여 내역이 없어요.'))
   test('409 NOT_JOINABLE/DEADLINE_PASSED', () =>

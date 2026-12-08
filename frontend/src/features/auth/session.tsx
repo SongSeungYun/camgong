@@ -18,6 +18,8 @@ interface Session {
   setMember: (m: Member) => void
   /** status가 error일 때 me를 다시 확인한다 */
   retry: () => void
+  /** 화면을 그대로 둔 채 me를 다시 읽는다(015: 운영자 설정이 바뀐 경우) */
+  refresh: () => void
   logout: () => Promise<void>
   /** 서버 세션이 이미 끝났을 때(탈퇴 성공) 화면 세션과 캐시만 비운다. 만료 안내는 켜지 않는다 */
   forget: () => void
@@ -84,6 +86,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         adopt(member)
       },
       retry: checkMe,
+      refresh: () => {
+        const mine = gen.current
+        // 401이면 api()가 세션 만료로 처리한다. 그사이 로그인·로그아웃이 있었으면 옛 응답을 버린다
+        get<{ member: Member }>('/api/auth/me').then((r) => gen.current === mine && adopt(r.member), () => {})
+      },
       // 서버가 로그아웃을 확인한 뒤에만 화면을 비운다. 실패하면 던져서 호출한 쪽이 안내하고 로그인 상태를 유지한다
       // (화면만 로그아웃되고 세션 쿠키가 살아 있는 상태를 만들지 않는다).
       logout: async () => {

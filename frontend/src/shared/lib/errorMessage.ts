@@ -1,6 +1,7 @@
 import { ApiError } from '../api/client'
 import { remainingText } from './time'
 import { formatWon } from './money'
+import { PRIVACY_OFFICER_EMAIL } from './contact'
 
 interface Options {
   /** 폼에서 난 401이면 소실 안내를 덧붙인다 */
@@ -69,6 +70,16 @@ export function errorMessage(err: ApiError, { fromForm = false, nowMs = Date.now
       return '올바르지 않은 링크예요.'
     case 'TOO_MANY_REQUESTS':
       return `잠시 뒤에 다시 시도해 주세요.${retryNote(err, nowMs)}`
+    case 'ACCOUNT_BLOCKED':
+      return `이용이 제한된 계정이에요. 문의는 ${PRIVACY_OFFICER_EMAIL}로 보내 주세요.`
+    case 'OPERATOR_ONLY':
+      return '운영자만 쓸 수 있어요.'
+    case 'CANNOT_BLOCK_SELF':
+      return '내가 연 공구의 개설자는 막을 수 없어요.'
+    case 'ORGANIZER_WITHDRAWN':
+      return '탈퇴한 회원이라 막을 수 없어요.'
+    case 'MEMBER_NOT_FOUND':
+      return '이 이메일로 가입한 회원이 없어요.'
     case 'LOGIN_LOCKED':
       return `로그인 시도가 너무 많아요. 잠시 뒤 다시 시도해 주세요.${retryNote(err, nowMs)}`
   }
