@@ -21,7 +21,10 @@ export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
   const my = d.myParticipation
   const [orgMessage, setOrgMessage] = useState<string | null>(null)
   const [opMessage, setOpMessage] = useState<string | null>(null)
-  const operator = useSession().member?.operator === true
+  const me = useSession().member
+  const operator = me?.operator === true
+  // 운영자도 참여는 자기 학교만이다(015 FR-003). 다른 학교 공구에선 늘 404인 참여 버튼을 보이지 않는다
+  const canJoin = me?.school === d.school
   const hidden = d.status === 'CANCELLED' || d.status === 'REMOVED' // 운영자에게만 온다(015)
   return (
     <article className={s.page}>
@@ -99,7 +102,7 @@ export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
       <div className={s.bar}>
         {v.edit && <OrganizerActions d={d} onMessage={setOrgMessage} />}
         {orgMessage && <p role="alert">{orgMessage}</p>}
-        <ParticipationPanel d={d} />
+        {canJoin && <ParticipationPanel d={d} />}
         {v.checkSheet && <Link className={s.linkButton} to={`/groupbuys/${d.id}/check`}>참여자 체크</Link>}
         {v.openChat && chatUrl && <a className={s.linkButton} href={chatUrl} {...externalLinkProps}>오픈채팅 입장 (새 창, 서비스 밖)</a>}
       </div>

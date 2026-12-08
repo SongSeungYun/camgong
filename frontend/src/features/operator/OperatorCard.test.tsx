@@ -35,6 +35,7 @@ describe('운영자 카드', () => {
     other()
     mockState.sessionMemberId = OP
     const card = await open()
+    expect(screen.queryByRole('button', { name: '참여하기' })).toBeNull() // 운영자도 참여는 자기 학교만(FR-003)
     await userEvent.click(within(card).getByRole('button', { name: '공구 내리기' }))
     const dialog = screen.getByRole('dialog', { name: '공구를 내릴까요?' })
     within(dialog).getByText('운영자 말고는 아무도 볼 수 없게 되고, 참여자에게 알림이 가요. 되돌릴 수 없어요.')
