@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import type { SeedGroupBuy } from '../data/seed'
 import { currentMember, isOperator, mockState } from '../state'
+import { shownStatus } from './groupbuys'
 
 // 015 운영 API(contracts/operator-api.md). 성공과 "이미 그 상태"는 모두 204. Origin 검사는 목에서 하지 않는다.
 const problem = (status: number, title: string, extra: Record<string, unknown> = {}) =>
@@ -53,7 +54,7 @@ function setBlocked(memberId: number, blocked: boolean) {
   m.blocked = blocked
   if (blocked) {
     // 막을 때 그 회원이 연 모집 중(마감 확정 대기 포함) 공구를 함께 내리고 세션을 끝낸다
-    for (const g of mockState.groupBuys) if (g.organizerId === m.id && g.status === 'OPEN') removeGroupBuy(g)
+    for (const g of mockState.groupBuys) if (g.organizerId === m.id && ['OPEN', 'PENDING_CLOSE'].includes(shownStatus(g))) removeGroupBuy(g) // 시드는 PENDING_CLOSE를 원값으로도 둔다
     if (mockState.sessionMemberId === m.id) mockState.sessionMemberId = null
   }
 }

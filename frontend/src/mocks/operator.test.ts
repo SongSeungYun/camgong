@@ -104,15 +104,17 @@ test('막기: 개설자의 모집 중(마감 대기 포함) 공구를 내리고 
     makeGroupBuy({ id: 1, organizerId: 4, school: 'snu.ac.kr', participations: [{ memberId: 4, quantity: 1 }] }),
     makeGroupBuy({ id: 2, organizerId: 4, school: 'snu.ac.kr', deadline: past, participations: [{ memberId: 4, quantity: 1 }] }),
     makeGroupBuy({ id: 3, organizerId: 4, school: 'snu.ac.kr', status: 'COMPLETED', participations: [{ memberId: 4, quantity: 24 }] }),
+    // 시드처럼 원값을 PENDING_CLOSE로 저장한 마감 확정 대기 공구(seed.ts)
+    makeGroupBuy({ id: 4, organizerId: 4, school: 'snu.ac.kr', status: 'PENDING_CLOSE', deadline: past, participations: [{ memberId: 4, quantity: 1 }] }),
   ]
   mockState.notifications = []
   mockState.sessionMemberId = OP
   expect(await block(3)).toBeUndefined()
-  expect(mockState.groupBuys.map((g) => g.status)).toEqual(['REMOVED', 'REMOVED', 'COMPLETED'])
-  expect(removedNotes()).toHaveLength(2)
+  expect(mockState.groupBuys.map((g) => g.status)).toEqual(['REMOVED', 'REMOVED', 'COMPLETED', 'REMOVED'])
+  expect(removedNotes()).toHaveLength(3)
   expect((await detail(3)).organizerStatus).toBe('BLOCKED')
   expect(await block(3)).toBeUndefined() // 이미 막힘: 그대로
-  expect(removedNotes()).toHaveLength(2)
+  expect(removedNotes()).toHaveLength(3)
 
   // 막힌 회원의 세션은 다음 요청부터 401, 맞는 비밀번호는 403(세션 없음), 틀리면 401 INVALID_CREDENTIALS
   mockState.sessionMemberId = 4
@@ -156,6 +158,14 @@ test('이메일 풀기: 빈 값 400 errors[email], 없는·탈퇴 회원 404 MEM
   Object.assign(gone, { withdrawn: true, email: '' })
   expect(await err(unblockEmail(email))).toMatchObject({ status: 404, code: 'MEMBER_NOT_FOUND' })
   expect(await unblockEmail('participant@school.ac.kr')).toBeUndefined()
+})
+
+test('시드 그대로: 개설자 1을 막으면 모집 중·마감 확정 대기 공구가 하나도 남지 않는다', async () => {
+  mockState.sessionMemberId = OP
+  const g = mockState.groupBuys.find((x) => x.organizerId === 1)!
+  expect(mockState.groupBuys.some((x) => x.organizerId === 1 && x.status === 'PENDING_CLOSE')).toBe(true)
+  await block(g.id)
+  expect(mockState.groupBuys.filter((x) => x.organizerId === 1 && ['OPEN', 'PENDING_CLOSE'].includes(x.status))).toEqual([])
 })
 
 test('시드의 막힌 회원은 맞는 비밀번호로 403 ACCOUNT_BLOCKED', async () => {
