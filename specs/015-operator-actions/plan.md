@@ -102,6 +102,9 @@ Java 21, Spring Boot 4.1.2, MySQL 8.4(Flyway V6, 012의 V5 다음), React/Vite/T
 - 마감 확정과 경쟁할 때:
   - 확정은 `status='OPEN' … FOR UPDATE SKIP LOCKED`로 고른다. 그래서 내린 뒤에는 대상이 아니다. 마감이 지났지만 확정 전인 공구를 내려도 실패 알림이 가지 않는다.
   - 확정이 먼저면 FAILED가 된 뒤 REMOVED가 된다.
+- 입금 체크와 경쟁할 때(받아들임, 2026-12-10 사용자 "추천대로 ㄱㄱ"):
+  - 체크는 공구 행을 잡지 않으므로, 내리기와 겹치면 체크 하나가 내린 뒤에 반영될 수 있다.
+  - 결과는 "체크하고 바로 내림"과 같고, 내린 공구는 아무에게도 보이지 않는다. 막으려면 체크 경로마다 공구 행을 잡아야 해서 받아들인다.
 - 알림(FR-006, FR-008):
   - `NotificationType.GROUPBUY_REMOVED`를 더한다. `NotificationService`의 `linkable` 조건에 넣어 링크가 없게 한다. 취소 알림과 같다.
   - 탈퇴 회원은 `NotificationWriter`가 걸러 낸다.
