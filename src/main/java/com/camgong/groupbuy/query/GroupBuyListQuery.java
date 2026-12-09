@@ -54,7 +54,7 @@ public record GroupBuyListQuery(DisplayStatus status, GroupBuyCategory category,
         DisplayStatus displayStatus = DisplayStatus.OPEN;
         if (status != null) {
             displayStatus = enumOrNull(DisplayStatus.class, status);
-            if (displayStatus == null) {
+            if (displayStatus == null || displayStatus == DisplayStatus.CANCELLED || displayStatus == DisplayStatus.REMOVED) {
                 errors.add(new ApiException.Field("status", "지원하지 않는 상태입니다."));
             }
         }

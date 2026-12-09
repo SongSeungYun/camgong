@@ -24,8 +24,10 @@ class QueryBasicsTest {
         assertThat(DisplayStatus.derive(GroupBuyStatus.OPEN, NOW.minusSeconds(1), NOW)).isEqualTo(DisplayStatus.PENDING_CLOSE);
         assertThat(DisplayStatus.derive(GroupBuyStatus.COMPLETED, NOW.minusSeconds(9), NOW)).isEqualTo(DisplayStatus.COMPLETED);
         assertThat(DisplayStatus.derive(GroupBuyStatus.FAILED, NOW.plusSeconds(9), NOW)).isEqualTo(DisplayStatus.FAILED);
-        assertThatThrownBy(() -> DisplayStatus.derive(GroupBuyStatus.CANCELLED, NOW, NOW))
-                .isInstanceOf(IllegalArgumentException.class);
+        // 015: 숨긴 두 상태는 운영자 상세에만 나온다. 마감과 상관없다.
+        assertThat(DisplayStatus.derive(GroupBuyStatus.CANCELLED, NOW.plusSeconds(9), NOW)).isEqualTo(DisplayStatus.CANCELLED);
+        assertThat(DisplayStatus.derive(GroupBuyStatus.REMOVED, NOW.plusSeconds(9), NOW)).isEqualTo(DisplayStatus.REMOVED);
+        assertThatThrownBy(() -> DisplayStatus.REMOVED.toPredicate(null, null, NOW)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

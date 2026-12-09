@@ -28,6 +28,10 @@ public interface GroupBuyRepository extends JpaRepository<GroupBuy, Long> {
     Optional<GroupBuy> findDetailById(@Param("id") Long id, @Param("memberId") Long memberId,
             @Param("hidden") Collection<GroupBuyStatus> hidden);
 
+    /** 운영자 상세(015): 학교와 숨김 조건 없이 id 로 찾는다. */
+    @Query("select g from GroupBuy g join fetch g.organizer where g.id = :id")
+    Optional<GroupBuy> findDetailForOperator(@Param("id") Long id);
+
     /** 마감 확정 후보 id(락 없음). 마감이 이른 순. excluded 는 이번 실행에서 이미 시도한 id(실패·건너뜀이 앞쪽을 막지 않게 한다). 실제 확정은 건별 선점이 조건을 다시 확인한다. */
     @Query("select g.id from GroupBuy g where g.status = com.camgong.groupbuy.GroupBuyStatus.OPEN "
             + "and g.deadline <= :cutoff and g.securedQuantity < g.totalQuantity and g.id not in :excluded "

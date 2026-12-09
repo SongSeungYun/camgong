@@ -30,14 +30,21 @@ public record GroupBuyDetail(
         String openChatUrl,
         List<ParticipantView> participants,
         OffsetDateTime createdAt,
-        String school) {
+        String school,
+        OrganizerStatus organizerStatus) {
+
+    /** 운영자에게만 주는 개설자 상태(015). 화면이 막기·풀기 버튼을 고른다. 그 밖에는 null 이다. */
+    public enum OrganizerStatus {
+        ACTIVE, BLOCKED, WITHDRAWN
+    }
 
     static GroupBuyDetail of(GroupBuy g, DisplayStatus status, String organizerName, boolean isOrganizer,
-            int participantCount, MyParticipationView mine, String openChatUrl, List<ParticipantView> participants) {
+            int participantCount, MyParticipationView mine, String openChatUrl, List<ParticipantView> participants,
+            OrganizerStatus organizerStatus) {
         return new GroupBuyDetail(g.getId(), g.getTitle(), g.getDescription(), g.getItemName(), g.getCategory(),
                 g.getItemUrl(), g.getUnitPrice(), g.getTotalQuantity(), g.getSecuredQuantity(),
                 g.getTotalQuantity() - g.getSecuredQuantity(), GroupBuyQueryService.toOffset(g.getDeadline()), status,
                 organizerName, isOrganizer, participantCount, mine, openChatUrl, participants,
-                GroupBuyQueryService.toOffset(g.getCreatedAt()), g.getSchool());
+                GroupBuyQueryService.toOffset(g.getCreatedAt()), g.getSchool(), organizerStatus);
     }
 }

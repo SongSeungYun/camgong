@@ -91,6 +91,6 @@ public class NotificationService {
         NotificationType t = NotificationType.valueOf(type);
         List<String> fields = changedFields == null || changedFields.isEmpty() ? null : Arrays.asList(changedFields.split(","));
         return new NotificationView(id, t, groupBuyId, title, fields, createdAt.atOffset(ZoneOffset.UTC).withOffsetSameInstant(KST),
-                read, t != NotificationType.GROUPBUY_CANCELLED);
+                read, t != NotificationType.GROUPBUY_CANCELLED && t != NotificationType.GROUPBUY_REMOVED);   // 숨긴 공구로는 링크가 없다
     }
 }

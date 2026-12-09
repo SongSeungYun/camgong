@@ -39,7 +39,7 @@ class GroupBuyQueryController {
     /** 로그인 필수(보안 설정이 막는다). 001 의 최소 상세 GET 을 대체한다. */
     @GetMapping("/api/groupbuys/{id}")
     GroupBuyDetail detail(CurrentMember me, @PathVariable Long id) {
-        return service.detail(me.id(), id);
+        return service.detail(me.id(), me.operator(), id);
     }
 
     /** 내 활동. 로그인 필수. */

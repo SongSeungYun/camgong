@@ -236,6 +236,11 @@ public abstract class IntegrationTestBase {
         return mockMvc.perform(post("/api/groupbuys/" + groupBuyId + "/cancel").with(as(memberId)));
     }
 
+    /** 015 운영자 내리기. */
+    protected ResultActions removeAs(long memberId, long groupBuyId) throws Exception {
+        return mockMvc.perform(post("/api/operator/groupbuys/" + groupBuyId + "/remove").with(as(memberId)));
+    }
+
     // as() 는 정적이라 현재 테스트의 jdbc·시계를 정적 필드로 들고 있다. 모든 테스트가 같은 DB 컨테이너를 쓴다.
     private static volatile JdbcTemplate currentJdbc;
     private static volatile MutableClock currentClock;

@@ -156,6 +156,15 @@ public class GroupBuy {
         endedAt = now;
     }
 
+    /** 운영자 내리기(015): 어느 상태에서나 REMOVED 로 간다. 끝난 날은 비어 있을 때만 채운다(이미 끝난 공구는 그날 그대로). */
+    public void remove(Instant now) {
+        status = GroupBuyStatus.REMOVED;
+        updatedAt = now;
+        if (endedAt == null) {
+            endedAt = now;
+        }
+    }
+
     /** 개설자·생성 시각·상태는 바꾸지 않는다. 호출자가 락 안에서 검증한 값만 넘긴다. */
     public void update(String title, String description, String itemName, int unitPrice, int totalQuantity,
             int securedQuantity, Instant deadline, GroupBuyCategory category, String itemUrl, String openChatUrl,

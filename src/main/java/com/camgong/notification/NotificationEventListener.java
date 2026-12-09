@@ -16,9 +16,10 @@ import com.camgong.groupbuy.GroupBuyEvents.GroupBuyCancelled;
 import com.camgong.groupbuy.GroupBuyEvents.GroupBuyChanged;
 import com.camgong.groupbuy.GroupBuyEvents.GroupBuyCompleted;
 import com.camgong.groupbuy.GroupBuyEvents.GroupBuyFailed;
+import com.camgong.groupbuy.GroupBuyEvents.GroupBuyRemoved;
 
 /**
- * 네 사건을 커밋 뒤(AFTER_COMMIT)에만 받아 알림 행으로 바꿔 전용 실행기에 넘긴다. 롤백된 변경에는 알림이 없고, 원 요청은 알림 생성을
+ * 공구 사건을 커밋 뒤(AFTER_COMMIT)에만 받아 알림 행으로 바꿔 전용 실행기에 넘긴다. 롤백된 변경에는 알림이 없고, 원 요청은 알림 생성을
  * 기다리지 않는다. 대상은 이벤트의 recipientIds 뿐이다(공구나 참여 테이블을 다시 읽지 않는다 — 사건 시점 참여자가 이미 담겨 있다).
  * 알림 내용은 제목·종류·바뀐 항목 이름·시각뿐이다(다른 회원 정보 금지, FR-004). 여기서 던진 예외가 원 요청에 영향을 주지 않도록 모두 잡는다.
  */
@@ -58,6 +59,12 @@ class NotificationEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     void on(GroupBuyCancelled e) {
         dispatch(e.eventId(), () -> rows(e.eventId(), e.recipientIds(), NotificationType.GROUPBUY_CANCELLED, e.groupBuyId(),
+                e.groupBuyTitle(), null));
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    void on(GroupBuyRemoved e) {
+        dispatch(e.eventId(), () -> rows(e.eventId(), e.recipientIds(), NotificationType.GROUPBUY_REMOVED, e.groupBuyId(),
                 e.groupBuyTitle(), null));
     }
 

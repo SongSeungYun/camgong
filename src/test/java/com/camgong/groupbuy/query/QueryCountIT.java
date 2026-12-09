@@ -44,12 +44,12 @@ class QueryCountIT extends IntegrationTestBase {
             jdbc.update("DELETE FROM member WHERE id >= 100");
             long id = groupBuyWithParticipants(n);
             QueryCountInspector.reset();
-            service.detail(ORGANIZER, id);
+            service.detail(ORGANIZER, false, id);
             System.out.println("[N+1 B] participants=" + n + " queries=" + QueryCountInspector.count());
             assertThat(QueryCountInspector.count()).as("개설자 상세, 참여자 %d명", n).isLessThanOrEqualTo(4);
 
             QueryCountInspector.reset();
-            service.detail(PARTICIPANT, id);
+            service.detail(PARTICIPANT, false, id);
             assertThat(QueryCountInspector.count()).as("참여자 상세, 참여자 %d명", n).isLessThanOrEqualTo(3);
         }
     }

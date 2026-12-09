@@ -30,4 +30,8 @@ public final class GroupBuyEvents {
      */
     public record GroupBuyFailed(String eventId, Long groupBuyId, String groupBuyTitle, List<Long> recipientIds) {
     }
+
+    /** 운영자가 내린 공구(015). recipientIds: 개설자를 포함한 모든 참여 행의 회원 id. groupBuyTitle: 내린 시점의 제목. */
+    public record GroupBuyRemoved(String eventId, Long groupBuyId, String groupBuyTitle, List<Long> recipientIds) {
+    }
 }

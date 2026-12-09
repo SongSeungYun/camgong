@@ -99,7 +99,7 @@ public class RetentionCleanup {
 
     /**
      * 후보는 잠그지 않고 고른 뒤 공구 행을 PK 로 잠근다: ended_at 인덱스 범위를 잠그면 그 끝의 간격까지 잠겨 지금 끝나는 공구(ended_at 기록)가
-     * 정리를 기다린다(인덱스를 PRIMARY 로 고정한다: 밀린 공구가 많으면 옵티마이저가 ended_at 인덱스를 고를 수 있다). 공구 → 참여 순서도 006 체크 토글(공구 읽기 → 참여 갱신)과 같다. 끝난 공구는 상태·ended_at 이 다시 바뀌지 않는다.
+     * 정리를 기다린다(인덱스를 PRIMARY 로 고정한다: 밀린 공구가 많으면 옵티마이저가 ended_at 인덱스를 고를 수 있다). 공구 → 참여 순서도 006 체크 토글(공구 읽기 → 참여 갱신)과 같다. 끝난 공구의 ended_at 은 다시 바뀌지 않는다(015 내리기는 상태만 바꾸고 ended_at 은 비어 있을 때만 채운다).
      */
     private int deleteGroupBuys(LocalDateTime cut) {
         List<Long> candidates = jdbc.sql("SELECT id FROM group_buy WHERE ended_at < :cut ORDER BY id LIMIT " + BATCH)

@@ -43,6 +43,9 @@ public class Member {
     /** 탈퇴 시각(010). 있으면 이 회원의 세션은 없는 것으로 다룬다. */
     private Instant withdrawnAt;
 
+    /** 운영자가 막은 시각(015). 풀면 NULL 이다. */
+    private Instant blockedAt;
+
     protected Member() {
     }
 
@@ -89,5 +92,9 @@ public class Member {
 
     public boolean isWithdrawn() {
         return withdrawnAt != null;
+    }
+
+    public boolean isBlocked() {
+        return blockedAt != null;
     }
 }
