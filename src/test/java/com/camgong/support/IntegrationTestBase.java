@@ -44,7 +44,9 @@ public abstract class IntegrationTestBase {
     public static final long OUTSIDER = 3L;
 
     // 클래스마다 컨테이너를 다시 띄우지 않도록 JVM당 한 번만 시작한다. 종료는 Ryuk가 맡는다.
-    private static final MySQLContainer MYSQL = new MySQLContainer(DockerImageName.parse("mysql:8.4"));
+    // 컨텍스트마다 Hikari 풀(10개)을 따로 잡아, 기본 한도 151로는 18번째 컨텍스트에서 Too many connections가 난다.
+    private static final MySQLContainer MYSQL = new MySQLContainer(DockerImageName.parse("mysql:8.4"))
+            .withCommand("--max-connections=500");
 
     static {
         MYSQL.start();
