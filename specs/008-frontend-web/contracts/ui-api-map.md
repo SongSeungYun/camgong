@@ -8,7 +8,7 @@
 |------|------------------|------|------|------|
 | S03 목록 | `/` | `GET /api/groupbuys?status&category&q&sort&school&cursor&size`. `school`은 비로그인일 때만 보낸다(로그인하면 서버가 무시하고 회원 학교로 거른다). 비로그인은 학교 검색 `GET /api/schools?q`(자동완성)로 후보를 골라 `school`을 정하고 주소 쿼리에도 남긴다. 카드의 `school`은 비로그인일 때만 "학교 · snu.ac.kr"로 보인다. 로그인하면 학교 검색 대신 "우리 학교 · {회원 school}" 머리말 | 불필요(세션이 있으면 서버가 쓴다) | 003, 009 |
 | S01 가입 | `/signup` | `POST /api/auth/signup` `{ email }`, `POST /api/auth/signup/resend` (이메일만 받는다, 변경 B2) | 불필요 | 002 |
-| 인증 확인 | `/verify?token=…` | `POST /api/auth/verify` `{ token, displayName, password, consent, consentVersion }` (화면이 열리면 이름·비밀번호·동의 폼을 보여주고 제출 버튼으로만 전송) | 불필요 | 002 |
+| 인증 확인 | `/verify?token=…` | `POST /api/auth/verify` `{ token, displayName, password, consent, consentVersion, termsConsent, termsVersion }` (화면이 열리면 이름·비밀번호·두 동의 폼을 보여주고 제출 버튼으로만 전송. 이용약관 동의는 개인정보 동의 아래에 따로 두고 "이용약관 보기"(새 창, `/terms`) 링크를 곁에 둔다) | 불필요 | 002, 016 |
 | S02 로그인 | `/login` | `POST /api/auth/login`, `POST /api/auth/logout`, 시작 시 `GET /api/auth/me` | — | 002 |
 | S04 상세 | `/groupbuys/:id` | `GET /api/groupbuys/{id}`. 운영자(`me.operator`)면 맨 아래 운영자 카드에서 `POST /api/operator/groupbuys/{id}/remove`, `…/organizer/block`, `…/organizer/unblock`. 버튼은 `status`(`REMOVED`가 아니면 내리기)와 `organizerStatus`(`ACTIVE`면 막기, `BLOCKED`면 풀기, 내 공구면 둘 다 없음)로 고른다 | 필수 | 003, 006 확장, 015 |
 | S05 개설 | `/groupbuys/new` | `POST /api/groupbuys` | 필수 | 001 |
@@ -17,6 +17,9 @@
 | S08 내 활동 | `/me` | `GET /api/me/groupbuys?role=organizer|participant&cursor&size`. 아래 탈퇴 영역과 확인 대화상자에서 `POST /api/auth/withdraw` `{ password }`. 운영자면 회원 풀기 칸에서 `POST /api/operator/members/unblock` `{ email }` | 필수 | 003, 010, 015 |
 | S09 체크표 | `/groupbuys/:id/check` | `GET …/check-sheet?filter`, `PUT …/participations/{memberId}/payment`, `PUT …/receipt` | 필수(개설자) | 006 |
 | S10 알림함 | `/notifications` | `GET /api/notifications`, `PUT /api/notifications/{id}/read`; 헤더 배지 `GET /api/notifications/unread-count`. `GROUPBUY_REMOVED`(015)는 "운영자가 「{제목}」 공구를 내렸어요. 문의는 {보호책임자 메일}로 보내 주세요."이고 링크가 없다(`linkable=false`) | 필수 | 007, 015 |
+| 이용약관·처리방침 | `/terms`, `/privacy` | 없음(본문은 `docs/terms-v1.md`, `docs/privacy-policy-v1.md`를 그대로 보여준다) | 불필요 | 012, 016 |
+
+모든 화면 아래에 "이용약관"(`/terms`)과 "개인정보 처리방침"(`/privacy`) 링크를 둔다. 이용약관이 앞이고 보통 글씨다. 처리방침은 지금처럼 굵고 크게 둔다(016).
 
 비로그인으로 보호 라우트를 열면 로그인(`/login`)으로 보내고 로그인 뒤에는 항상 `/`로 간다(FR-002). 존재하지 않는 앱 라우트는 찾을 수 없음 화면으로 간다.
 
