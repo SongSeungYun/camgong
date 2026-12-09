@@ -22,8 +22,8 @@
 
 | 상태 | title | 조건 |
 |------|-------|------|
-| 400 | `Bad Request` | `id`가 양의 정수가 아님 |
-| 404 | `Not Found` | 그런 공구가 없음(1년 정리로 지워진 것 포함) |
+| 400 | `Bad Request` | `id`가 정수가 아님 |
+| 404 | `Not Found` | 그런 공구가 없음(0·음수 `id`, 1년 정리로 지워진 것 포함) |
 
 ## POST /api/operator/groupbuys/{id}/organizer/block — 개설자 막기
 
@@ -33,8 +33,8 @@
 
 | 상태 | title | 조건 |
 |------|-------|------|
-| 400 | `Bad Request` | `id`가 양의 정수가 아님 |
-| 404 | `Not Found` | 그런 공구가 없음 |
+| 400 | `Bad Request` | `id`가 정수가 아님 |
+| 404 | `Not Found` | 그런 공구가 없음(0·음수 `id` 포함) |
 | 409 | `CANNOT_BLOCK_SELF` | 개설자가 운영자 자신 |
 | 409 | `ORGANIZER_WITHDRAWN` | 개설자가 탈퇴함 |
 
@@ -44,8 +44,8 @@
 
 | 상태 | title | 조건 |
 |------|-------|------|
-| 400 | `Bad Request` | `id`가 양의 정수가 아님 |
-| 404 | `Not Found` | 그런 공구가 없음 |
+| 400 | `Bad Request` | `id`가 정수가 아님 |
+| 404 | `Not Found` | 그런 공구가 없음(0·음수 `id` 포함) |
 
 ## POST /api/operator/members/unblock — 이메일로 회원 풀기
 

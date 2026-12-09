@@ -11,10 +11,10 @@
 ## Phase 1: 관제탑 (문서)
 
 - [x] T001 약관 초안 `docs/terms-v1.md`를 쓴다(plan 결정 6). 68af815, 사용자 확인 2026-12-09 "016 ㅇㅇ".
-- [ ] T002 [P] `specs/002-login-signup/contracts/auth-api.md`의 `POST /api/auth/verify`에 `contracts/verify-change.md`를 반영한다.
+- [x] T002 [P] `specs/002-login-signup/contracts/auth-api.md`의 `POST /api/auth/verify`에 `contracts/verify-change.md`를 반영한다.
   - 본문 예시에 `termsConsent`, `termsVersion`을 더한다.
   - 오류 표에 `errors[termsConsent]` "이용약관에 동의해야 합니다."와 `errors[termsVersion]` "이용약관 버전이 필요합니다."를 더한다. 토큰은 소진되지 않는다.
-- [ ] T003 [P] `specs/008-frontend-web/contracts/ui-api-map.md`를 고친다.
+- [x] T003 [P] `specs/008-frontend-web/contracts/ui-api-map.md`를 고친다.
   - 인증 확인 줄의 본문에 `termsConsent, termsVersion`을 더한다.
   - `/terms` 줄을 더한다. 로그인이 필요 없고, API 호출이 없다.
   - 모든 화면 아래 링크에 "이용약관"을 처리방침 앞에 더한다.
@@ -25,7 +25,7 @@
   - **015 프론트가 머지된 뒤, 016 프론트를 시작하기 직전에 push한다.**
     - main의 `Privacy.test.tsx`는 이 문서와 `PrivacyText.tsx`를 대조한다. 먼저 push하면 그 사이 main 테스트가 깨진다.
     - 015 프론트 브랜치에 016 문구가 섞여 들어갈 수도 있다.
-- [ ] T005 `docs/deploy-checklist.md`를 고친다.
+- [x] T005 `docs/deploy-checklist.md`를 고친다.
   - 7.1-3 자리표시 확인 대상에 `TermsText.tsx`를 더한다.
   - 6절 배포 뒤 확인에 한 줄을 더한다: "새 가입 회원의 `member.terms_version`이 `v1`이다"(plan 검증 6).
 - [ ] T006 016 세션을 시작하기 전에 `docs/sessions/backend.md`, `docs/sessions/frontend.md`를 016 지시로 바꾼다.

@@ -43,7 +43,7 @@
 본문 (전부 필수)
 
 ```json
-{ "token": "...", "displayName": "홍길동", "password": "...", "consent": true, "consentVersion": "2026-10-28" }
+{ "token": "...", "displayName": "홍길동", "password": "...", "consent": true, "consentVersion": "2026-10-28", "termsConsent": true, "termsVersion": "v1" }
 ```
 
 | 필드 | 규칙 |
@@ -53,8 +53,10 @@
 | `password` | 필수, 8자 이상, UTF-8 72바이트 이하 |
 | `consent` | 필수, `true`여야 한다 |
 | `consentVersion` | 필수, 안내문 버전 |
+| `termsConsent` | 필수, `true`여야 한다. 개인정보 동의(`consent`)와 따로 받는다(016) |
+| `termsVersion` | 필수, 화면이 보여 준 이용약관 버전, 1~20자. 서버는 지금 약관과 같은지 보지 않는다(016) |
 
-처리 순서(단, JSON 형식·타입이 틀린 본문 — 예: `password`가 객체, `consent`가 배열 — 은 토큰을 보기 전에 역직렬화 단계에서 `400`이 된다. 단 문자열 `"true"`/`"false"`는 불리언으로 받아들여진다(2026-11-05 실서버 확인, `consent: "true"` → 통과). 필드 누락·값 규칙 위반만 아래 순서를 따른다): ① 토큰 조회(400 `INVALID_TOKEN` / 409 `TOKEN_USED` / 410 `TOKEN_EXPIRED`) → ② 본문 검증 오류면 `400` + `errors[]`이고 **토큰은 소진되지 않는다**(고쳐서 다시 제출) → ③ `used_at` 조건부 `UPDATE`로 선점 → ④ `member` INSERT(비밀번호는 BCrypt 해시, 동의 시각·안내문 버전도 `member`에 기록). ⑤ 이름 충돌 `409 DISPLAY_NAME_TAKEN`, 이메일 충돌 `409 ALREADY_REGISTERED`이면 같은 트랜잭션 롤백으로 토큰이 유효한 채로 남는다. 비밀번호는 응답·로그·오류 본문 어디에도 나오지 않는다.
+처리 순서(단, JSON 형식·타입이 틀린 본문 — 예: `password`가 객체, `consent`가 배열 — 은 토큰을 보기 전에 역직렬화 단계에서 `400`이 된다. 단 문자열 `"true"`/`"false"`는 불리언으로 받아들여진다(2026-11-05 실서버 확인, `consent: "true"` → 통과). 필드 누락·값 규칙 위반만 아래 순서를 따른다): ① 토큰 조회(400 `INVALID_TOKEN` / 409 `TOKEN_USED` / 410 `TOKEN_EXPIRED`) → ② 본문 검증 오류면 `400` + `errors[]`이고 **토큰은 소진되지 않는다**(고쳐서 다시 제출) → ③ `used_at` 조건부 `UPDATE`로 선점 → ④ `member` INSERT(비밀번호는 BCrypt 해시, 동의 시각·안내문 버전·이용약관 버전(`terms_version`, 016)도 `member`에 기록). ⑤ 이름 충돌 `409 DISPLAY_NAME_TAKEN`, 이메일 충돌 `409 ALREADY_REGISTERED`이면 같은 트랜잭션 롤백으로 토큰이 유효한 채로 남는다. 비밀번호는 응답·로그·오류 본문 어디에도 나오지 않는다.
 
 **성공** `200 OK` + `Set-Cookie` — 가입이 완료되고 로그인된 상태다.
 
@@ -67,6 +69,8 @@
 | 상태 | title | 조건 |
 |------|-------|------|
 | 400 | | 본문 검증 오류(표시 이름 2~20자·공백만 불가·보이지 않는 글자 불가, 비밀번호 8자 이상·72바이트 이하, 동의 `true`가 아님, 필수 누락). `errors[]`에 필드. 토큰은 소진되지 않는다 |
+| 400 | | 이용약관 동의가 `true`가 아니거나 없음. `errors[termsConsent]` "이용약관에 동의해야 합니다."(016). 개인정보 동의도 빠지면 `errors[consent]`와 함께 나온다. 토큰은 소진되지 않는다 |
+| 400 | | 이용약관 버전이 없거나, 공백뿐이거나, 20자를 넘음. `errors[termsVersion]` "이용약관 버전이 필요합니다."(016). 토큰은 소진되지 않는다 |
 | 400 | | 예약어 표시 이름 "탈퇴한 회원"(공백·보이지 않는 글자·결합 표시를 지우면 같아지는 이름 포함, 판정 규칙은 010). `errors[displayName]` "쓸 수 없는 이름입니다."(010). 토큰은 소진되지 않는다 |
 | 400 | | 신청 뒤 운영자가 추가 목록에서 그 도메인을 뺌. `errors[token]` "이 메일로는 더 이상 가입할 수 없습니다."(009). 토큰 조회 다음, 본문 검증 전에 판정하고 토큰은 소진되지 않는다 |
 | 409 | `DISPLAY_NAME_TAKEN` | 인증 시점에 이름이 이미 쓰이고 있음. 토큰은 유효한 채로 남고 `displayName`을 바꿔 다시 `POST`하면 가입이 완료된다 |
