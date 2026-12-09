@@ -40,7 +40,7 @@ public class GroupBuySearchRepository {
                 g.get("unitPrice"), g.get("securedQuantity"), g.get("totalQuantity"), g.get("deadline"), g.get("status"), g.get("school")));
 
         List<Predicate> where = new ArrayList<>();
-        where.add(cb.notEqual(g.get("status"), GroupBuyStatus.CANCELLED));
+        where.add(cb.not(g.get("status").in(GroupBuyStatus.HIDDEN)));
         where.add(q.status().toPredicate(cb, g, now));
         if (q.school() != null) {
             where.add(cb.equal(g.get("school"), q.school()));

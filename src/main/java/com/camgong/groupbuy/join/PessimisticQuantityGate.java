@@ -8,7 +8,7 @@ import com.camgong.groupbuy.GroupBuyStatus;
 
 /**
  * 공구 행을 SELECT ... FOR UPDATE 로 잡고(research 결정 4) 최신 값으로 검사한 뒤 갱신한다. 같은 공구의 요청은 락으로 직렬화된다.
- * 검사 순서: 없음·취소 → 모집 중 아님·마감 → 가격 → 남은 수량.
+ * 검사 순서: 없음·숨김(취소·내림) → 모집 중 아님·마감 → 가격 → 남은 수량.
  */
 class PessimisticQuantityGate implements QuantityGate {
 
@@ -29,7 +29,7 @@ class PessimisticQuantityGate implements QuantityGate {
         if (now.isBefore(requestedAt)) {
             now = requestedAt;
         }
-        if (g == null || g.getStatus() == GroupBuyStatus.CANCELLED) {
+        if (g == null || g.getStatus().isHidden()) {
             return GateResult.notFound();
         }
         String notJoinable = notJoinableReason(g, now);
@@ -54,7 +54,7 @@ class PessimisticQuantityGate implements QuantityGate {
             case COMPLETED -> "COMPLETED";
             case FAILED -> "FAILED";
             case OPEN -> g.getDeadline().isAfter(now) ? null : "DEADLINE_PASSED";
-            case CANCELLED -> throw new IllegalStateException("취소된 공구는 호출 전에 걸러진다");
+            case CANCELLED, REMOVED -> throw new IllegalStateException("숨긴 공구는 호출 전에 걸러진다");
         };
     }
 }

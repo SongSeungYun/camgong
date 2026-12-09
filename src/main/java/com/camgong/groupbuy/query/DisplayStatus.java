@@ -11,7 +11,7 @@ import com.camgong.groupbuy.GroupBuyStatus;
 
 /**
  * 저장 상태와 마감 시각에서 서버가 계산하는 표시 상태(research 결정 5). 프론트가 마감 판정을 따로 구현하지 않는다.
- * CANCELLED 는 어디에도 노출하지 않는다.
+ * 숨긴 공구(CANCELLED·REMOVED)는 어디에도 노출하지 않는다.
  */
 public enum DisplayStatus {
     OPEN, PENDING_CLOSE, COMPLETED, FAILED;
@@ -21,7 +21,7 @@ public enum DisplayStatus {
             case OPEN -> deadline.isAfter(now) ? OPEN : PENDING_CLOSE;
             case COMPLETED -> COMPLETED;
             case FAILED -> FAILED;
-            case CANCELLED -> throw new IllegalArgumentException("CANCELLED 는 표시 상태가 없다");
+            case CANCELLED, REMOVED -> throw new IllegalArgumentException("숨긴 공구는 표시 상태가 없다: " + status);
         };
     }
 

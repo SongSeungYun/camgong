@@ -5,6 +5,8 @@ spring:
         session_factory:
           statement_inspector: com.camgong.support.QueryCountInspector
 camgong:
+  operator:
+    email: operator@example.ac.kr   # 015 운영자(IntegrationTestBase.OPERATOR_EMAIL). 실제 주소는 넣지 않는다
   auth:
     extra-school-domains: skku.edu=skku.edu,g.skku.edu;sogang.ac.kr=sogang.ac.kr,sg.ac.kr   # 009 묶음 예시(SignupDomainIT)
   scheduler:

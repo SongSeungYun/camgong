@@ -26,10 +26,12 @@ class AuthFilter extends OncePerRequestFilter {
 
     private final SessionService sessions;
     private final MemberRepository members;
+    private final Operator operator;
 
-    AuthFilter(SessionService sessions, MemberRepository members) {
+    AuthFilter(SessionService sessions, MemberRepository members, Operator operator) {
         this.sessions = sessions;
         this.members = members;
+        this.operator = operator;
     }
 
     @Override
@@ -48,7 +50,7 @@ class AuthFilter extends OncePerRequestFilter {
                     }
                     return;
                 }
-                var principal = new CurrentMember(m.getId(), m.getName(), m.getSchool());
+                var principal = new CurrentMember(m.getId(), m.getName(), m.getSchool(), operator.is(m));
                 SecurityContextHolder.getContext()
                         .setAuthentication(new UsernamePasswordAuthenticationToken(principal, null, List.of()));
                 // 서버의 14일 슬라이딩에 쿠키 수명도 맞춘다. 갱신된 요청에서만 다시 내려 쓰기가 늘지 않게 한다.

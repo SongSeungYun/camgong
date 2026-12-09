@@ -10,6 +10,7 @@ import java.util.List;
 import com.camgong.common.ApiException;
 import com.camgong.groupbuy.GroupBuy;
 import com.camgong.groupbuy.GroupBuyRepository;
+import com.camgong.groupbuy.GroupBuyStatus;
 import com.camgong.groupbuy.Participation;
 import com.camgong.groupbuy.ParticipationRepository;
 
@@ -46,7 +47,7 @@ public class GroupBuyQueryService {
 
     /**
      * 내 활동. role 은 organizer(내가 연 공구) / participant(내가 참여한 공구, 내가 연 공구 포함).
-     * 두 탭 모두 공구 id 역순 키셋이고 CANCELLED 는 제외한다.
+     * 두 탭 모두 공구 id 역순 키셋이고 숨긴 공구(CANCELLED·REMOVED)는 제외한다.
      */
     public Page<MyActivityItem> mine(Long memberId, String role, String cursor, String size) {
         List<ApiException.Field> errors = new ArrayList<>();
@@ -62,8 +63,8 @@ public class GroupBuyQueryService {
         Instant now = Instant.now(clock).truncatedTo(java.time.temporal.ChronoUnit.MICROS);
 
         List<MyActivityRow> rows = "organizer".equals(role)
-                ? browse.findOrganized(memberId, cursorId, Limit.of(pageSize + 1))
-                : browse.findParticipated(memberId, cursorId, Limit.of(pageSize + 1));
+                ? browse.findOrganized(memberId, cursorId, GroupBuyStatus.HIDDEN, Limit.of(pageSize + 1))
+                : browse.findParticipated(memberId, cursorId, GroupBuyStatus.HIDDEN, Limit.of(pageSize + 1));
         List<MyActivityItem> items = rows.stream().map(r -> activityItem(r, now)).toList();
         boolean hasNext = items.size() > pageSize;
         List<MyActivityItem> page = hasNext ? items.subList(0, pageSize) : items;
@@ -83,7 +84,7 @@ public class GroupBuyQueryService {
      */
     public GroupBuyDetail detail(Long memberId, Long id) {
         Instant now = Instant.now(clock).truncatedTo(java.time.temporal.ChronoUnit.MICROS);
-        GroupBuy g = groupBuys.findDetailById(id, memberId)
+        GroupBuy g = groupBuys.findDetailById(id, memberId, GroupBuyStatus.HIDDEN)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Not Found", "공구를 찾을 수 없습니다."));
         DisplayStatus status = DisplayStatus.derive(g.getStatus(), g.getDeadline(), now);
         boolean isOrganizer = memberId.equals(g.getOrganizerId());

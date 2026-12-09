@@ -92,7 +92,7 @@ class AuthController {
 
     @GetMapping("/me")
     AuthResponse me(CurrentMember me) {
-        return new AuthResponse(new MemberView(me.id(), me.displayName(), me.school()));
+        return new AuthResponse(new MemberView(me.id(), me.displayName(), me.school(), me.operator()));
     }
 
     private ResponseEntity<AuthResponse> withSession(Authenticated authenticated) {

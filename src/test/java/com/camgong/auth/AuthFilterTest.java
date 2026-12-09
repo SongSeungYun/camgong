@@ -41,7 +41,7 @@ class AuthFilterTest {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/auth/me");
         request.setCookies(new Cookie("camgong_session", "raw"));
         MockFilterChain chain = new MockFilterChain();
-        new AuthFilter(sessions, members).doFilter(request, new MockHttpServletResponse(), chain);
+        new AuthFilter(sessions, members, new Operator("")).doFilter(request, new MockHttpServletResponse(), chain);
 
         assertThat(chain.getRequest()).as("다음 필터로 넘어간다").isNotNull();
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
