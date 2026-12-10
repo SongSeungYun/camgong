@@ -18,7 +18,7 @@
   - 인증 확인 줄의 본문에 `termsConsent, termsVersion`을 더한다.
   - `/terms` 줄을 더한다. 로그인이 필요 없고, API 호출이 없다.
   - 모든 화면 아래 링크에 "이용약관"을 처리방침 앞에 더한다.
-- [ ] T004 `docs/privacy-policy-v1.md`를 고친다(plan 결정 8).
+- [x] T004 `docs/privacy-policy-v1.md`를 고친다(plan 결정 8).
   - 2절 "가입할 때" 줄과 4절 "탈퇴한 회원의 남는 기록" 줄: "동의 시각·버전"을 "동의 시각, 동의한 안내문·이용약관 버전"으로 바꾼다.
   - 1절 "부정 이용 방지": "약관을 어긴"을 "이용약관을 어긴"으로 바꾼다.
   - 머리말에 고친 날짜와 이유를 적는다. 버전은 v1 그대로다.
@@ -28,7 +28,7 @@
 - [x] T005 `docs/deploy-checklist.md`를 고친다.
   - 7.1-3 자리표시 확인 대상에 `TermsText.tsx`를 더한다.
   - 6절 배포 뒤 확인에 한 줄을 더한다: "새 가입 회원의 `member.terms_version`이 `v1`이다"(plan 검증 6).
-- [ ] T006 016 세션을 시작하기 전에 `docs/sessions/backend.md`, `docs/sessions/frontend.md`를 016 지시로 바꾼다.
+- [x] T006 016 세션을 시작하기 전에 `docs/sessions/backend.md`, `docs/sessions/frontend.md`를 016 지시로 바꾼다.
 
 ## Phase 2: US1 가입 때 약관 동의, 백엔드 (P1)
 

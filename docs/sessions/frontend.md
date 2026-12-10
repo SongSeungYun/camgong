@@ -2,21 +2,19 @@
 
 이 저장소(`camgong`)의 프론트엔드를 구현하는 작업 세션이다. 먼저 `docs/sessions/README.md`를 읽고 그 규칙(소유 범위, 승인 요약, 절대 규칙)을 따른다.
 
-## 지금 할 일: 015 운영자 기능 화면 (2026-12-07)
+## 지금 할 일: 016 이용약관 화면 (2026-12-10)
 
-- **작업 트리**: `/Users/song/projects/camgong-design`. 작업 트리가 깨끗한지 먼저 본다. 그다음 main을 받아 `frontend/015-operator-actions` 브랜치를 만든다.
-- **대상**: `specs/015-operator-actions/tasks.md`의 Phase 5(T018~T023).
-  - 관제탑 문서(T024~T027)는 이미 끝났으므로 T022도 바로 해도 된다.
-  - T023의 실서버 e2e는 백엔드가 머지된 뒤에 한다. 그 전에는 목 e2e까지만 한다.
+- **작업 트리**: `/Users/song/projects/camgong-design`. 작업 트리가 깨끗한지 먼저 본다. 그다음 main을 받아 `frontend/016-terms` 브랜치를 만든다(015 프론트와 T004는 main에 있다).
+- **대상**: `specs/016-terms/tasks.md`의 Phase 3(T012~T017).
+  - T017의 실서버 e2e는 016 백엔드가 머지된 뒤에 한다. 그 전에는 목 e2e까지만 한다.
 - **먼저 읽을 것**:
-  - 015의 `spec.md`, `plan.md`(결정 3·5·8·9), `contracts/operator-api.md`, `tasks.md`
-  - `specs/008-frontend-web/contracts/ui-api-map.md`: 015라고 표시한 줄들
-  - `docs/design-v2.md`: 카드, 확인 대화상자, 색 대비 규칙
-  - `docs/privacy-policy-v1.md`, `docs/consent-v1.md`: 고친 본문
-- **백엔드**: 아직 없다. 목(MSW)이 계약대로 응답하게 만든다.
-- **화면 위치**: 운영자 화면은 상세의 하단 바가 아니라 맨 아래 카드에 둔다(plan 결정 8).
-- **보호책임자 메일 주소**: 처리방침 화면, 로그인 막힘 안내, 내림 알림이 같은 값을 쓴다. 한 곳에서 가져오게 한다.
-- **`(핵심 로직)` 태스크**: 없다. 단계가 끝날 때 묶어서 승인을 받는다.
+  - 016의 `spec.md`, `plan.md`(결정 1·4·5·8), `contracts/verify-change.md`, `tasks.md`
+  - `specs/008-frontend-web/contracts/ui-api-map.md`: 016이라고 표시한 줄들
+  - `docs/terms-v1.md`: 약관 본문(`/terms`가 글자 그대로 보여 준다)
+  - `docs/privacy-policy-v1.md`: 2026-12-10 고친 본문(T016)
+- **main의 `Privacy.test.tsx`**: T004 push 뒤로 T016이 머지될 때까지 main에서 깨진다. T016에서 맞춘다.
+- **백엔드**: 016 백엔드는 아직 없다. 목(MSW)이 계약대로 응답하게 만든다.
+- **`(핵심 로직)` 태스크**: 없다. Phase 3가 끝날 때 묶어서 승인을 받는다.
 - **멈출 때**: 계약과 spec이 모호하거나 서로 충돌하면 임의로 정하지 말고 멈춰서 알린다.
 
 ## 공통
