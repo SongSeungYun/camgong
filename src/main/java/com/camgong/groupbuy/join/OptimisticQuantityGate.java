@@ -15,9 +15,11 @@ import com.camgong.groupbuy.GroupBuyStatus;
 class OptimisticQuantityGate implements QuantityGate {
 
     private final GroupBuyRepository groupBuys;
+    private final java.time.Clock clock;
 
-    OptimisticQuantityGate(GroupBuyRepository groupBuys) {
+    OptimisticQuantityGate(GroupBuyRepository groupBuys, java.time.Clock clock) {
         this.groupBuys = groupBuys;
+        this.clock = clock;
     }
 
     @Override
@@ -39,6 +41,11 @@ class OptimisticQuantityGate implements QuantityGate {
         g.reserve(delta, now);
         boolean completed = g.completeIfFull(now);
         groupBuys.saveAndFlush(g);          // 여기서 version 충돌이 드러난다(ObjectOptimisticLockingFailureException)
+        // 위 UPDATE 가 행 락을 기다렸을 수 있다. 락을 받은 지금 시각으로 마감을 다시 본다(FR-009). 지났으면 거부하고, 방금 쓴 갱신은
+        // 호출자의 트랜잭션 롤백으로 되돌아간다.
+        if (!g.getDeadline().isAfter(QuantityGate.processingTime(clock, now))) {
+            return GateResult.notJoinable("DEADLINE_PASSED");
+        }
         return GateResult.reserved(g.getSecuredQuantity(), g.getTotalQuantity(), g.getUnitPrice(), completed);
     }
 }

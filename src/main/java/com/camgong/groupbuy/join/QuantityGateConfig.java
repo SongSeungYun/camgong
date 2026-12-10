@@ -46,14 +46,14 @@ class QuantityGateConfig implements InitializingBean {
 
     @Bean
     @ConditionalOnProperty(name = "camgong.quantity-gate", havingValue = "conditional")
-    QuantityGate conditionalQuantityGate(JdbcClient jdbc) {
-        return new ConditionalUpdateQuantityGate(jdbc);
+    QuantityGate conditionalQuantityGate(JdbcClient jdbc, java.time.Clock clock) {
+        return new ConditionalUpdateQuantityGate(jdbc, clock);
     }
 
     @Bean
     @ConditionalOnProperty(name = "camgong.quantity-gate", havingValue = "optimistic")
-    QuantityGate optimisticQuantityGate(GroupBuyRepository groupBuys) {
-        return new OptimisticQuantityGate(groupBuys);
+    QuantityGate optimisticQuantityGate(GroupBuyRepository groupBuys, java.time.Clock clock) {
+        return new OptimisticQuantityGate(groupBuys, clock);
     }
 
     /** 프로파일 검사는 afterPropertiesSet 이 한다: benchmark 가 아니면 기동 오류. */

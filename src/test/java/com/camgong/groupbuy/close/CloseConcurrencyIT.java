@@ -107,6 +107,20 @@ class CloseConcurrencyIT extends CloseTestBase {
         assertThat(statusOf(id)).isEqualTo("OPEN");
     }
 
+    /**
+     * 후보 조회 뒤 마감 연장이 커밋되고 그다음 closeOne 이 선점하는 순서(spec FR-010): 선점이 마감을 다시 봐야 한다. 안 보면 연장이 200 을
+     * 받았는데도 공구가 FAILED 로 굳고 전원에게 실패 알림이 간다.
+     */
+    @Test
+    void closeOneSkipsAGroupBuyWhoseDeadlineWasExtendedAfterItWasPicked() {
+        long id = seed("연장됨", "OPEN", T.plus(java.time.Duration.ofDays(3)), 24, 9);
+
+        assertThat(closer.closeOne(id, T.plusSeconds(1), T.plusSeconds(2))).isEqualTo(GroupBuyCloser.Outcome.SKIPPED);
+
+        assertThat(statusOf(id)).isEqualTo("OPEN");
+        assertThat(events.failed()).isEmpty();
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     GroupBuyCloser closer;
 

@@ -160,8 +160,8 @@ class RemovedHiddenIT extends JoinTestBase {
     void eachQuantityGateTreatsARemovedGroupBuyAsMissing() {
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         Instant now = clock.instant();
-        QuantityGate[] gates = { new PessimisticQuantityGate(groupBuys, clock), new OptimisticQuantityGate(groupBuys),
-                new ConditionalUpdateQuantityGate(jdbcClient) };
+        QuantityGate[] gates = { new PessimisticQuantityGate(groupBuys, clock), new OptimisticQuantityGate(groupBuys, clock),
+                new ConditionalUpdateQuantityGate(jdbcClient, clock) };
         for (QuantityGate gate : gates) {
             for (int delta : new int[] { 1, -1 }) {
                 GateResult r = tx.execute(s -> gate.reserve(removed, delta, delta > 0 ? 1200 : null, now));

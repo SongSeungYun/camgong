@@ -12,11 +12,11 @@ cat > "$t/bin/curl" <<'EOF'
 for a; do last=$a; done
 echo "$last" >> "$PINGS"
 EOF
-# docker compose exec -T <서비스> ...: mysql 이면 덤프, backend 면 $LEDGER 를 내보낸다(없으면 cat 처럼 실패).
+# docker compose exec -T <서비스> ...: mysql 이면 덤프(DUMP_FAIL 이면 일부만 내보내고 실패), backend 면 $LEDGER 를 내보낸다(없으면 cat 처럼 실패).
 cat > "$t/bin/docker" <<'EOF'
 #!/bin/sh
 case "$4" in
-	mysql) echo "-- dump" ;;
+	mysql) echo "-- dump"; [ -z "${DUMP_FAIL:-}" ] || exit 1 ;;
 	backend) cat "$LEDGER" ;;
 	*) exit 2 ;;
 esac
@@ -151,5 +151,16 @@ check "7 옛 덤프 지움" '[ ! -e "$b/camgong-20261119-040000.sql.gz" ]'
 check "7 이전 장부 남음" '[ "$(cat "$b/withdraw-ledger.tsv")" = old ]'
 check "7 .tmp 안 남음" '[ -z "$(find "$b" -name "*.tmp")" ]'
 check "7 실패 알림" '[ "$(cat "$PINGS")" = https://hc.example/srv/fail ]'
+
+# 8. backup.sh: 덤프가 실패하면(파이프 앞 mysqldump 실패) 실패로 끝낸다. 옛 덤프는 지우지 않고 .tmp 도 남기지 않는다
+b="$t/8"; mkdir -p "$b"
+echo a > "$b/camgong-20261119-040000.sql.gz"; old "$b/camgong-20261119-040000.sql.gz"
+printf '1\t2026-11-25T00:00:00Z\n' > "$t/ledger"
+: > "$PINGS"
+rc=0; DUMP_FAIL=1 BACKUP_DIR="$b" HC_PING_URL=https://hc.example/srv LEDGER="$t/ledger" bash "$here/backup.sh" > "$t/out" 2>&1 || rc=$?
+check "8 실패" '[ $rc -ne 0 ]'
+check "8 옛 덤프 남음" '[ -e "$b/camgong-20261119-040000.sql.gz" ]'
+check "8 .tmp 안 남음" '[ -z "$(find "$b" -name "*.tmp")" ]'
+check "8 실패 알림" '[ "$(cat "$PINGS")" = https://hc.example/srv/fail ]'
 
 [ "$fails" -eq 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }
