@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Browser, type Page, type TestInfo } from '@playwright/test'
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { ORIGIN } from '../../playwright.real.config'
+import { MYSQL_CONTAINER, ORIGIN } from '../../playwright.real.config'
 
 // 010 T014: 실제 백엔드에서 탈퇴. 비밀번호 5회 실패는 로그인까지 15분 잠그므로 틀린 비밀번호는 계정마다 한 번만 쓴다.
 const LOG = process.env.BACKEND_LOG!
@@ -15,7 +15,7 @@ async function newToken(before: number): Promise<string> {
   }
   throw new Error('인증 링크가 로그에 나오지 않았다')
 }
-const sql = (q: string) => execSync(`docker exec camgong-mysql-local mysql -uroot -ppw camgong -e "${q}"`, { stdio: 'pipe' })
+const sql = (q: string) => execSync(`docker exec ${MYSQL_CONTAINER} mysql -uroot -ppw camgong -e "${q}"`, { stdio: 'pipe' })
 
 async function user(browser: Browser, info: TestInfo, email: string, name: string) {
   const ctx = await browser.newContext({ viewport: info.project.use.viewport, extraHTTPHeaders: { Origin: ORIGIN } })
