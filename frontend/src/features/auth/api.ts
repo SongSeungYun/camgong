@@ -8,6 +8,9 @@ export interface VerifyBody {
   password: string
   consent: boolean
   consentVersion: string
+  /** 016 */
+  termsConsent: boolean
+  termsVersion: string
 }
 export interface Accepted {
   email: string

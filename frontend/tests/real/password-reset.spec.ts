@@ -21,7 +21,7 @@ test('실서버 011: 재설정 요청 → 로그의 링크로 새 비밀번호 �
   const old = await browser.newContext({ viewport: info.project.use.viewport, extraHTTPHeaders: { Origin: ORIGIN } }) // 재설정 전에 로그인한 기기
   const before = lines('verification').length
   await old.request.post('/api/auth/signup', { data: { email } })
-  const r = await old.request.post('/api/auth/verify', { data: { token: await newToken('verification', before), displayName: `재설${tag}${v}`, password: 'password1234', consent: true, consentVersion: 'v1' } })
+  const r = await old.request.post('/api/auth/verify', { data: { token: await newToken('verification', before), displayName: `재설${tag}${v}`, password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' } })
   expect(r.status()).toBe(200)
   expect((await old.request.get('/api/auth/me')).status()).toBe(200)
 

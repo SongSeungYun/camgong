@@ -21,7 +21,7 @@ async function user(browser: Browser, info: TestInfo, email: string, name: strin
   const ctx = await browser.newContext({ viewport: info.project.use.viewport, extraHTTPHeaders: { Origin: ORIGIN } })
   const before = links().length
   await ctx.request.post('/api/auth/signup', { data: { email } })
-  const r = await ctx.request.post('/api/auth/verify', { data: { token: await newToken(before), displayName: name, password: 'password1234', consent: true, consentVersion: 'v1' } })
+  const r = await ctx.request.post('/api/auth/verify', { data: { token: await newToken(before), displayName: name, password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' } })
   expect(r.status()).toBe(200)
   return { ctx, page: await ctx.newPage(), api: ctx.request }
 }
@@ -108,7 +108,8 @@ test('실서버 010: 틀린 비밀번호 → 맞는 비밀번호로 탈퇴, 다�
   await page.goto(`/verify?token=${await newToken(before)}`)
   await page.getByLabel('표시 이름', { exact: true }).fill('탈퇴한  회원')
   await page.getByLabel('비밀번호').fill('password1234')
-  await page.getByRole('checkbox').check()
+  await page.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' }).check()
+  await page.getByRole('checkbox', { name: '이용약관에 동의해요.(필수)' }).check() // 016
   await page.getByRole('button', { name: '인증 완료하기' }).click()
   await expect(page.getByText('쓸 수 없는 이름입니다.')).toBeVisible()
   await page.getByLabel('표시 이름', { exact: true }).fill(name)

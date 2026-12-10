@@ -5,7 +5,7 @@ import { verify } from '../features/auth/api'
 import { ConsentText } from '../features/auth/ConsentText'
 import { ResendBox } from '../features/auth/ResendBox'
 import { useSession } from '../features/auth/session'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ApiError } from '../shared/api/client'
 import { errorMessage } from '../shared/lib/errorMessage'
 import { applyServerErrors } from '../shared/lib/formErrors'
@@ -13,13 +13,16 @@ import { Button, Card, Layout, TextField } from '../shared/ui'
 
 // 개인정보 수집·이용 안내문 버전. 안내문이 바뀌면 같이 올린다. (안내문 문구와 버전은 초안: 사용자가 확정한다)
 const CONSENT_VERSION = 'v1'
+// 016 이용약관 버전(docs/terms-v1.md). 약관 문구를 바꾸면 같이 올린다
+const TERMS_VERSION = 'v1'
 const TOKEN_CODES = ['TOKEN_USED', 'TOKEN_EXPIRED', 'INVALID_TOKEN']
-const FIELDS = ['displayName', 'password', 'consent']
+const FIELDS = ['displayName', 'password', 'consent', 'termsConsent']
 
 interface Form {
   displayName: string
   password: string
   consent: boolean
+  termsConsent: boolean
 }
 
 /**
@@ -30,13 +33,15 @@ export default function VerifyPage() {
   const token = useSearchParams()[0].get('token') ?? ''
   const { status, setMember, logout } = useSession()
   const [logoutFailed, setLogoutFailed] = useState(false)
-  const { register, handleSubmit, setError, formState: { errors } } = useForm<Form>({ defaultValues: { consent: false } })
+  const { register, handleSubmit, setError, formState: { errors } } = useForm<Form>({ defaultValues: { consent: false, termsConsent: false } })
+  const consentErrorId = useId()
+  const termsErrorId = useId()
   const [topErrors, setTopErrors] = useState<string[]>([])
   const [already, setAlready] = useState(false)
   const [tokenError, setTokenError] = useState<ApiError | null>(token ? null : new ApiError(400, 'INVALID_TOKEN'))
 
   const m = useMutation({
-    mutationFn: (f: Form) => verify({ token, displayName: f.displayName.trim(), password: f.password, consent: f.consent, consentVersion: CONSENT_VERSION }),
+    mutationFn: (f: Form) => verify({ token, displayName: f.displayName.trim(), password: f.password, consent: f.consent, consentVersion: CONSENT_VERSION, termsConsent: f.termsConsent, termsVersion: TERMS_VERSION }),
     gcTime: 0, // 비밀번호(variables)가 캐시에 남지 않게
     onSuccess: (r) => setMember(r.member),
     onError: (e) => {
@@ -88,10 +93,27 @@ export default function VerifyPage() {
             <summary>자세히 보기</summary>
             <ConsentText />
           </details>
+          {/* 두 동의 모두 체크 없이는 요청을 보내지 않는다(016 T015). 서버 errors[consent]·[termsConsent]도 같은 자리에 */}
           <label>
-            <input type="checkbox" {...register('consent')} /> 개인정보 수집·이용에 동의해요.
+            <input
+              type="checkbox"
+              aria-invalid={errors.consent ? true : undefined}
+              aria-describedby={errors.consent ? consentErrorId : undefined}
+              {...register('consent', { validate: (v) => v || '개인정보 수집·이용에 동의해 주세요.' })}
+            /> 개인정보 수집·이용에 동의해요.
           </label>
-          {errors.consent?.message && <p role="alert">{errors.consent.message}</p>}
+          {errors.consent?.message && <p id={consentErrorId} role="alert">{errors.consent.message}</p>}
+          {/* 016 plan 결정 4: 약관은 개인정보 동의와 따로. 약관은 새 창(입력한 이름·비밀번호를 지키려고) */}
+          <label>
+            <input
+              type="checkbox"
+              aria-invalid={errors.termsConsent ? true : undefined}
+              aria-describedby={errors.termsConsent ? termsErrorId : undefined}
+              {...register('termsConsent', { validate: (v) => v || '이용약관에 동의해 주세요.' })}
+            /> 이용약관에 동의해요.(필수)
+          </label>{' '}
+          <Link to="/terms" target="_blank" rel="noopener" aria-label="이용약관 보기 (새 창)">이용약관 보기</Link>
+          {errors.termsConsent?.message && <p id={termsErrorId} role="alert">{errors.termsConsent.message}</p>}
           {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
           {already && <p><Link to="/login">로그인하러 가기</Link></p>}
           <Button type="submit" pending={m.isPending}>인증 완료하기</Button>

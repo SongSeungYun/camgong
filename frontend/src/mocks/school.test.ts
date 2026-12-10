@@ -9,7 +9,7 @@ beforeEach(() => mockState.reset())
 
 const err = (p: Promise<unknown>) => p.then(() => { throw new Error('거부될 것으로 기대했지만 성공했다') }, (e: ApiError) => e)
 const list = (qs = '') => get<Page<GroupBuyCard>>(`/api/groupbuys${qs}`)
-const v = { displayName: '새내기', password: 'password1234', consent: true, consentVersion: 'v1' }
+const v = { displayName: '새내기', password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }
 
 async function join(email: string, displayName: string) {
   await post('/api/auth/signup', { email })

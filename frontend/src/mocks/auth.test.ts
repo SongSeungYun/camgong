@@ -31,7 +31,7 @@ test('5회 실패하면 LOGIN_LOCKED + retryAt', async () => {
 
 test('가입(이메일만) → 재발송 한도 → 인증 폼 검증(토큰 미소진) → 로그인된 상태', async () => {
   const email = 'new@school.ac.kr'
-  const v = { displayName: '새내기', password: 'password1234', consent: true, consentVersion: 'v1' }
+  const v = { displayName: '새내기', password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }
   expect(await err(post('/api/auth/signup', { email: 'x@gmail.com' }))).toMatchObject({ status: 400, fieldErrors: [{ field: 'email' }] })
   expect(await post('/api/auth/signup', { email })).toMatchObject({ email })
   expect(mockState.pending[0]).not.toHaveProperty('password') // 신청에서는 이름·비밀번호를 받지 않는다
@@ -45,7 +45,7 @@ test('가입(이메일만) → 재발송 한도 → 인증 폼 검증(토큰 미
   // 본문 오류는 한 번에 모두, 토큰은 소진되지 않는다
   const bad = await err(post('/api/auth/verify', { token, displayName: 'a', password: 'short', consent: false }))
   expect(bad).toMatchObject({ status: 400 })
-  expect(bad.fieldErrors.map((f) => f.field).sort()).toEqual(['consent', 'consentVersion', 'displayName', 'password'])
+  expect(bad.fieldErrors.map((f) => f.field).sort()).toEqual(['consent', 'consentVersion', 'displayName', 'password', 'termsConsent', 'termsVersion'])
   expect(mockState.pending).toHaveLength(1)
   expect(await err(post('/api/auth/verify', { token, ...v, password: 'ㄱ'.repeat(25) }))).toMatchObject({ fieldErrors: [{ field: 'password' }] }) // 75바이트
   expect(await post('/api/auth/verify', { token, ...v })).toEqual({ member: { id: 6, displayName: '새내기', school: 'school.ac.kr', operator: false } })
@@ -58,10 +58,25 @@ test('가입(이메일만) → 재발송 한도 → 인증 폼 검증(토큰 미
 test('인증 시 이름 충돌이면 DISPLAY_NAME_TAKEN이고 토큰은 유효, 새 이름으로 재제출하면 성공', async () => {
   await post('/api/auth/signup', { email: 'n2@school.ac.kr' })
   const token = mockState.pending[0]!.token
-  const v = { token, displayName: '개설자', password: 'password1234', consent: true, consentVersion: 'v1' }
+  const v = { token, displayName: '개설자', password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }
   expect(await err(post('/api/auth/verify', v))).toMatchObject({ status: 409, code: 'DISPLAY_NAME_TAKEN' })
   expect(mockState.pending).toHaveLength(1)
   expect(await post('/api/auth/verify', { ...v, displayName: '다른이름' })).toMatchObject({ member: { displayName: '다른이름' } })
+})
+
+test('016 약관 동의: termsConsent가 true가 아니면, termsVersion이 없거나 공백뿐이거나 20자를 넘으면 400이고 토큰은 남는다', async () => {
+  await post('/api/auth/signup', { email: 'tc@school.ac.kr' })
+  const token = mockState.pending[0]!.token
+  const v = { token, displayName: '새내기', password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }
+  const fields = async (b: object) => (await err(post('/api/auth/verify', b))).fieldErrors
+  for (const termsConsent of [false, undefined, 'false', 'yes']) {
+    expect(await fields({ ...v, termsConsent })).toEqual([{ field: 'termsConsent', message: '이용약관에 동의해야 합니다.' }])
+  }
+  for (const termsVersion of [undefined, '', '   ', 'v'.repeat(21), 1]) {
+    expect(await fields({ ...v, termsVersion })).toEqual([{ field: 'termsVersion', message: '이용약관 버전이 필요합니다.' }])
+  }
+  expect(mockState.pending).toHaveLength(1)
+  expect(await post('/api/auth/verify', { ...v, termsConsent: 'true', termsVersion: 'v'.repeat(20) })).toMatchObject({ member: { displayName: '새내기' } })
 })
 
 test('시드: 공구 25개 이상, 상태 4종·카테고리 6종, 마감 임박 포함', () => {
@@ -73,7 +88,7 @@ test('시드: 공구 25개 이상, 상태 4종·카테고리 6종, 마감 임박
 })
 
 test('인증 표시 이름: 앞뒤 유니코드 공백 제거, 보이지 않는 글자 거부, 길이는 글자 수, consent 문자열 허용(002 dd044dd)', async () => {
-  const v = { password: 'password1234', consentVersion: 'v1' }
+  const v = { password: 'password1234', consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }
   const pend = async (email: string) => {
     await post('/api/auth/signup', { email })
     return mockState.pending.find((p) => p.email === email)!.token
@@ -90,7 +105,7 @@ test('인증 표시 이름: 앞뒤 유니코드 공백 제거, 보이지 않는 
 })
 
 test('인증 표시 이름: 가운데 제어 문자(탭·개행 포함)는 400, 앞뒤 탭·개행은 지운다', async () => {
-  const v = { password: 'password1234', consent: true, consentVersion: 'v1' }
+  const v = { password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }
   await post('/api/auth/signup', { email: 'cc@school.ac.kr' })
   const token = mockState.pending.find((p) => p.email === 'cc@school.ac.kr')!.token
   for (const bad of ['가\t나', '가\n나', '가\u0000나', '가\u007f나']) {
@@ -101,7 +116,7 @@ test('인증 표시 이름: 가운데 제어 문자(탭·개행 포함)는 400, 
 
 test('인증 전 재신청·재발송은 새 토큰을 발급하고 옛 토큰은 무효(002)', async () => {
   const email = 'rt@school.ac.kr'
-  const v = { displayName: '새내기', password: 'password1234', consent: true, consentVersion: 'v1' }
+  const v = { displayName: '새내기', password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }
   await post('/api/auth/signup', { email })
   const t1 = mockState.pending[0]!.token
   mockState.pending[0]!.lastSentAt = 0

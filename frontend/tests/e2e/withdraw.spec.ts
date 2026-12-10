@@ -43,7 +43,8 @@ test('비밀번호가 틀리면 대화상자 안에 오류, 맞으면 탈퇴하�
   await clientNavigate(page, `/verify?token=${token}`)
   await page.getByLabel('표시 이름', { exact: true }).fill('떠날사람')
   await page.getByLabel('비밀번호').fill('password1234')
-  await page.getByRole('checkbox').check()
+  await page.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' }).check()
+  await page.getByRole('checkbox', { name: '이용약관에 동의해요.(필수)' }).check() // 016
   await page.getByRole('button', { name: '인증 완료하기' }).click()
   await expect(page).toHaveURL(/\/$/)
 

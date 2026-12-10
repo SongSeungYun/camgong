@@ -61,3 +61,16 @@ test('모든 화면 아래 처리방침 링크는 굵게 구분되고, 처리방
   await expect(page.getByRole('table', { name: '국외 이전 내용' })).toBeVisible()
   expect(await noHorizontalScroll(page)).toBe(true)
 })
+
+test('016: 모든 화면 아래 이용약관 링크는 처리방침 앞 보통 글씨이고, /terms는 로그인 없이 열리며 가로로 넘치지 않는다', async ({ page }) => {
+  await page.goto('/')
+  const links = page.getByRole('contentinfo').getByRole('link')
+  await expect(links).toHaveText(['이용약관', '개인정보 처리방침'])
+  const terms = links.first()
+  expect(Number(await terms.evaluate((el) => getComputedStyle(el).fontWeight))).toBeLessThan(700)
+  expect((await terms.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await terms.click()
+  await expect(page).toHaveURL(/\/terms$/)
+  await expect(page.getByRole('heading', { name: '캠공 이용약관', level: 1 })).toBeVisible()
+  expect(await noHorizontalScroll(page)).toBe(true)
+})
