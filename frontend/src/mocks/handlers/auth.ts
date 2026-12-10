@@ -107,6 +107,11 @@ export const authHandlers = [
     errors.push(...passwordErrors(password))
     if (consent !== true) errors.push({ field: 'consent', message: '동의가 필요해요' })
     if (typeof b.consentVersion !== 'string' || !b.consentVersion) errors.push({ field: 'consentVersion', message: '동의 안내문 버전이 필요해요' })
+    // 016 contracts/verify-change.md: 검증 위치와 효과는 consent·consentVersion과 같다
+    const terms = b.termsConsent === 'true' ? true : b.termsConsent
+    if (terms !== true) errors.push({ field: 'termsConsent', message: '이용약관에 동의해야 합니다.' })
+    const tv = typeof b.termsVersion === 'string' ? b.termsVersion : ''
+    if (!tv.trim() || tv.length > 20) errors.push({ field: 'termsVersion', message: '이용약관 버전이 필요합니다.' })
     if (errors.length) return problem(400, 'Bad Request', { errors })
 
     if (mockState.members.some((m) => m.displayName === name)) return problem(409, 'DISPLAY_NAME_TAKEN')

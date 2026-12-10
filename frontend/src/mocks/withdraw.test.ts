@@ -63,7 +63,7 @@ test('성공 204: 로그아웃, 이름은 "탈퇴한 회원", 로그인은 없�
   await post('/api/auth/logout')
   await post('/api/auth/signup', { email: 'outsider@school.ac.kr' })
   const token = mockState.pending.find((p) => p.email === 'outsider@school.ac.kr')!.token
-  expect(await post('/api/auth/verify', { token, displayName: '구경꾼', password: 'password1234', consent: true, consentVersion: 'v1' })).toMatchObject({ member: { displayName: '구경꾼' } })
+  expect(await post('/api/auth/verify', { token, displayName: '구경꾼', password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' })).toMatchObject({ member: { displayName: '구경꾼' } })
 })
 
 test('가입 인증에서 표시 이름 "탈퇴한 회원"은 400 errors[displayName]', async () => {
@@ -71,7 +71,7 @@ test('가입 인증에서 표시 이름 "탈퇴한 회원"은 400 errors[display
   const token = mockState.pending[0]!.token
   // 계약 cab0cdd: 모든 공백(유니코드·가운데 포함)을 지운 값이 '탈퇴한회원'이면 거부
   for (const displayName of ['탈퇴한 회원', '  탈퇴한 회원 ', '탈퇴한회원', '탈퇴한  회원', '탈퇴한\u3000회원', '탈퇴한\u00a0회원']) {
-    expect(await err(post('/api/auth/verify', { token, displayName, password: 'password1234', consent: true, consentVersion: 'v1' }))).toMatchObject({
+    expect(await err(post('/api/auth/verify', { token, displayName, password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }))).toMatchObject({
       status: 400,
       fieldErrors: [{ field: 'displayName', message: '쓸 수 없는 이름입니다.' }],
     })
@@ -92,7 +92,7 @@ test('리뷰 4·5: 공백뿐인 비밀번호는 누락과 같은 400(횟수 안 
 test('검수 7: 공백뿐인 비밀번호로는 가입(인증)할 수 없다', async () => {
   await post('/api/auth/signup', { email: 'b@school.ac.kr' })
   const token = mockState.pending[0]!.token
-  expect(await err(post('/api/auth/verify', { token, displayName: '공백비번', password: '        ', consent: true, consentVersion: 'v1' }))).toMatchObject({
+  expect(await err(post('/api/auth/verify', { token, displayName: '공백비번', password: '        ', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }))).toMatchObject({
     status: 400,
     fieldErrors: [{ field: 'password' }],
   })
@@ -102,7 +102,7 @@ test('계약 931d416: 예약 이름은 NFC 뒤 공백·보이지 않는 글자·
   await post('/api/auth/signup', { email: 'r@school.ac.kr' })
   const token = mockState.pending[0]!.token
   for (const displayName of ['탈퇴한 회원'.normalize('NFD'), '탈퇴한 회원\ufe0f', '탈퇴한\u034f 회원', '탈퇴한\t회원', '탈퇴한\u200b회원']) {
-    expect(await err(post('/api/auth/verify', { token, displayName, password: 'password1234', consent: true, consentVersion: 'v1' }))).toMatchObject({
+    expect(await err(post('/api/auth/verify', { token, displayName, password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }))).toMatchObject({
       status: 400,
       fieldErrors: [{ field: 'displayName', message: '쓸 수 없는 이름입니다.' }],
     })

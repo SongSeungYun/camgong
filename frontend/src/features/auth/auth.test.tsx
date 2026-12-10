@@ -9,6 +9,7 @@ import { seedGroupBuy } from '../../test/factories'
 import { renderApp } from '../../test/utils'
 
 const EMAIL = 'new@school.ac.kr'
+const TERMS_BOX = '이용약관에 동의해요.(필수)'
 
 async function fillLogin(email: string, password: string) {
   await userEvent.type(screen.getByLabelText('이메일'), email)
@@ -128,11 +129,12 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     await post('/api/auth/signup', { email: EMAIL })
     return mockState.pending[0]!.token
   }
-  async function fillVerify(over: Partial<{ name: string; pw: string; consent: boolean }> = {}) {
-    const o = { name: '새내기', pw: 'password1234', consent: true, ...over }
+  async function fillVerify(over: Partial<{ name: string; pw: string; consent: boolean; terms: boolean }> = {}) {
+    const o = { name: '새내기', pw: 'password1234', consent: true, terms: true, ...over }
     if (o.name) await userEvent.type(screen.getByLabelText('표시 이름'), o.name)
     if (o.pw) await userEvent.type(screen.getByLabelText('비밀번호'), o.pw)
-    if (o.consent) await userEvent.click(screen.getByRole('checkbox'))
+    if (o.consent) await userEvent.click(screen.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' }))
+    if (o.terms) await userEvent.click(screen.getByRole('checkbox', { name: TERMS_BOX }))
     await userEvent.click(screen.getByRole('button', { name: '인증 완료하기' }))
   }
 
@@ -245,6 +247,53 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     await fillVerify({ consent: false })
     await screen.findByText('동의가 필요해요')
     expect(screen.queryByRole('link', { name: /^알림/ })).toBeNull()
+  })
+
+  test('016: 약관 체크 없이 제출하면 요청을 보내지 않고 약관 항목에 안내, 이름·비밀번호는 그대로', async () => {
+    let sent = 0
+    server.events.on('request:start', ({ request }) => void (request.url.endsWith('/api/auth/verify') && sent++))
+    renderApp(`/verify?token=${await newToken()}`)
+    await screen.findByRole('heading', { name: '이메일 인증' })
+    const box = screen.getByRole('checkbox', { name: TERMS_BOX })
+    expect((box as HTMLInputElement).checked).toBe(false) // 처음엔 꺼져 있다
+    await fillVerify({ terms: false })
+    await screen.findByText('이용약관에 동의해 주세요.')
+    expect(box.getAttribute('aria-invalid')).toBe('true')
+    expect(document.getElementById(box.getAttribute('aria-describedby')!)!.textContent).toBe('이용약관에 동의해 주세요.')
+    expect(sent).toBe(0)
+    expect((screen.getByLabelText('표시 이름') as HTMLInputElement).value).toBe('새내기')
+    expect((screen.getByLabelText('비밀번호') as HTMLInputElement).value).toBe('password1234')
+    server.events.removeAllListeners()
+  })
+
+  test('016: 서버의 errors[termsConsent]도 약관 체크박스 아래에', async () => {
+    server.use(http.post('/api/auth/verify', () => HttpResponse.json({ title: 'Bad Request', status: 400, errors: [{ field: 'termsConsent', message: '이용약관에 동의해야 합니다.' }] }, { status: 400 })))
+    renderApp(`/verify?token=${await newToken()}`)
+    await screen.findByRole('heading', { name: '이메일 인증' })
+    await fillVerify()
+    const box = screen.getByRole('checkbox', { name: TERMS_BOX })
+    await waitFor(() => expect(box.getAttribute('aria-invalid')).toBe('true'))
+    expect(document.getElementById(box.getAttribute('aria-describedby')!)!.textContent).toBe('이용약관에 동의해야 합니다.')
+  })
+
+  test('016: 제출 본문에 termsConsent: true, termsVersion: v1', async () => {
+    let body: unknown
+    server.events.on('request:start', async ({ request }) => void (request.url.endsWith('/api/auth/verify') && (body = await request.clone().json())))
+    renderApp(`/verify?token=${await newToken()}`)
+    await screen.findByRole('heading', { name: '이메일 인증' })
+    await fillVerify()
+    await screen.findByRole('link', { name: /^알림/ })
+    expect(body).toMatchObject({ consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' })
+    server.events.removeAllListeners()
+  })
+
+  test('016: "이용약관 보기"는 /terms를 새 창으로 여는 링크다(약관 체크박스 곁)', async () => {
+    renderApp(`/verify?token=${await newToken()}`)
+    const link = await screen.findByRole('link', { name: '이용약관 보기 (새 창)' })
+    expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')]).toEqual(['/terms', '_blank', 'noopener'])
+    const box = screen.getByRole('checkbox', { name: TERMS_BOX })
+    const consent = screen.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' })
+    expect(consent.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy() // 개인정보 동의 아래
   })
 
   test('9. 이름이 이미 쓰이면 이름 입력란 오류이고, 이름만 바꿔 다시 제출하면 성공한다', async () => {
