@@ -23,10 +23,11 @@ function Root() {
   )
 }
 
-/** 모든 화면 아래. 처리방침 링크는 다른 고지와 구분되게 굵게 둔다(시행령 제31조 제2항, 작성지침) */
+/** 모든 화면 아래. 이용약관은 보통 글씨로 앞에(016 결정 5), 처리방침 링크는 다른 고지와 구분되게 굵게 둔다(시행령 제31조 제2항, 작성지침) */
 function Footer({ withNav }: { withNav?: boolean }) {
   return (
     <footer className={withNav ? `${s.footer} ${s.withNav}` : s.footer}>
+      <Link to="/terms" className={s.terms}>이용약관</Link>
       <Link to="/privacy" className={s.privacy}>개인정보 처리방침</Link>
     </footer>
   )
@@ -58,6 +59,7 @@ export const routes: RouteObject[] = [
       { path: '/password-reset', lazy: page(() => import('../pages/PasswordResetPage')) },
       { path: '/password-reset/confirm', lazy: page(() => import('../pages/PasswordResetConfirmPage')) },
       { path: '/privacy', lazy: page(() => import('../pages/PrivacyPage')) },
+      { path: '/terms', lazy: page(() => import('../pages/TermsPage')) },
       {
         element: <RequireAuth />,
         children: [

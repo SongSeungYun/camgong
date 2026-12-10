@@ -3,3 +3,5 @@
 .withNav { padding-bottom: calc(var(--space-4) + 72px + env(safe-area-inset-bottom)); }
 /* 처리방침 링크는 다른 링크와 구분되게 굵고 크게(작성지침: 글자 크기·굵기로 구분). 눌러지는 높이도 확보 */
 .privacy { display: inline-flex; align-items: center; min-height: var(--touch); font-weight: 700; font-size: 1.0625rem; }
+/* 이용약관은 보통 글씨. 눌러지는 높이만 맞춘다 */
+.terms { display: inline-flex; align-items: center; min-height: var(--touch); margin-right: var(--space-4); }
