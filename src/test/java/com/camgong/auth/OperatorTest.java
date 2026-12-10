@@ -14,7 +14,7 @@ import com.camgong.member.Member;
 class OperatorTest {
 
     private static Member member(String email) {
-        return new Member("회원", email, "hash", Instant.EPOCH, "v1", Instant.EPOCH, "example.ac.kr");
+        return new Member("회원", email, "hash", Instant.EPOCH, "v1", "v1", Instant.EPOCH, "example.ac.kr");
     }
 
     @Test

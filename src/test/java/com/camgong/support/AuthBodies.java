@@ -24,6 +24,8 @@ public final class AuthBodies {
         m.put("password", password);
         m.put("consent", true);
         m.put("consentVersion", "v1");
+        m.put("termsConsent", true);
+        m.put("termsVersion", "v1");
         return m;
     }
 

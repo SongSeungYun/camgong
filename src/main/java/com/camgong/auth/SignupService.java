@@ -136,7 +136,7 @@ public class SignupService {
 
         Member member;
         try {
-            member = members.saveAndFlush(new Member(displayName, p.email(), passwordHash, now, r.consentVersion(), now, school));
+            member = members.saveAndFlush(new Member(displayName, p.email(), passwordHash, now, r.consentVersion(), r.termsVersion(), now, school));
         } catch (DataIntegrityViolationException e) {
             // 어느 UNIQUE 가 걸렸는지는 MySQL 오류 메시지의 키 이름으로 가른다. 던지면 used_at 도 롤백된다.
             // 메시지 앞쪽의 'Duplicate entry <값>' 에는 사용자 입력이 섞이므로 "for key" 뒤쪽만 본다.
@@ -201,6 +201,13 @@ public class SignupService {
         }
         if (r.consentVersion() == null || r.consentVersion().isBlank() || r.consentVersion().length() > 20) {
             errors.add(new ApiException.Field("consentVersion", "동의 안내문 버전이 필요합니다."));
+        }
+        // 016: 이용약관 동의는 개인정보 동의와 따로 받는다. 버전은 화면이 보여 준 값을 그대로 받는다(지금 약관과 같은지 보지 않는다).
+        if (!Boolean.TRUE.equals(r.termsConsent())) {
+            errors.add(new ApiException.Field("termsConsent", "이용약관에 동의해야 합니다."));
+        }
+        if (r.termsVersion() == null || r.termsVersion().isBlank() || r.termsVersion().length() > 20) {
+            errors.add(new ApiException.Field("termsVersion", "이용약관 버전이 필요합니다."));
         }
         if (!errors.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Bad Request", "입력값이 올바르지 않습니다.", errors);

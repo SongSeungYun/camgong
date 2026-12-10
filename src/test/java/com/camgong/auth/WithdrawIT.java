@@ -97,6 +97,7 @@ class WithdrawIT extends IntegrationTestBase {
         jdbc.update("INSERT INTO login_attempt (email_key, failed_count, updated_at) VALUES (?, 1, ?)", other, utc(START));
         jdbc.update("INSERT INTO login_session (token_hash, member_id, created_at, last_used_at) "
                 + "VALUES (SHA2('other-device', 256), ?, ?, ?)", ME, utc(START), utc(START));
+        jdbc.update("UPDATE member SET terms_version = 'v1' WHERE id = ?", ME);
         List<Map<String, Object>> before = records();
 
         withdraw(PASSWORD).andExpect(status().isNoContent())
@@ -110,6 +111,9 @@ class WithdrawIT extends IntegrationTestBase {
         assertThat(m.get("email_key")).isNull();
         assertThat(encoder.matches(PASSWORD, (String) m.get("password_hash"))).isFalse();
         assertThat(m.get("withdrawn_at")).isEqualTo(utc(START));
+        assertThat(m.get("terms_version")).as("016 FR-009: 동의 기록은 탈퇴 뒤에도 남는다").isEqualTo("v1");
+        assertThat(m.get("consent_version")).isNotNull();
+        assertThat(m.get("consent_at")).isNotNull();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM login_session WHERE member_id = ?", Integer.class, ME)).isZero();
         assertThat(jdbc.queryForList("SELECT recipient_id FROM notification", Long.class)).containsExactly(PARTICIPANT);
         assertThat(jdbc.queryForList("SELECT email_key FROM pending_signup", String.class)).containsExactly(other);
