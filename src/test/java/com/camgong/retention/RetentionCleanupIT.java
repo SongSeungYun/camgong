@@ -298,6 +298,39 @@ class RetentionCleanupIT extends IntegrationTestBase {
                 .containsEntry("key", "idx_notification_group_buy").containsEntry("type", "range");
     }
 
+    // ---- 015 T016 ----
+
+    private long operatorAction(Duration ago, Long groupBuyId) {
+        jdbc.update("INSERT INTO operator_action (created_at, operator_id, action, group_buy_id, member_id) VALUES (?, 900, 'REMOVE', ?, NULL)",
+                ago(ago), groupBuyId);
+        return jdbc.queryForObject("SELECT MAX(id) FROM operator_action", Long.class);
+    }
+
+    /** 운영 기록은 1년 뒤 지운다. 대상 공구가 먼저 지워져도 기록은 제 날짜까지 남는다(FK 없음). */
+    @Test
+    void operatorActionsOlderThanAYearAreDeletedTheRestStayEvenIfTheirGroupBuyIsGone() {
+        long gone = groupBuyEnded("COMPLETED", YEAR.plusDays(1));
+        operatorAction(YEAR.plusMinutes(1), null);
+        long exact = operatorAction(YEAR, null);                     // 정확히 365일: 남는다(created_at < 기준)
+        long young = operatorAction(Duration.ofDays(364), null);
+        long ofGone = operatorAction(Duration.ofDays(364), gone);
+
+        assertThat(cleanup.run().groupBuys()).isOne();
+
+        assertThat(count("SELECT COUNT(*) FROM group_buy WHERE id = ?", gone)).isZero();
+        assertThat(jdbc.queryForList("SELECT id FROM operator_action ORDER BY id", Long.class)).containsExactly(exact, young, ofGone);
+    }
+
+    @Test
+    void moreThanOneRoundOfOperatorActionsAreAllDeleted(CapturedOutput output) {
+        jdbc.update("INSERT INTO operator_action (created_at, operator_id, action, group_buy_id, member_id) "
+                + "SELECT ?, 900, 'REMOVE', NULL, NULL FROM information_schema.columns, (SELECT 1 UNION SELECT 2) two LIMIT 1001", ago(YEAR.plusDays(2)));
+        assertThat(count("SELECT COUNT(*) FROM operator_action")).isEqualTo(1001);
+        cleanup.run();
+        assertThat(count("SELECT COUNT(*) FROM operator_action")).isZero();
+        assertThat(output).contains("operatorActions=1001");
+    }
+
     // ---- T005 ----
 
     @Test
