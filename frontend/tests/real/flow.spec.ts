@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { ORIGIN } from '../../playwright.real.config'
+import { MYSQL_CONTAINER, ORIGIN } from '../../playwright.real.config'
 
 // 실제 백엔드 기준 통합 확인(목 아님). 메일은 안 나가므로 백엔드 로그의 verification link에서 토큰을 읽는다.
 const LOG = process.env.BACKEND_LOG!
@@ -171,7 +171,7 @@ const newUser = async (browser: import('@playwright/test').Browser, vp: { width:
   await apiRegister(ctx.request, `${who}${tag}${n}@school.ac.kr`, `${who}${tag}${n}`)
   return { ctx, page: await ctx.newPage() }
 }
-const sql = (q: string) => execSync(`docker exec camgong-mysql-local mysql -uroot -ppw camgong -e "${q}"`, { stdio: 'pipe' })
+const sql = (q: string) => execSync(`docker exec ${MYSQL_CONTAINER} mysql -uroot -ppw camgong -e "${q}"`, { stdio: 'pipe' })
 
 test('실서버: 다른 출처로 위장한 쓰기(FORBIDDEN_ORIGIN)는 일반 오류 문구', async ({ browser }, info) => {
   const n = info.project.name.slice(-3) + 'f'
