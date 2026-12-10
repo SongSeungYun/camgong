@@ -84,9 +84,12 @@ export function Pill({ tone = 'neutral', children }: { tone?: 'neutral' | 'warm'
   return <span className={[s.pill, tone !== 'neutral' && s[tone]].filter(Boolean).join(' ')}>{children}</span>
 }
 
+/** 015: 운영자 상세에만 오는 상태. 목록 필터 옵션(STATUSES)에는 넣지 않는다 */
+const HIDDEN_LABELS: Record<string, string> = { CANCELLED: '취소됨', REMOVED: '내림' }
+
 /** 서버 status를 그대로 뱃지로. 알 수 없는 값은 일반 표시(FR-008). */
 export function Badge({ status }: { status: string }) {
-  return <Pill tone={status === 'OPEN' ? 'green' : 'neutral'}>{isKnownStatus(status) ? STATUS_LABELS[status] : '알 수 없음'}</Pill>
+  return <Pill tone={status === 'OPEN' ? 'green' : 'neutral'}>{isKnownStatus(status) ? STATUS_LABELS[status] : (HIDDEN_LABELS[status] ?? '알 수 없음')}</Pill>
 }
 
 // 시안 B의 선 아이콘. 알 수 없는 카테고리는 기타 모양

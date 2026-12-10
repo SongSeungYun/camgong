@@ -94,6 +94,14 @@ describe('알림 (US7)', () => {
     expect(screen.getAllByText('2026-10-27 10:00').length).toBe(4)
   })
 
+  test('GROUPBUY_REMOVED(015): 운영자가 내렸다는 문구와 문의 메일, 누르면 읽음만 되고 이동하지 않는다', async () => {
+    asParticipant(note({ type: 'GROUPBUY_REMOVED', groupBuyTitle: '내린 공구', linkable: false }))
+    const { router } = renderApp('/notifications')
+    await userEvent.click(await screen.findByRole('button', { name: /운영자가 「내린 공구」 공구를 내렸어요\. 문의는 sundakgukbab1234@gmail\.com로 보내 주세요\./ }))
+    await waitFor(() => expect(mockState.notifications[0]!.read).toBe(true))
+    expect(router.state.location.pathname).toBe('/notifications')
+  })
+
   test('알 수 없는 바뀐 항목 이름은 그대로 두어 화면이 멈추지 않는다', async () => {
     asParticipant(note({ type: 'GROUPBUY_CHANGED', changedFields: ['somethingNew'] }))
     renderApp('/notifications')

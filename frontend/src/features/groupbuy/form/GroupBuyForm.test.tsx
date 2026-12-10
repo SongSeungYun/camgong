@@ -240,7 +240,7 @@ describe('취소·권한', () => {
     await screen.findByText('공구를 취소했어요. 목록에서 사라졌어요.')
     expect(router.state.location.pathname).toBe('/')
     expect(cancelled).toBe(1)
-    expect(mockState.groupBuys).toHaveLength(0)
+    expect(mockState.groupBuys.map((g) => g.status)).toEqual(['CANCELLED']) // 015: 목도 지우지 않고 취소 상태로 둔다(운영자만 본다)
     server.events.removeAllListeners()
   })
 

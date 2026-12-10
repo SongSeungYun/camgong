@@ -1,13 +1,14 @@
 import { http, HttpResponse } from 'msw'
 import { chars, hasInvisible, reservedKey, strip } from '../text'
 import { NOT_UNIVERSITY, schoolOf } from '../school'
-import { currentMember, mockState } from '../state'
+import { currentMember, isOperator, mockState } from '../state'
 import { shownStatus } from './groupbuys'
+import type { SeedMember } from '../data/seed'
 
 const problem = (status: number, title: string, extra: Record<string, unknown> = {}, headers?: HeadersInit) =>
   HttpResponse.json({ title, status, ...extra }, { status, headers })
 
-const toMember = (m: { id: number; displayName: string; school: string }) => ({ member: { id: m.id, displayName: m.displayName, school: m.school } })
+const toMember = (m: SeedMember) => ({ member: { id: m.id, displayName: m.displayName, school: m.school, operator: isOperator(m) } })
 const RESEND_MS = 60_000
 export const WITHDRAWN_NAME = '탈퇴한 회원'
 const DAY_MS = 86_400_000
@@ -38,6 +39,8 @@ export const authHandlers = [
     const { email, password } = (await request.json()) as { email: string; password: string }
     if (locked()) return lockedRes()
     const m = mockState.members.find((x) => !x.withdrawn && x.email === email.trim().toLowerCase()) // 탈퇴 계정은 없는 계정과 같다(010)
+    // 015: 비밀번호가 맞은 뒤에만 막힘을 알린다. 세션을 만들지 않고 실패 기록도 지우지 않는다
+    if (m && m.password === password && m.blocked) return problem(403, 'ACCOUNT_BLOCKED', { detail: '이용이 제한된 계정입니다.' })
     if (m && m.password === password) {
       mockState.loginFailures = 0
       mockState.sessionMemberId = m.id
@@ -107,7 +110,7 @@ export const authHandlers = [
     if (errors.length) return problem(400, 'Bad Request', { errors })
 
     if (mockState.members.some((m) => m.displayName === name)) return problem(409, 'DISPLAY_NAME_TAKEN')
-    const member = { id: mockState.nextMemberId++, displayName: name, email: p.email, password, school }
+    const member: SeedMember = { id: mockState.nextMemberId++, displayName: name, email: p.email, password, school }
     mockState.members.push(member)
     mockState.pending = mockState.pending.filter((x) => x !== p)
     mockState.sessionMemberId = member.id

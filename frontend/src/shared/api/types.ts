@@ -17,7 +17,7 @@ export const isKnownCategory = (c: string): c is KnownCategory => c in CATEGORY_
 /** 알 수 없는 카테고리는 값을 그대로 보여 화면이 멈추지 않게 한다. */
 export const categoryLabel = (c: string): string => (isKnownCategory(c) ? CATEGORY_LABELS[c] : c)
 
-export const NOTIFICATION_TYPES = ['GROUPBUY_COMPLETED', 'GROUPBUY_FAILED', 'GROUPBUY_CHANGED', 'GROUPBUY_CANCELLED'] as const
+export const NOTIFICATION_TYPES = ['GROUPBUY_COMPLETED', 'GROUPBUY_FAILED', 'GROUPBUY_CHANGED', 'GROUPBUY_CANCELLED', 'GROUPBUY_REMOVED'] as const
 export type KnownNotificationType = (typeof NOTIFICATION_TYPES)[number]
 export const isKnownNotificationType = (t: string): t is KnownNotificationType =>
   (NOTIFICATION_TYPES as readonly string[]).includes(t)
@@ -29,6 +29,8 @@ export interface Member {
   displayName: string
   /** 009: 학교 키(예: snu.ac.kr). 가입 때 정해지고 바뀌지 않는다 */
   school: string
+  /** 015: 운영자면 true. 화면 표시용이고 서버가 매번 다시 확인한다 */
+  operator: boolean
 }
 
 export interface Page<T> {
@@ -88,6 +90,8 @@ export interface GroupBuyDetail {
   createdAt: string
   /** 009 */
   school: string
+  /** 015: 운영자에게만 ACTIVE·BLOCKED·WITHDRAWN, 그 밖에는 null(015 전 서버에는 없다) */
+  organizerStatus?: 'ACTIVE' | 'BLOCKED' | 'WITHDRAWN' | string | null
 }
 
 export interface CheckRow {

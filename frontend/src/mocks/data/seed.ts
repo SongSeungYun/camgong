@@ -8,6 +8,8 @@ export interface SeedMember {
   school: string
   /** 010: 탈퇴하면 true. 이름은 "탈퇴한 회원", 이메일·비밀번호는 지운다 */
   withdrawn?: boolean
+  /** 015: 운영자가 막은 회원. 로그인은 403, 세션은 끊긴다 */
+  blocked?: boolean
 }
 
 export const SEED_MEMBERS: SeedMember[] = [
@@ -17,6 +19,9 @@ export const SEED_MEMBERS: SeedMember[] = [
   // 009: 다른 학교 개설자(비로그인 전국 목록·학교 검색·학교 경계 시험용)
   { id: 4, displayName: '서울대생', email: 'kim@snu.ac.kr', password: 'password1234', school: 'snu.ac.kr' },
   { id: 5, displayName: '교대생', email: 'park@snue.ac.kr', password: 'password1234', school: 'snue.ac.kr' },
+  // 015: 운영자(mockState.operatorEmail)와 막힌 회원. 새 가입(nextMemberId 6부터)과 겹치지 않게 90번대
+  { id: 90, displayName: '운영자', email: 'operator@school.ac.kr', password: 'password1234', school: 'school.ac.kr' },
+  { id: 91, displayName: '막힌회원', email: 'blocked@school.ac.kr', password: 'password1234', school: 'school.ac.kr', blocked: true },
 ]
 
 export interface SeedGroupBuy {

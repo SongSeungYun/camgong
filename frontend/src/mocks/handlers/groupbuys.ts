@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { isKnownCategory, isKnownStatus } from '../../shared/api/types'
 import type { SeedGroupBuy } from '../data/seed'
-import { currentMember, mockState } from '../state'
+import { currentMember, isOperator, mockState } from '../state'
 import { chars, isBlank, strip } from '../text'
 
 const problem = (status: number, title: string, extra: Record<string, unknown> = {}) =>
@@ -9,6 +9,8 @@ const problem = (status: number, title: string, extra: Record<string, unknown> =
 const badRequest = (field: string, message: string) => problem(400, 'Bad Request', { errors: [{ field, message }] })
 
 const secured = (g: SeedGroupBuy) => g.participations.reduce((n, p) => n + p.quantity, 0)
+/** 015: 취소·내린 공구는 운영자 상세 말고는 어디서도 없는 공구다(서버 isHidden) */
+export const isHidden = (g: SeedGroupBuy) => g.status === 'CANCELLED' || g.status === 'REMOVED'
 /** 003 표시 상태: 모집 중인데 마감이 지났으면 PENDING_CLOSE */
 export const shownStatus = (g: SeedGroupBuy) => (g.status === 'OPEN' && Date.parse(g.deadline) <= Date.now() ? 'PENDING_CLOSE' : g.status)
 
@@ -107,12 +109,17 @@ function guardOrganizer(id: string) {
   const me = currentMember()
   if (!me) return { res: problem(401, 'UNAUTHENTICATED') }
   const g = mockState.groupBuys.find((x) => x.id === Number(id))
-  if (!g) return { res: problem(404, 'Not Found') }
+  if (!g || isHidden(g)) return { res: problem(404, 'Not Found') }
   if (g.organizerId !== me.id) return { res: problem(403, 'ORGANIZER_ONLY') }
   if (g.status !== 'OPEN' || Date.parse(g.deadline) <= Date.now()) {
     return { res: problem(409, 'NOT_MODIFIABLE', { reason: g.status === 'COMPLETED' || g.status === 'FAILED' ? g.status : 'DEADLINE_PASSED' }) }
   }
   return { g }
+}
+
+const organizerStatus = (g: SeedGroupBuy) => {
+  const m = mockState.members.find((x) => x.id === g.organizerId)
+  return !m || m.withdrawn ? 'WITHDRAWN' : m.blocked ? 'BLOCKED' : 'ACTIVE'
 }
 
 export const groupBuyHandlers = [
@@ -162,7 +169,9 @@ export const groupBuyHandlers = [
     const me = currentMember()
     if (!me) return problem(401, 'UNAUTHENTICATED')
     const g = mockState.groupBuys.find((x) => x.id === Number(params.id))
-    if (!g || g.school !== me.school) return problem(404, 'Not Found') // 009: 다른 학교 공구는 없는 공구와 같다
+    const op = isOperator(me)
+    // 009: 다른 학교 공구는 없는 공구와 같다. 015: 운영자는 학교·숨김과 상관없이 본다
+    if (!g || (!op && (g.school !== me.school || isHidden(g)))) return problem(404, 'Not Found')
     const mine = g.participations.find((p) => p.memberId === me.id)
     const isOrganizer = g.organizerId === me.id
     const total = secured(g)
@@ -192,10 +201,11 @@ export const groupBuyHandlers = [
           }
         : null,
       // 공개 규칙(003 data-model): 개설자는 OPEN·PENDING_CLOSE·COMPLETED에서 항상, 참여자는 COMPLETED일 때만
-      openChatUrl: (isOrganizer && ['OPEN', 'PENDING_CLOSE', 'COMPLETED'].includes(shownStatus(g))) || (mine && g.status === 'COMPLETED') ? g.openChatUrl : null,
+      openChatUrl: op || (isOrganizer && ['OPEN', 'PENDING_CLOSE', 'COMPLETED'].includes(shownStatus(g))) || (mine && g.status === 'COMPLETED') ? g.openChatUrl : null,
       school: g.school,
       participants: isOrganizer ? g.participations.map((p) => ({ memberId: p.memberId, name: nameOf(p.memberId), quantity: p.quantity })) : null,
       createdAt: g.createdAt,
+      organizerStatus: op ? organizerStatus(g) : null,
     })
   }),
 
@@ -233,7 +243,7 @@ export const groupBuyHandlers = [
   http.post('/api/groupbuys/:id/cancel', ({ params }) => {
     const { g, res } = guardOrganizer(params.id as string)
     if (!g) return res
-    mockState.groupBuys = mockState.groupBuys.filter((x) => x !== g)
+    g.status = 'CANCELLED' // 지우지 않는다: 운영자는 취소된 공구도 본다(015)
     return new HttpResponse(null, { status: 204 })
   }),
 
@@ -241,7 +251,7 @@ export const groupBuyHandlers = [
   http.get('/api/schools', ({ request }) => {
     const q = strip(new URL(request.url).searchParams.get('q') ?? '').toLowerCase()
     if (!q || chars(q) > 50) return badRequest('q', '1~50자로 입력해 주세요')
-    const items = [...new Set(mockState.groupBuys.map((g) => g.school))].filter((s) => s.includes(q)).sort().slice(0, 10)
+    const items = [...new Set(mockState.groupBuys.filter((g) => !isHidden(g)).map((g) => g.school))].filter((s) => s.includes(q)).sort().slice(0, 10)
     return HttpResponse.json({ items })
   }),
 ]

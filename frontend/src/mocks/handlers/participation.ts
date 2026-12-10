@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import type { SeedGroupBuy } from '../data/seed'
 import { currentMember, mockState } from '../state'
+import { isHidden } from './groupbuys'
 
 const problem = (status: number, title: string, extra: Record<string, unknown> = {}) =>
   HttpResponse.json({ title, status, ...extra }, { status })
@@ -20,7 +21,7 @@ function guard(id: string) {
   const me = currentMember()
   if (!me) return { res: problem(401, 'UNAUTHENTICATED') }
   const g = mockState.groupBuys.find((x) => x.id === Number(id))
-  if (!g || g.school !== me.school) return { res: problem(404, 'Not Found') } // 009: 다른 학교 공구는 없는 공구와 같다
+  if (!g || g.school !== me.school || isHidden(g)) return { res: problem(404, 'Not Found') } // 009: 다른 학교 공구는 없는 공구와 같다
   const forced = mockState.forceNext
   if (forced) {
     mockState.forceNext = null

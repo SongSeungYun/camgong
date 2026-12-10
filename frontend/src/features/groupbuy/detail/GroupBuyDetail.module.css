@@ -30,6 +30,10 @@
 .desc { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .people { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
 .people span { font-weight: 700; }
+/* 015 운영자 카드와 숨긴 공구 안내 */
+.opActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.opActions > * { flex: 1 1 0; }
+.opNotice { margin: 0; padding: 12px 16px; border-radius: var(--radius); background: var(--pill-warm-bg); font-weight: 700; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 /* 하단 바: sticky라 바가 커져도(폼 펼침) 흐름 안에 자리를 차지해 마지막 내용·처리방침을 덮지 않는다 */
 .bar {
   position: sticky; bottom: 0; z-index: 4; margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4));

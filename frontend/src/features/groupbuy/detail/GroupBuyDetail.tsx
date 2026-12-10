@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { categoryLabel, type GroupBuyDetail as Detail } from '../../../shared/api/types'
 import { formatWon } from '../../../shared/lib/money'
@@ -10,6 +10,9 @@ import s from './GroupBuyDetail.module.css'
 import { ParticipationPanel } from '../../participation/ParticipationPanel'
 import { OrganizerActions } from './OrganizerActions'
 import { visibleActions } from './visibleActions'
+import { OperatorCard } from '../../operator/OperatorCard'
+import { useSession } from '../../auth/session'
+import { useFocusIfLost } from '../../../shared/lib/useFocusIfLost'
 
 /** 서버 텍스트는 JSX 텍스트로만 렌더링한다(FR-010). nowMs는 불러온 시점. */
 export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
@@ -18,9 +21,19 @@ export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
   const chatUrl = safeHttpsUrl(d.openChatUrl)
   const my = d.myParticipation
   const [orgMessage, setOrgMessage] = useState<string | null>(null)
+  const [opMessage, setOpMessage] = useState<string | null>(null)
+  const me = useSession().member
+  const operator = me?.operator === true
+  // 운영자도 참여는 자기 학교만이다(015 FR-003). 다른 학교 공구에선 늘 404인 참여 버튼을 보이지 않는다
+  const canJoin = me?.school === d.school
+  // 403으로 운영자 카드가 사라지면 포커스를 안내로
+  const opMessageRef = useRef<HTMLParagraphElement>(null)
+  useFocusIfLost(opMessageRef, opMessage !== null, [operator])
+  const hidden = d.status === 'CANCELLED' || d.status === 'REMOVED' // 운영자에게만 온다(015)
   return (
     <article className={s.page}>
       <BackLink to="/" label="뒤로" icon="back" />
+      {hidden && <p className={s.opNotice}>운영자만 보는 공구예요. 상태: <Badge status={d.status} /></p>}
       <div className={s.head}>
         <p className={s.kind}>
           <CategoryIcon category={d.category} size={44} />
@@ -86,11 +99,14 @@ export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
         </section>
       )}
 
+      {operator && <OperatorCard d={d} onMessage={setOpMessage} />}
+      {opMessage && <p role="alert" tabIndex={-1} ref={opMessageRef}>{opMessage}</p>}
+
       {/* 하단 고정 바: 노출 규칙(visibleActions)대로 상태마다 다르다. 폼·안내·오류는 바 위로 펼친다. 보일 것이 없으면 CSS(:empty)로 숨는다 */}
       <div className={s.bar}>
         {v.edit && <OrganizerActions d={d} onMessage={setOrgMessage} />}
         {orgMessage && <p role="alert">{orgMessage}</p>}
-        <ParticipationPanel d={d} />
+        {canJoin && <ParticipationPanel d={d} />}
         {v.checkSheet && <Link className={s.linkButton} to={`/groupbuys/${d.id}/check`}>참여자 체크</Link>}
         {v.openChat && chatUrl && <a className={s.linkButton} href={chatUrl} {...externalLinkProps}>오픈채팅 입장 (새 창, 서비스 밖)</a>}
       </div>
