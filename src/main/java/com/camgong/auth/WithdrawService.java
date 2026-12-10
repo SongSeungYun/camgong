@@ -123,10 +123,11 @@ public class WithdrawService {
      * (그쪽은 같은 행을 FOR SHARE 로 잡는다)이 보인다. 막는 조건은 잠금 읽기로 하지 않는다(FOR SHARE 면 006 체크표 읽기와 교착할 수 있다).
      */
     void anonymise(long memberId, String emailKey, Instant now) {
-        boolean active = jdbc.sql("SELECT withdrawn_at IS NULL FROM member WHERE id = :id FOR UPDATE")
+        boolean active = jdbc.sql("SELECT withdrawn_at IS NULL AND blocked_at IS NULL FROM member WHERE id = :id FOR UPDATE")
                 .param("id", memberId).query(Boolean.class).optional().orElse(false);
         if (!active) {
-            throw unauthenticated();                        // 같은 회원의 탈퇴가 동시에 와서 먼저 끝났다
+            // 같은 회원의 탈퇴가 동시에 와서 먼저 끝났거나, 필터를 지난 뒤 막혔다(015: 막힌 회원은 풀린 뒤에만 탈퇴한다)
+            throw unauthenticated();
         }
         List<Blocker> blockers = blockers(memberId, now);
         if (!blockers.isEmpty()) {

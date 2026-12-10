@@ -20,9 +20,9 @@ public class ActiveMember {
         this.jdbc = jdbc;
     }
 
-    /** 트랜잭션 안에서 부른다. 탈퇴했거나 없으면 로그인이 풀린 것과 같은 401. */
+    /** 트랜잭션 안에서 부른다. 탈퇴했거나 막혔거나(015 막기도 같은 행을 FOR UPDATE 로 잡는다) 없으면 로그인이 풀린 것과 같은 401. */
     public void lockShared(long memberId) {
-        boolean active = jdbc.sql("SELECT withdrawn_at IS NULL FROM member WHERE id = :id FOR SHARE")
+        boolean active = jdbc.sql("SELECT withdrawn_at IS NULL AND blocked_at IS NULL FROM member WHERE id = :id FOR SHARE")
                 .param("id", memberId).query(Boolean.class).optional().orElse(false);
         if (!active) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "로그인이 필요합니다.");
