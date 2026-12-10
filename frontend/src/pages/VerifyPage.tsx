@@ -34,6 +34,7 @@ export default function VerifyPage() {
   const { status, setMember, logout } = useSession()
   const [logoutFailed, setLogoutFailed] = useState(false)
   const { register, handleSubmit, setError, formState: { errors } } = useForm<Form>({ defaultValues: { consent: false, termsConsent: false } })
+  const consentErrorId = useId()
   const termsErrorId = useId()
   const [topErrors, setTopErrors] = useState<string[]>([])
   const [already, setAlready] = useState(false)
@@ -92,11 +93,17 @@ export default function VerifyPage() {
             <summary>자세히 보기</summary>
             <ConsentText />
           </details>
+          {/* 두 동의 모두 체크 없이는 요청을 보내지 않는다(016 T015). 서버 errors[consent]·[termsConsent]도 같은 자리에 */}
           <label>
-            <input type="checkbox" {...register('consent')} /> 개인정보 수집·이용에 동의해요.
+            <input
+              type="checkbox"
+              aria-invalid={errors.consent ? true : undefined}
+              aria-describedby={errors.consent ? consentErrorId : undefined}
+              {...register('consent', { validate: (v) => v || '개인정보 수집·이용에 동의해 주세요.' })}
+            /> 개인정보 수집·이용에 동의해요.
           </label>
-          {errors.consent?.message && <p role="alert">{errors.consent.message}</p>}
-          {/* 016 plan 결정 4: 개인정보 동의와 따로. 체크 없이는 요청을 보내지 않는다. 약관은 새 창(입력한 이름·비밀번호를 지키려고) */}
+          {errors.consent?.message && <p id={consentErrorId} role="alert">{errors.consent.message}</p>}
+          {/* 016 plan 결정 4: 약관은 개인정보 동의와 따로. 약관은 새 창(입력한 이름·비밀번호를 지키려고) */}
           <label>
             <input
               type="checkbox"

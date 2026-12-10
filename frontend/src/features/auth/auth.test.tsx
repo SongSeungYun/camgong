@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, onTestFinished, test } from 'vitest'
 import { server } from '../../mocks/server'
 import { mockState } from '../../mocks/state'
 import { post } from '../../shared/api/client'
@@ -10,6 +10,7 @@ import { renderApp } from '../../test/utils'
 
 const EMAIL = 'new@school.ac.kr'
 const TERMS_BOX = '이용약관에 동의해요.(필수)'
+const CONSENT_BOX = '개인정보 수집·이용에 동의해요.'
 
 async function fillLogin(email: string, password: string) {
   await userEvent.type(screen.getByLabelText('이메일'), email)
@@ -133,7 +134,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     const o = { name: '새내기', pw: 'password1234', consent: true, terms: true, ...over }
     if (o.name) await userEvent.type(screen.getByLabelText('표시 이름'), o.name)
     if (o.pw) await userEvent.type(screen.getByLabelText('비밀번호'), o.pw)
-    if (o.consent) await userEvent.click(screen.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' }))
+    if (o.consent) await userEvent.click(screen.getByRole('checkbox', { name: CONSENT_BOX }))
     if (o.terms) await userEvent.click(screen.getByRole('checkbox', { name: TERMS_BOX }))
     await userEvent.click(screen.getByRole('button', { name: '인증 완료하기' }))
   }
@@ -241,17 +242,53 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     await screen.findByRole('link', { name: /^알림/ })
   })
 
-  test('9. 동의하지 않고 제출하면 동의 오류', async () => {
+  /** 체크박스 아래 안내(aria-invalid·aria-describedby로 연결) */
+  const boxError = (name: string) => {
+    const box = screen.getByRole('checkbox', { name })
+    expect(box.getAttribute('aria-invalid')).toBe('true')
+    return document.getElementById(box.getAttribute('aria-describedby')!)!.textContent
+  }
+  const countVerify = () => {
+    const sent = { n: 0 }
+    server.events.on('request:start', ({ request }) => void (request.url.endsWith('/api/auth/verify') && sent.n++))
+    onTestFinished(() => server.events.removeAllListeners())
+    return sent
+  }
+
+  test('9. 개인정보 동의 없이 제출하면 요청을 보내지 않고 그 체크박스 아래 안내, 이름·비밀번호는 그대로(016 T015 d7428f9)', async () => {
+    const sent = countVerify()
     renderApp(`/verify?token=${await newToken()}`)
     await screen.findByRole('heading', { name: '이메일 인증' })
     await fillVerify({ consent: false })
-    await screen.findByText('동의가 필요해요')
+    await screen.findByText('개인정보 수집·이용에 동의해 주세요.')
+    expect(boxError(CONSENT_BOX)).toBe('개인정보 수집·이용에 동의해 주세요.')
+    expect(sent.n).toBe(0)
+    expect((screen.getByLabelText('표시 이름') as HTMLInputElement).value).toBe('새내기')
+    expect((screen.getByLabelText('비밀번호') as HTMLInputElement).value).toBe('password1234')
+  })
+
+  test('016: 두 동의가 다 빠지면 안내 두 개가 한 번에, 요청은 안 간다', async () => {
+    const sent = countVerify()
+    renderApp(`/verify?token=${await newToken()}`)
+    await screen.findByRole('heading', { name: '이메일 인증' })
+    await fillVerify({ consent: false, terms: false })
+    await screen.findByText('개인정보 수집·이용에 동의해 주세요.')
+    expect(boxError(CONSENT_BOX)).toBe('개인정보 수집·이용에 동의해 주세요.')
+    expect(boxError(TERMS_BOX)).toBe('이용약관에 동의해 주세요.')
+    expect(sent.n).toBe(0)
+  })
+
+  test('9. 서버의 errors[consent]도 개인정보 동의 체크박스 아래에', async () => {
+    server.use(http.post('/api/auth/verify', () => HttpResponse.json({ title: 'Bad Request', status: 400, errors: [{ field: 'consent', message: '동의가 필요해요' }] }, { status: 400 })))
+    renderApp(`/verify?token=${await newToken()}`)
+    await screen.findByRole('heading', { name: '이메일 인증' })
+    await fillVerify()
+    await waitFor(() => expect(boxError(CONSENT_BOX)).toBe('동의가 필요해요'))
     expect(screen.queryByRole('link', { name: /^알림/ })).toBeNull()
   })
 
   test('016: 약관 체크 없이 제출하면 요청을 보내지 않고 약관 항목에 안내, 이름·비밀번호는 그대로', async () => {
-    let sent = 0
-    server.events.on('request:start', ({ request }) => void (request.url.endsWith('/api/auth/verify') && sent++))
+    const sent = countVerify()
     renderApp(`/verify?token=${await newToken()}`)
     await screen.findByRole('heading', { name: '이메일 인증' })
     const box = screen.getByRole('checkbox', { name: TERMS_BOX })
@@ -260,10 +297,9 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     await screen.findByText('이용약관에 동의해 주세요.')
     expect(box.getAttribute('aria-invalid')).toBe('true')
     expect(document.getElementById(box.getAttribute('aria-describedby')!)!.textContent).toBe('이용약관에 동의해 주세요.')
-    expect(sent).toBe(0)
+    expect(sent.n).toBe(0)
     expect((screen.getByLabelText('표시 이름') as HTMLInputElement).value).toBe('새내기')
     expect((screen.getByLabelText('비밀번호') as HTMLInputElement).value).toBe('password1234')
-    server.events.removeAllListeners()
   })
 
   test('016: 서버의 errors[termsConsent]도 약관 체크박스 아래에', async () => {
