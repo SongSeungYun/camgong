@@ -137,6 +137,8 @@
    - backend·web은 `pull_policy: never`다. `camgong/*` 이름은 Docker Hub의 남의 계정으로도 풀리기 때문이다. load를 빠뜨리면 `No such image`로 멈추는 게 정상이다. `docker compose pull`은 `mysql:8.4`만 받는다.
 4. 업데이트:
    - compose·Caddyfile·cnf가 바뀌었으면 서버에서 `git pull`.
+     - Caddyfile·cnf는 바인드 마운트라 `docker compose up -d`로는 컨테이너가 다시 만들어지지 않는다. Caddyfile만 바뀌었으면 `docker compose restart web`. 보안 헤더(보안 low PR) 반영 뒤 `curl -sI https://camgong.app/ | grep -iE 'strict-transport|content-security|x-frame|x-content-type|referrer'`이 다섯 줄인지 본다.
+     - 로컬에서 `DOMAIN=localhost`로 띄우면 HSTS가 localhost에 붙는다. 평소 쓰는 브라우저로 https://localhost 를 열지 말고 새 프로필(Playwright 등)로 본다.
    - 맥에서 3번대로 빌드해 옮긴 뒤, 서버에서 `docker load -i …` → `docker compose up -d --no-build`. 백엔드가 다시 뜨는 동안 API 요청이 실패한다. 실서버 첫 기동은 83초 걸렸다(2026-12-05). 업데이트 때 다시 뜨는 시간은 아직 재지 않았다.
    - 프론트만 바뀌었으면 맥에서 `docker compose build web`, `docker save camgong/web:latest`로 web만 옮긴다. `docker compose up -d --no-build`는 이미지가 바뀐 web만 다시 만들고 백엔드는 그대로 둔다(2026-12-06 design-v2 재배포).
    - 태그가 빠진 옛 이미지는 가끔 `docker image prune`으로 지운다(태그 없는 것만 지운다).
