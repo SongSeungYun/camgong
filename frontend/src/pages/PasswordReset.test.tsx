@@ -35,6 +35,15 @@ describe('비밀번호 재설정 요청 (011)', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/잠시 뒤에 다시 시도해 주세요\. \((29|30)분 남음\)/)
   })
 
+  test('017: 하루 상한(429 DAILY_MAIL_LIMIT)이면 남은 시간 없는 안내, 입력한 메일은 남는다', async () => {
+    renderApp('/password-reset')
+    const email = (await screen.findByLabelText('이메일')) as HTMLInputElement
+    await userEvent.type(email, 'daily-limit@snu.ac.kr')
+    await userEvent.click(screen.getByRole('button', { name: '재설정 링크 받기' }))
+    expect((await screen.findByRole('alert')).textContent).toBe('오늘은 메일을 더 보낼 수 없어요. 내일 다시 시도해 주세요.')
+    expect(email.value).toBe('daily-limit@snu.ac.kr')
+  })
+
   test('대학 메일이 아니면 이메일 칸 옆에 서버 문구', async () => {
     renderApp('/password-reset')
     const email = await screen.findByLabelText('이메일')
@@ -99,6 +108,17 @@ describe('새 비밀번호 정하기 (011)', () => {
     await fill('        ')
     const pw = screen.getByLabelText('새 비밀번호')
     await waitFor(() => expect(described(pw)).toContain('공백만으로는 쓸 수 없어요'))
+    await userEvent.clear(pw)
+    await userEvent.clear(screen.getByLabelText('새 비밀번호 확인'))
+    await fill('new-password-1')
+    await screen.findByText(NOTICE)
+  })
+
+  test('017: 흔한 비밀번호면 새 비밀번호 칸 옆에 서버 문구, 링크는 그대로라 다른 비밀번호로 다시 내면 된다', async () => {
+    renderApp(`/password-reset/confirm?token=${await resetToken()}`)
+    await fill('password1')
+    const pw = screen.getByLabelText('새 비밀번호')
+    await waitFor(() => expect(described(pw)).toContain('너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요.'))
     await userEvent.clear(pw)
     await userEvent.clear(screen.getByLabelText('새 비밀번호 확인'))
     await fill('new-password-1')

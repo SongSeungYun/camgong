@@ -76,6 +76,16 @@ describe('로그인·보호 라우트', () => {
     await screen.findByText(/잠시 뒤에 다시 시도해 주세요/)
   })
 
+  test('017: 로그인 화면의 재발송이 하루 상한이면 남은 시간 없는 안내, 입력한 메일은 남는다', async () => {
+    mockState.pending.push({ email: 'daily-limit@snu.ac.kr', token: 'tok-d', lastSentAt: 0 })
+    renderApp('/login')
+    const input = (await screen.findByLabelText('인증 메일 받을 이메일')) as HTMLInputElement
+    await userEvent.type(input, 'daily-limit@snu.ac.kr')
+    await userEvent.click(screen.getByRole('button', { name: '인증 메일 다시 받기' }))
+    expect((await screen.findByRole('alert')).textContent).toBe('오늘은 메일을 더 보낼 수 없어요. 내일 다시 시도해 주세요.')
+    expect(input.value).toBe('daily-limit@snu.ac.kr')
+  })
+
   test('재발송 400의 이메일 필드 문구를 버리지 않고 보여준다', async () => {
     server.use(http.post('/api/auth/signup/resend', () => HttpResponse.json({ title: 'Bad Request', status: 400, errors: [{ field: 'email', message: '이메일 형식이 아니에요' }] }, { status: 400 })))
     renderApp('/login')
@@ -160,6 +170,26 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     const input = screen.getByLabelText('이메일')
     await waitFor(() => expect(input.getAttribute('aria-invalid')).toBe('true'))
     expect(document.getElementById(input.getAttribute('aria-describedby')!)!.textContent).toBe('대학 메일로만 가입할 수 있습니다.')
+  })
+
+  const DAILY = '오늘은 메일을 더 보낼 수 없어요. 내일 다시 시도해 주세요.'
+  test('017: 가입 신청이 하루 상한(429 DAILY_MAIL_LIMIT)이면 남은 시간 없는 안내, 입력한 메일은 남는다', async () => {
+    renderApp('/signup')
+    await screen.findByRole('heading', { name: '가입' })
+    await signupAs('daily-limit@snu.ac.kr')
+    expect((await screen.findByRole('alert')).textContent).toBe(DAILY)
+    expect((screen.getByLabelText('이메일') as HTMLInputElement).value).toBe('daily-limit@snu.ac.kr')
+  })
+
+  test('017: 가입 뒤 재발송이 하루 상한이면 같은 안내, 보낸 주소는 그대로', async () => {
+    server.use(http.post('/api/auth/signup', () => HttpResponse.json({ email: 'daily-limit@snu.ac.kr', resendAvailableAt: '2020-01-01T00:00:00+09:00' }, { status: 202 })))
+    mockState.pending.push({ email: 'daily-limit@snu.ac.kr', token: 'tok-d', lastSentAt: 0 })
+    renderApp('/signup')
+    await screen.findByRole('heading', { name: '가입' })
+    await signupAs('daily-limit@snu.ac.kr')
+    await userEvent.click(await screen.findByRole('button', { name: /인증 메일 다시 보내기/ }))
+    expect((await screen.findByRole('alert')).textContent).toBe(DAILY)
+    screen.getByText(/daily-limit@snu\.ac\.kr로 인증 메일을 보냈어요/)
   })
 
   test('가입 뒤 재발송이 404면 신청 내역 없음/이미 인증 완료 문구 (공구 문구가 아님)', async () => {
@@ -330,6 +360,22 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     const box = screen.getByRole('checkbox', { name: TERMS_BOX })
     const consent = screen.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' })
     expect(consent.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy() // 개인정보 동의 아래
+  })
+
+  test('017: 흔한 비밀번호면 비밀번호 칸 아래 서버 문구, 이름·동의 체크는 그대로, 다른 비밀번호로 다시 내면 된다', async () => {
+    renderApp(`/verify?token=${await newToken()}`)
+    await screen.findByRole('heading', { name: '이메일 인증' })
+    await fillVerify({ pw: 'Password1' })
+    const pw = screen.getByLabelText('비밀번호') as HTMLInputElement
+    await waitFor(() => expect(pw.getAttribute('aria-invalid')).toBe('true'))
+    expect(document.getElementById(pw.getAttribute('aria-describedby')!)!.textContent).toBe('너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요.')
+    expect((screen.getByLabelText('표시 이름') as HTMLInputElement).value).toBe('새내기')
+    expect((screen.getByRole('checkbox', { name: CONSENT_BOX }) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByRole('checkbox', { name: TERMS_BOX }) as HTMLInputElement).checked).toBe(true)
+    await userEvent.clear(pw)
+    await userEvent.type(pw, 'password1234')
+    await userEvent.click(screen.getByRole('button', { name: '인증 완료하기' }))
+    await screen.findByRole('link', { name: /^알림/ })
   })
 
   test('9. 이름이 이미 쓰이면 이름 입력란 오류이고, 이름만 바꿔 다시 제출하면 성공한다', async () => {

@@ -36,6 +36,20 @@ describe('목 비밀번호 재설정 (011)', () => {
     expect(mockState.loginFailures).toBe(0) // 재설정 요청은 로그인 실패에 세지 않는다
   })
 
+  test('017 하루 상한: daily-limit@snu.ac.kr은 429 DAILY_MAIL_LIMIT + retryAt(회원 아니어도 같다)', async () => {
+    const e = await fail(requestPasswordReset('daily-limit@snu.ac.kr'))
+    expect([e.status, e.code, typeof e.extra.retryAt]).toEqual([429, 'DAILY_MAIL_LIMIT', 'string'])
+  })
+
+  test('017 확인에 흔한 비밀번호(password1, 대소문자 무시)면 400 errors[password]이고 링크는 그대로, 다른 비밀번호면 204', async () => {
+    await requestPasswordReset('organizer@school.ac.kr')
+    const token = tokenOf('organizer@school.ac.kr')!
+    const e = await fail(confirmPasswordReset(token, 'PASSWORD1'))
+    expect([e.status, e.fieldErrors]).toEqual([400, [{ field: 'password', message: '너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요.' }]])
+    await confirmPasswordReset(token, 'new-password-1')
+    expect(mockState.members.find((m) => m.id === 1)!.password).toBe('new-password-1')
+  })
+
   test('확인: 비밀번호 규칙 400(토큰 그대로) → 204(비밀번호 바뀜, 세션 끝, 실패 기록 지움) → 같은 링크 409', async () => {
     mockState.sessionMemberId = 1
     mockState.loginFailures = 5
