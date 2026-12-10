@@ -28,7 +28,8 @@ async function register(page: Page, email: string, name: string) {
   await page.goto(`/verify?token=${await newToken(before)}`)
   await page.getByLabel('표시 이름', { exact: true }).fill(name)
   await page.getByLabel('비밀번호').fill('password1234')
-  await page.getByRole('checkbox').check()
+  await page.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' }).check()
+  await page.getByRole('checkbox', { name: '이용약관에 동의해요.(필수)' }).check() // 016
   await page.getByRole('button', { name: '인증 완료하기' }).click()
   await expect(page).toHaveURL(/\/$/)
 }
@@ -163,7 +164,7 @@ test('실서버: 가입 → 개설 → 참여 → 체크표 → 알림, 취소·
 async function apiRegister(api: APIRequestContext, email: string, name: string) {
   const before = links().length
   await api.post('/api/auth/signup', { data: { email } })
-  const res = await api.post('/api/auth/verify', { data: { token: await newToken(before), displayName: name, password: 'password1234', consent: true, consentVersion: 'v1' } })
+  const res = await api.post('/api/auth/verify', { data: { token: await newToken(before), displayName: name, password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' } })
   expect(res.status()).toBe(200)
 }
 const newUser = async (browser: import('@playwright/test').Browser, vp: { width: number; height: number } | null | undefined, who: string, n: string) => {
@@ -172,6 +173,34 @@ const newUser = async (browser: import('@playwright/test').Browser, vp: { width:
   return { ctx, page: await ctx.newPage() }
 }
 const sql = (q: string) => execSync(`docker exec ${MYSQL_CONTAINER} mysql -uroot -ppw camgong -e "${q}"`, { stdio: 'pipe' })
+
+test('실서버 016: 약관 체크 없이는 요청이 안 가고, termsConsent가 빠지면 400이며 같은 토큰으로 다시 내면 가입되고 terms_version이 v1', async ({ page }, info) => {
+  const n = info.project.name.slice(-3)
+  const email = `tm${tag}${n}@school.ac.kr`
+  const before = links().length
+  await page.context().request.post('/api/auth/signup', { data: { email } })
+  const token = await newToken(before)
+
+  // 화면: 개인정보 동의만 체크하고 내면 요청이 가지 않고 약관 안내
+  let sent = 0
+  page.on('request', (r) => void (r.url().endsWith('/api/auth/verify') && sent++))
+  await page.goto(`/verify?token=${token}`)
+  await page.getByLabel('표시 이름', { exact: true }).fill(`약관${tag}${n}`)
+  await page.getByLabel('비밀번호').fill('password1234')
+  await page.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' }).check()
+  await page.getByRole('button', { name: '인증 완료하기' }).click()
+  await expect(page.getByText('이용약관에 동의해 주세요.')).toBeVisible()
+  expect(sent).toBe(0)
+
+  // API: termsConsent가 빠지면 400 errors[termsConsent], 토큰은 남아 같은 토큰으로 가입된다
+  const api = page.context().request
+  const v = { token, displayName: `약관${tag}${n}`, password: 'password1234', consent: true, consentVersion: 'v1', termsVersion: 'v1' }
+  const bad = await api.post('/api/auth/verify', { data: v })
+  expect(bad.status()).toBe(400)
+  expect(((await bad.json()) as { errors: { field: string }[] }).errors.map((e) => e.field)).toEqual(['termsConsent'])
+  expect((await api.post('/api/auth/verify', { data: { ...v, termsConsent: true } })).status()).toBe(200)
+  expect(sql(`SELECT terms_version FROM member WHERE email='${email}'`).toString()).toMatch(/terms_version\s+v1/)
+})
 
 test('실서버: 다른 출처로 위장한 쓰기(FORBIDDEN_ORIGIN)는 일반 오류 문구', async ({ browser }, info) => {
   const n = info.project.name.slice(-3) + 'f'
