@@ -23,7 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 끝난 공구 1년 보관(012). 하루 한 번, 끝난 지 1년 지난 공구를 참여·알림과 함께 100개씩 지우고(공구 하나는 통째로 지워지거나 남는다),
- * 그 뒤 함께한 공구가 없는 탈퇴 회원 행을 100개씩 지운다. 테스트는 run() 을 직접 부른다.
+ * 그 뒤 함께한 공구가 없는 탈퇴 회원 행을 100개씩, 1년 지난 운영 기록(015)을 1000개씩 지운다. 테스트는 run() 을 직접 부른다.
  */
 // ponytail: 단일 인스턴스 전제(정리 두 개가 같은 묶음을 잡으면 하나는 잠금을 기다렸다가 빈 묶음을 지운다)
 @Component
@@ -68,11 +68,13 @@ public class RetentionCleanup {
         LocalDateTime cut = LocalDateTime.ofInstant(Instant.now(clock).minus(endedFor), ZoneOffset.UTC);
         int groupBuys = drain(() -> deleteGroupBuys(cut));
         int members = drain(this::deleteMembers);
+        // 015 결정 7: 운영 기록도 같은 기준으로 지운다. FK 가 없어 대상 공구·회원이 먼저 지워져도 기록은 제 날짜까지 남는다.
+        int operatorActions = drain(() -> jdbc.sql("DELETE FROM operator_action WHERE created_at < :cut LIMIT 1000").param("cut", cut).update());
         // 012 결정 6: 10초 중복 개설 막기용 공구 글 해시. 활동 회원 것도 1일 지나면 쓸모가 없다(공구를 지운 뒤에도 남지 않게).
         // ponytail: create_guard 에 created_at 인덱스가 없어 표를 훑는다. 행이 적고 하루 한 번이라 수용, 커지면 인덱스
         retryOnce(() -> jdbc.sql("DELETE FROM create_guard WHERE created_at < :cut")
                 .param("cut", LocalDateTime.ofInstant(Instant.now(clock).minus(Duration.ofDays(1)), ZoneOffset.UTC)).update());
-        log.info("retention-cleanup groupBuys={} members={}", groupBuys, members);
+        log.info("retention-cleanup groupBuys={} members={} operatorActions={}", groupBuys, members, operatorActions);
         return new Result(groupBuys, members);
     }
 
@@ -99,7 +101,7 @@ public class RetentionCleanup {
 
     /**
      * 후보는 잠그지 않고 고른 뒤 공구 행을 PK 로 잠근다: ended_at 인덱스 범위를 잠그면 그 끝의 간격까지 잠겨 지금 끝나는 공구(ended_at 기록)가
-     * 정리를 기다린다(인덱스를 PRIMARY 로 고정한다: 밀린 공구가 많으면 옵티마이저가 ended_at 인덱스를 고를 수 있다). 공구 → 참여 순서도 006 체크 토글(공구 읽기 → 참여 갱신)과 같다. 끝난 공구는 상태·ended_at 이 다시 바뀌지 않는다.
+     * 정리를 기다린다(인덱스를 PRIMARY 로 고정한다: 밀린 공구가 많으면 옵티마이저가 ended_at 인덱스를 고를 수 있다). 공구 → 참여 순서도 006 체크 토글(공구 읽기 → 참여 갱신)과 같다. 끝난 공구의 ended_at 은 다시 바뀌지 않는다(015 내리기는 상태만 바꾸고 ended_at 은 비어 있을 때만 채운다).
      */
     private int deleteGroupBuys(LocalDateTime cut) {
         List<Long> candidates = jdbc.sql("SELECT id FROM group_buy WHERE ended_at < :cut ORDER BY id LIMIT " + BATCH)

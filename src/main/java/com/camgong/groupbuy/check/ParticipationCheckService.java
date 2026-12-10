@@ -58,12 +58,13 @@ public class ParticipationCheckService {
     }
 
     /**
-     * 접근 검사. 순서: 공구 없음·취소 404 → 개설자 아님 403 → 모집 완료 아님 409. 개설자가 아닌 사람이 공구 상태를 알아내지 못하게
+     * 접근 검사. 순서: 공구 없음·숨김(취소·내림) 404 → 개설자 아님 403 → 모집 완료 아님 409. 개설자가 아닌 사람이 공구 상태를 알아내지 못하게
      * 403 을 409 보다 먼저 판정한다. 비로그인 401 은 002 의 보호 필터가 처리한다.
-     * COMPLETED 는 종료 상태라 읽은 뒤에도 바뀌지 않으므로 락이 필요 없다.
+     * 락은 잡지 않는다. COMPLETED 에서 바뀌는 길은 015 운영자 내리기뿐이다. 이 검사 뒤에 내리기가 커밋되면 체크는 내림 뒤에 반영되고 200 이다.
+     * 결과가 "체크 직후 내림"과 같고 내린 공구는 아무에게도 보이지 않아 받아들인다(CheckStaleResponseIT). 다음 요청부터는 404 다.
      */
     GroupBuyHead requireCheckable(Long groupBuyId, Long requesterId) {
-        GroupBuyHead head = heads.findHead(groupBuyId).filter(h -> h.status() != GroupBuyStatus.CANCELLED)
+        GroupBuyHead head = heads.findHead(groupBuyId).filter(h -> !h.status().isHidden())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Not Found", "공구를 찾을 수 없습니다."));
         if (!head.organizerId().equals(requesterId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "ORGANIZER_ONLY", "개설자만 할 수 있습니다.");

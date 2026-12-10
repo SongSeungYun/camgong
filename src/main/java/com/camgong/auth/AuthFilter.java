@@ -19,6 +19,7 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * 쿠키 camgong_session → 세션 → 회원을 해석한다. 요청자를 알려 주는 헤더는 읽지 않는다(FR-014).
  * 탈퇴한 회원의 세션은 없는 세션과 같다(010): 로그인이 회원을 읽은 뒤 탈퇴가 커밋되고 세션이 들어가는 경쟁도 여기서 막힌다.
+ * 막힌 회원(015)도 같다: 막기 커밋 뒤 세션 삭제가 실패했거나 막기 직전에 로그인했어도 다음 요청부터 끊긴다.
  */
 class AuthFilter extends OncePerRequestFilter {
 
@@ -26,10 +27,12 @@ class AuthFilter extends OncePerRequestFilter {
 
     private final SessionService sessions;
     private final MemberRepository members;
+    private final Operator operator;
 
-    AuthFilter(SessionService sessions, MemberRepository members) {
+    AuthFilter(SessionService sessions, MemberRepository members, Operator operator) {
         this.sessions = sessions;
         this.members = members;
+        this.operator = operator;
     }
 
     @Override
@@ -38,8 +41,8 @@ class AuthFilter extends OncePerRequestFilter {
         String raw = sessionCookie(request);
         if (raw != null) {
             sessions.resolveSession(raw).ifPresent(session -> members.findById(session.memberId()).ifPresent(m -> {
-                if (m.isWithdrawn()) {
-                    // 탈퇴 커밋 뒤 삭제에서 빠진 세션(동시 로그인 등): 받지 않고 지운다. 계속 쓰이면 TTL 정리에도 걸리지 않는다.
+                if (m.isWithdrawn() || m.isBlocked()) {
+                    // 탈퇴·막기 커밋 뒤 삭제에서 빠진 세션(동시 로그인 등): 받지 않고 지운다. 계속 쓰이면 TTL 정리에도 걸리지 않는다.
                     // 지우기는 최선 노력이다: 탈퇴의 member_id 기준 삭제와 잠금 순서가 반대라 교착에 질 수 있다. 져도 이 요청은 비로그인이다.
                     try {
                         sessions.revoke(raw);
@@ -48,7 +51,7 @@ class AuthFilter extends OncePerRequestFilter {
                     }
                     return;
                 }
-                var principal = new CurrentMember(m.getId(), m.getName(), m.getSchool());
+                var principal = new CurrentMember(m.getId(), m.getName(), m.getSchool(), operator.is(m));
                 SecurityContextHolder.getContext()
                         .setAuthentication(new UsernamePasswordAuthenticationToken(principal, null, List.of()));
                 // 서버의 14일 슬라이딩에 쿠키 수명도 맞춘다. 갱신된 요청에서만 다시 내려 쓰기가 늘지 않게 한다.

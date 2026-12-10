@@ -62,7 +62,7 @@ class ConditionalUpdateQuantityGate implements QuantityGate {
                     int secured = rs.getInt("secured_quantity");
                     int total = rs.getInt("total_quantity");
                     int price = rs.getInt("unit_price");
-                    if (status == GroupBuyStatus.CANCELLED) {
+                    if (status.isHidden()) {
                         return GateResult.notFound();
                     }
                     if (status == GroupBuyStatus.COMPLETED || status == GroupBuyStatus.FAILED) {

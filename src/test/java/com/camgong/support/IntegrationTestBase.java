@@ -42,6 +42,9 @@ public abstract class IntegrationTestBase {
     public static final long ORGANIZER = 1L;
     public static final long PARTICIPANT = 2L;
     public static final long OUTSIDER = 3L;
+    /** 015 운영자(seedOperator). 시드 회원과 다른 학교다. 주소는 application-test.yml 의 camgong.operator.email 과 같다. */
+    public static final long OPERATOR = 900L;
+    public static final String OPERATOR_EMAIL = "operator@example.ac.kr";
 
     // 클래스마다 컨테이너를 다시 띄우지 않도록 JVM당 한 번만 시작한다. 종료는 Ryuk가 맡는다.
     // 컨텍스트마다 Hikari 풀(10개)을 따로 잡아, 기본 한도 151로는 18번째 컨텍스트에서 Too many connections가 난다.
@@ -118,6 +121,7 @@ public abstract class IntegrationTestBase {
         jdbc.update("DELETE FROM notification");
         jdbc.update("DELETE FROM create_guard");
         jdbc.update("DELETE FROM password_reset");
+        jdbc.update("DELETE FROM operator_action");
         jdbc.update("DELETE FROM member");
         seedMember(1, "개설자");
         seedMember(2, "참여자");
@@ -198,6 +202,11 @@ public abstract class IntegrationTestBase {
                 key.substring(key.indexOf('@') + 1));
     }
 
+    /** 운영자 회원(015). 비밀번호 password1 로 로그인할 수 있다. */
+    protected void seedOperator() {
+        seedLoginMember(OPERATOR, OPERATOR_EMAIL, "운영자", "password1");
+    }
+
     /** 개설자(1)가 기본 본문으로 공구를 열고 id 를 돌려준다. 같은 본문은 10초 가드에 걸리므로 테스트당 한 번만 쓴다. */
     protected long openGroupBuy() throws Exception {
         return openGroupBuy(GroupBuyBodies.valid());
@@ -225,6 +234,11 @@ public abstract class IntegrationTestBase {
 
     protected ResultActions cancelAs(long memberId, long groupBuyId) throws Exception {
         return mockMvc.perform(post("/api/groupbuys/" + groupBuyId + "/cancel").with(as(memberId)));
+    }
+
+    /** 015 운영자 내리기. */
+    protected ResultActions removeAs(long memberId, long groupBuyId) throws Exception {
+        return mockMvc.perform(post("/api/operator/groupbuys/" + groupBuyId + "/remove").with(as(memberId)));
     }
 
     // as() 는 정적이라 현재 테스트의 jdbc·시계를 정적 필드로 들고 있다. 모든 테스트가 같은 DB 컨테이너를 쓴다.

@@ -10,8 +10,10 @@ import java.util.List;
 import com.camgong.common.ApiException;
 import com.camgong.groupbuy.GroupBuy;
 import com.camgong.groupbuy.GroupBuyRepository;
+import com.camgong.groupbuy.GroupBuyStatus;
 import com.camgong.groupbuy.Participation;
 import com.camgong.groupbuy.ParticipationRepository;
+import com.camgong.member.Member;
 
 import org.springframework.data.domain.Limit;
 import org.springframework.http.HttpStatus;
@@ -46,7 +48,7 @@ public class GroupBuyQueryService {
 
     /**
      * 내 활동. role 은 organizer(내가 연 공구) / participant(내가 참여한 공구, 내가 연 공구 포함).
-     * 두 탭 모두 공구 id 역순 키셋이고 CANCELLED 는 제외한다.
+     * 두 탭 모두 공구 id 역순 키셋이고 숨긴 공구(CANCELLED·REMOVED)는 제외한다.
      */
     public Page<MyActivityItem> mine(Long memberId, String role, String cursor, String size) {
         List<ApiException.Field> errors = new ArrayList<>();
@@ -62,8 +64,8 @@ public class GroupBuyQueryService {
         Instant now = Instant.now(clock).truncatedTo(java.time.temporal.ChronoUnit.MICROS);
 
         List<MyActivityRow> rows = "organizer".equals(role)
-                ? browse.findOrganized(memberId, cursorId, Limit.of(pageSize + 1))
-                : browse.findParticipated(memberId, cursorId, Limit.of(pageSize + 1));
+                ? browse.findOrganized(memberId, cursorId, GroupBuyStatus.HIDDEN, Limit.of(pageSize + 1))
+                : browse.findParticipated(memberId, cursorId, GroupBuyStatus.HIDDEN, Limit.of(pageSize + 1));
         List<MyActivityItem> items = rows.stream().map(r -> activityItem(r, now)).toList();
         boolean hasNext = items.size() > pageSize;
         List<MyActivityItem> page = hasNext ? items.subList(0, pageSize) : items;
@@ -80,10 +82,11 @@ public class GroupBuyQueryService {
     /**
      * 상세. 오픈채팅 링크와 명단은 공개 규칙(data-model 공개 규칙 표, I8·I9)대로 서비스가 가린다.
      * 명단은 쿼리 자체를 개설자일 때만 실행한다.
+     * 운영자(015 plan 결정 5)는 학교와 숨김에 상관없이 보고, 오픈채팅 링크와 개설자 상태를 늘 받는다. 명단은 운영자도 개설자일 때만이다.
      */
-    public GroupBuyDetail detail(Long memberId, Long id) {
+    public GroupBuyDetail detail(Long memberId, boolean operator, Long id) {
         Instant now = Instant.now(clock).truncatedTo(java.time.temporal.ChronoUnit.MICROS);
-        GroupBuy g = groupBuys.findDetailById(id, memberId)
+        GroupBuy g = (operator ? groupBuys.findDetailForOperator(id) : groupBuys.findDetailById(id, memberId, GroupBuyStatus.HIDDEN))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Not Found", "공구를 찾을 수 없습니다."));
         DisplayStatus status = DisplayStatus.derive(g.getStatus(), g.getDeadline(), now);
         boolean isOrganizer = memberId.equals(g.getOrganizerId());
@@ -103,8 +106,16 @@ public class GroupBuyQueryService {
         if (isOrganizer) {
             roster = browse.findRoster(id);
         }
-        return GroupBuyDetail.of(g, status, g.getOrganizer().getName(), isOrganizer, participantCount,
-                myParticipation, visibleOpenChatUrl(g, status, isOrganizer, mine != null), roster);
+        return GroupBuyDetail.of(g, status, g.getOrganizer().getName(), isOrganizer, participantCount, myParticipation,
+                operator ? g.getOpenChatUrl() : visibleOpenChatUrl(g, status, isOrganizer, mine != null), roster,
+                operator ? organizerStatus(g.getOrganizer()) : null);
+    }
+
+    private static GroupBuyDetail.OrganizerStatus organizerStatus(Member organizer) {
+        if (organizer.isWithdrawn()) {
+            return GroupBuyDetail.OrganizerStatus.WITHDRAWN;
+        }
+        return organizer.isBlocked() ? GroupBuyDetail.OrganizerStatus.BLOCKED : GroupBuyDetail.OrganizerStatus.ACTIVE;
     }
 
     /** 006: 본인 참여 행의 입금·수령 확인 시각(없으면 null). 개설자의 myParticipation 에는 이 필드 자체가 없다. */

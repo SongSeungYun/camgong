@@ -28,11 +28,13 @@ public class LoginService {
     private final JdbcClient jdbc;
     private final Clock clock;
     private final AuthProperties props;
+    private final Operator operator;
     /** 없는 계정에도 같은 해시 비교를 해서 응답 시간 차이를 줄이기 위한 미리 만든 해시. */
     private final String dummyHash;
 
     public LoginService(MemberRepository members, PasswordEncoder encoder, SessionService sessions, JdbcClient jdbc,
-            Clock clock, AuthProperties props) {
+            Clock clock, AuthProperties props, Operator operator) {
+        this.operator = operator;
         this.jdbc = jdbc;
         this.clock = clock;
         this.props = props;
@@ -68,11 +70,17 @@ public class LoginService {
                     "이메일 또는 비밀번호가 올바르지 않습니다.");
         }
         Member member = found.get();
+        // 막힌 회원(015): 비밀번호가 맞은 뒤에만 알린다(틀리면 위의 401 이라 막힌 사실이 드러나지 않는다). 성공이 아니므로 실패 기록을 지우지 않는다.
+        // 401 이 아닌 이유: 프론트는 INVALID_CREDENTIALS 가 아닌 401 을 세션 만료로 다룬다. 이 검사 뒤에 막기가 커밋되면 세션이 하나 생길
+        // 수 있지만 다음 요청에서 AuthFilter 가 거른다.
+        if (member.isBlocked()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_BLOCKED", "이용이 제한된 계정입니다.");
+        }
         // 비교한 해시가 그 사이 바뀌었으면(재설정·탈퇴가 커밋됨) 세션을 넣지 않고 실패로 답한다(011 결정 3).
         String session = sessions.issueIfPassword(member.getId(), hash).orElseThrow(() -> new ApiException(
                 HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "이메일 또는 비밀번호가 올바르지 않습니다."));
         completeSuccess(emailKey);
-        return new Authenticated(new AuthResponse(MemberView.of(member)), session);
+        return new Authenticated(new AuthResponse(MemberView.of(member, operator)), session);
     }
 
     /**

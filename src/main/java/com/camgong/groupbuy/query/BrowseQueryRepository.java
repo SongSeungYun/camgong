@@ -1,5 +1,6 @@
 package com.camgong.groupbuy.query;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.domain.Limit;
@@ -7,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
+import com.camgong.groupbuy.GroupBuyStatus;
 import com.camgong.groupbuy.Participation;
 
 /**
@@ -23,15 +25,17 @@ public interface BrowseQueryRepository extends Repository<Participation, Long> {
     /** 내가 연 공구, 개설 시각이 늦은 순(id 역순) 키셋. cursor 가 null 이면 첫 페이지. */
     @Query("select new com.camgong.groupbuy.query.MyActivityRow(g.id, g.title, g.itemName, g.category, g.unitPrice, "
             + "g.securedQuantity, g.totalQuantity, g.deadline, g.status) from GroupBuy g "
-            + "where g.organizerId = :me and g.status <> com.camgong.groupbuy.GroupBuyStatus.CANCELLED "
+            + "where g.organizerId = :me and g.status not in :hidden "
             + "and (:cursor is null or g.id < :cursor) order by g.id desc")
-    List<MyActivityRow> findOrganized(@Param("me") Long me, @Param("cursor") Long cursor, Limit limit);
+    List<MyActivityRow> findOrganized(@Param("me") Long me, @Param("cursor") Long cursor,
+            @Param("hidden") Collection<GroupBuyStatus> hidden, Limit limit);
 
     /** 내가 참여한 공구(내가 연 공구 포함), 공구 id 역순 키셋. */
     @Query("select new com.camgong.groupbuy.query.MyActivityRow(g.id, g.title, g.itemName, g.category, g.unitPrice, "
             + "g.securedQuantity, g.totalQuantity, g.deadline, g.status, p.quantity) "
             + "from Participation p join p.groupBuy g where p.memberId = :me "
-            + "and g.status <> com.camgong.groupbuy.GroupBuyStatus.CANCELLED "
+            + "and g.status not in :hidden "
             + "and (:cursor is null or g.id < :cursor) order by g.id desc")
-    List<MyActivityRow> findParticipated(@Param("me") Long me, @Param("cursor") Long cursor, Limit limit);
+    List<MyActivityRow> findParticipated(@Param("me") Long me, @Param("cursor") Long cursor,
+            @Param("hidden") Collection<GroupBuyStatus> hidden, Limit limit);
 }

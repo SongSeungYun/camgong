@@ -147,11 +147,11 @@ public class ParticipationService {
     }
 
     /**
-     * 공구가 없거나 취소됐거나 다른 학교 공구면 404(셋을 구분하지 않는다, 009), 개설자면 403. 락 없는 사전 검사이며 최종 판정은 게이트가 한다.
+     * 공구가 없거나 숨김(취소·내림)이거나 다른 학교 공구면 404(셋을 구분하지 않는다, 009), 개설자면 403. 락 없는 사전 검사이며 최종 판정은 게이트가 한다.
      * 학교는 바뀌지 않으므로 게이트가 다시 볼 필요가 없다.
      */
     private GroupBuyHead requireJoinable(Long groupBuyId, Long memberId) {
-        GroupBuyHead head = query.findHeadInSchoolOf(groupBuyId, memberId).filter(h -> h.status() != GroupBuyStatus.CANCELLED)
+        GroupBuyHead head = query.findHeadInSchoolOf(groupBuyId, memberId).filter(h -> !h.status().isHidden())
                 .orElseThrow(ParticipationService::groupBuyNotFound);
         if (head.organizerId().equals(memberId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "ORGANIZER_NOT_ALLOWED",
@@ -202,7 +202,7 @@ public class ParticipationService {
             case COMPLETED -> "COMPLETED";
             case FAILED -> "FAILED";
             case OPEN -> head.deadline().isAfter(now) ? null : "DEADLINE_PASSED";
-            case CANCELLED -> throw new IllegalStateException("취소된 공구는 호출 전에 걸러진다");
+            case CANCELLED, REMOVED -> throw new IllegalStateException("숨긴 공구는 호출 전에 걸러진다");
         };
     }
 

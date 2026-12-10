@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.camgong.auth.Keys;
 import com.camgong.common.ApiException;
 import com.camgong.groupbuy.GroupBuyRepository;
+import com.camgong.groupbuy.GroupBuyStatus;
 
 /** 학교 검색(009, 인증 불필요). 비로그인 목록의 학교 필터가 고를 학교 키 후보를 준다. */
 @RestController
@@ -34,6 +35,6 @@ class SchoolController {
             throw GroupBuyListQuery.badRequest(List.of(new ApiException.Field("q", "검색어는 1~50자여야 합니다.")));
         }
         String pattern = "%" + GroupBuySearchRepository.escapeLike(word) + "%";
-        return new Schools(groupBuys.findSchools(pattern, Limit.of(MAX_RESULTS)));
+        return new Schools(groupBuys.findSchools(pattern, GroupBuyStatus.HIDDEN, Limit.of(MAX_RESULTS)));
     }
 }

@@ -62,4 +62,25 @@ class CheckStaleResponseIT extends CheckTestBase {
         assertThat(res.getContentAsString()).contains("\"paidConfirmedAt\":null");
         assertThat(paidAt(id, PARTICIPANT)).isNull();
     }
+
+    /**
+     * 015: 접근 검사를 지난 체크가 운영자의 내리기 커밋 뒤에 반영돼 200 을 받는다. 받아들인 한계다: 결과는 "체크 직후 내림"과 같고, 내린 공구는
+     * 아무에게도 보이지 않는다. 체크 경로에 공구 행 락을 더하지 않는다. 다음 체크부터는 404 다.
+     */
+    @Test
+    void aCheckThatPassedItsAccessCheckLandsAfterARemovalAndLaterChecksAreNotFound() throws Exception {
+        seedOperator();
+        long id = completedGroupBuy();
+        HeadPause.Pause pause = HeadPause.arm();
+
+        Future<MockHttpServletResponse> checking = pool.submit(() -> pay(ORGANIZER, id, PARTICIPANT, TRUE).andReturn().getResponse());
+        pause.awaitReached();                                   // 체크는 COMPLETED 를 보고 접근 검사를 마쳤다
+        removeAs(OPERATOR, id).andExpect(status().isNoContent());
+        pause.release();
+
+        assertThat(checking.get(10, java.util.concurrent.TimeUnit.SECONDS).getStatus()).isEqualTo(200);
+        assertThat(paidAt(id, PARTICIPANT)).isNotNull();
+        assertThat(jdbc.queryForObject("SELECT status FROM group_buy WHERE id = ?", String.class, id)).isEqualTo("REMOVED");
+        pay(ORGANIZER, id, PARTICIPANT, FALSE).andExpect(status().isNotFound());
+    }
 }

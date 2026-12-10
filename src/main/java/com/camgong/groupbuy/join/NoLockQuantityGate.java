@@ -32,7 +32,7 @@ class NoLockQuantityGate implements QuantityGate {
                         rs.getInt("unit_price"), GroupBuyStatus.valueOf(rs.getString("status")),
                         rs.getObject("deadline", LocalDateTime.class).toInstant(ZoneOffset.UTC)))
                 .optional().orElse(null);
-        if (r == null || r.status() == GroupBuyStatus.CANCELLED) {
+        if (r == null || r.status().isHidden()) {
             return GateResult.notFound();
         }
         if (r.status() != GroupBuyStatus.OPEN) {

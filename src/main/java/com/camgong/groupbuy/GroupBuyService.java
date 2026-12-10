@@ -67,7 +67,7 @@ public class GroupBuyService {
 
     /**
      * 락을 잡은 뒤 최신 값으로 검증한다. 순서는 data-model.md "수정 시 검증 순서":
-     * 존재·취소(404) → 개설자(403) → OPEN·마감 전(409) → 마감 → 수량 → 반영 후 모집 완료 판정.
+     * 존재·숨김(404) → 개설자(403) → OPEN·마감 전(409) → 마감 → 수량 → 반영 후 모집 완료 판정.
      */
     @Transactional
     public GroupBuyResponse update(Long memberId, Long id, GroupBuyRequest r) {
@@ -143,13 +143,13 @@ public class GroupBuyService {
     }
 
     /**
-     * 행 락을 잡고 404(없음·취소됨) → 403(개설자 아님) → 409(OPEN·마감 전 아님) 순으로 거른다.
+     * 행 락을 잡고 404(없음·숨김) → 403(개설자 아님) → 409(OPEN·마감 전 아님) 순으로 거른다.
      * 마감 판정에 쓰는 시각은 **락을 받은 뒤에** 읽는다(spec FR-009, 처리하는 순간의 시각): 다른 트랜잭션이 쥔 락을 기다리는 동안
      * 마감이 지났다면 요청이 도착한 시각이 아니라 지금 기준으로 거부해야 마감 연장 같은 변경이 확정 대상 공구를 되살리지 못한다.
      */
     private GroupBuy lockModifiable(Long memberId, Long id) {
         GroupBuy g = groupBuys.findByIdForUpdate(id)
-                .filter(found -> found.getStatus() != GroupBuyStatus.CANCELLED)
+                .filter(found -> !found.getStatus().isHidden())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Not Found", "공구를 찾을 수 없습니다."));
         if (!g.getOrganizerId().equals(memberId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Forbidden", "개설자만 할 수 있습니다.");

@@ -23,8 +23,8 @@ class SecurityConfig {
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, SessionService sessions, MemberRepository members,
-            AuthProperties props, JsonMapper mapper) throws Exception {
-        AuthFilter authFilter = new AuthFilter(sessions, members);
+            AuthProperties props, JsonMapper mapper, Operator operator) throws Exception {
+        AuthFilter authFilter = new AuthFilter(sessions, members, operator);
         OriginCheckFilter originFilter = new OriginCheckFilter(props.allowedOrigins(), mapper);
 
         http.csrf(AbstractHttpConfigurer::disable)

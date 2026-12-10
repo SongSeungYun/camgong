@@ -23,7 +23,7 @@ class OptimisticQuantityGate implements QuantityGate {
     @Override
     public GateResult reserve(long groupBuyId, int delta, Integer expectedUnitPrice, Instant now) {
         GroupBuy g = groupBuys.findById(groupBuyId).orElse(null);
-        if (g == null || g.getStatus() == GroupBuyStatus.CANCELLED) {
+        if (g == null || g.getStatus().isHidden()) {
             return GateResult.notFound();
         }
         String notJoinable = PessimisticQuantityGate.notJoinableReason(g, now);
