@@ -5,3 +5,8 @@
 build/
 .idea/
 *.iml
+.env.*
+!.env.example
+*.sql.gz
+*.pem
+*.key
