@@ -36,17 +36,28 @@ test('이메일만 가입 → 인증 링크 → 이름·비밀번호·동의 입
   await clientNavigate(page, `/verify?token=${pending[0]!.token}`)
   await page.getByLabel('표시 이름', { exact: true }).fill('이투이')
   await page.getByLabel('비밀번호').fill('password1234')
-  await page.getByRole('checkbox').check()
+  await page.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' }).check()
+  await page.getByRole('checkbox', { name: '이용약관에 동의해요.(필수)' }).check() // 016
   await page.getByRole('button', { name: '인증 완료하기' }).click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByRole('link', { name: /^알림/ })).toBeVisible()
+})
+
+test('016: 인증 화면의 "이용약관 보기"는 /terms를 새 창으로 열고, 입력한 폼은 그대로다', async ({ page }) => {
+  await page.goto('/verify?token=expired-token')
+  await page.getByLabel('표시 이름', { exact: true }).fill('이투이')
+  const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: '이용약관 보기 (새 창)' }).click()])
+  await expect(popup).toHaveURL(/\/terms$/)
+  await expect(popup.getByRole('heading', { name: '캠공 이용약관', level: 1 })).toBeVisible()
+  await expect(page.getByLabel('표시 이름', { exact: true })).toHaveValue('이투이')
 })
 
 test('만료된 인증 링크는 이유와 재발송을 보여준다', async ({ page }) => {
   await page.goto('/verify?token=expired-token')
   await page.getByLabel('표시 이름', { exact: true }).fill('이투이')
   await page.getByLabel('비밀번호').fill('password1234')
-  await page.getByRole('checkbox').check()
+  await page.getByRole('checkbox', { name: '개인정보 수집·이용에 동의해요.' }).check()
+  await page.getByRole('checkbox', { name: '이용약관에 동의해요.(필수)' }).check() // 016
   await page.getByRole('button', { name: '인증 완료하기' }).click()
   await expect(page.getByText('링크가 만료됐어요.')).toBeVisible()
   await expect(page.getByRole('button', { name: '인증 메일 다시 받기' })).toBeVisible()
