@@ -17,9 +17,11 @@ import com.camgong.groupbuy.GroupBuyStatus;
 class ConditionalUpdateQuantityGate implements QuantityGate {
 
     private final JdbcClient jdbc;
+    private final java.time.Clock clock;
 
-    ConditionalUpdateQuantityGate(JdbcClient jdbc) {
+    ConditionalUpdateQuantityGate(JdbcClient jdbc, java.time.Clock clock) {
         this.jdbc = jdbc;
+        this.clock = clock;
     }
 
     @Override
@@ -39,14 +41,20 @@ class ConditionalUpdateQuantityGate implements QuantityGate {
         if (expectedUnitPrice != null) {
             update = update.param("price", expectedUnitPrice);
         }
-        if (update.update() == 1) {
-            return jdbc.sql("SELECT secured_quantity, total_quantity, unit_price, status FROM group_buy WHERE id = :id")
+        int updated = update.update();
+        // UPDATE 는 :now 를 락을 기다리기 전에 받았다. 락을 받은 지금 시각으로 마감을 다시 본다(FR-009). 지났으면 거부하고, 방금 쓴 갱신은
+        // 호출자의 트랜잭션 롤백으로 되돌아간다.
+        LocalDateTime processed = LocalDateTime.ofInstant(QuantityGate.processingTime(clock, now), ZoneOffset.UTC);
+        if (updated == 1) {
+            return jdbc.sql("SELECT secured_quantity, total_quantity, unit_price, status, deadline FROM group_buy WHERE id = :id")
                     .param("id", groupBuyId)
-                    .query((rs, i) -> GateResult.reserved(rs.getInt("secured_quantity"), rs.getInt("total_quantity"),
-                            rs.getInt("unit_price"), "COMPLETED".equals(rs.getString("status"))))
+                    .query((rs, i) -> rs.getObject("deadline", LocalDateTime.class).isAfter(processed)
+                            ? GateResult.reserved(rs.getInt("secured_quantity"), rs.getInt("total_quantity"),
+                                    rs.getInt("unit_price"), "COMPLETED".equals(rs.getString("status")))
+                            : GateResult.notJoinable("DEADLINE_PASSED"))
                     .single();
         }
-        return diagnose(groupBuyId, delta, expectedUnitPrice, at);
+        return diagnose(groupBuyId, delta, expectedUnitPrice, processed);
     }
 
     /**

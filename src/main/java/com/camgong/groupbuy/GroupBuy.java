@@ -73,7 +73,7 @@ public class GroupBuy {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
-    /** 끝난 시각(012): COMPLETED·FAILED·CANCELLED 로 바뀐 순간. 보관 기간(1년)을 여기서 센다. 끝나지 않았으면 null. */
+    /** 끝난 시각(012): COMPLETED·FAILED·CANCELLED 로 바뀐 순간, 또는 끝나기 전에 REMOVED 로 내린 순간(015, 이미 있으면 그대로). 보관 기간(1년)을 여기서 센다. 끝나지 않았으면 null. */
     @Column(name = "ended_at")
     private Instant endedAt;
 

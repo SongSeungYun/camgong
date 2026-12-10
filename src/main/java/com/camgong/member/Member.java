@@ -35,6 +35,9 @@ public class Member {
 
     private String consentVersion;
 
+    /** 가입 때 동의한 이용약관 버전(016). 동의 시각은 consentAt 이다. 016 전 가입 회원은 null. */
+    private String termsVersion;
+
     private Instant createdAt;
 
     /** 학교 키(009). 가입 확인 때 메일 도메인으로 정하고 바뀌지 않는다. */
@@ -50,7 +53,7 @@ public class Member {
     }
 
     public Member(String displayName, String email, String passwordHash,
-            Instant consentAt, String consentVersion, Instant createdAt, String school) {
+            Instant consentAt, String consentVersion, String termsVersion, Instant createdAt, String school) {
         this.name = Keys.strip(displayName);
         this.displayNameKey = Keys.normalize(displayName);
         this.email = email.trim();
@@ -58,6 +61,7 @@ public class Member {
         this.passwordHash = passwordHash;
         this.consentAt = consentAt;
         this.consentVersion = consentVersion;
+        this.termsVersion = termsVersion;
         this.createdAt = createdAt;
         this.school = school;
     }

@@ -70,6 +70,7 @@ class VerifyEmailIT extends IntegrationTestBase {
         assertThat(m.get("display_name_key")).isEqualTo("홍길동");
         assertThat(m.get("consent_version")).isEqualTo("v1");
         assertThat(m.get("consent_at")).isNotNull();
+        assertThat(m.get("terms_version")).isEqualTo("v1");                 // 016: 약관 동의 시각은 consent_at 과 같다
         assertThat((String) m.get("password_hash")).startsWith("$2").doesNotContain("my-chosen-pw1");
         assertThat(count("login_session")).isEqualTo(1);
         assertThat(count("member")).isEqualTo(4);
@@ -218,7 +219,12 @@ class VerifyEmailIT extends IntegrationTestBase {
                 new Case("consent", with(verify(token), "consent", false)),
                 new Case("consent", with(verify(token), "consent", null)),
                 new Case("consentVersion", with(verify(token), "consentVersion", null)),
-                new Case("consentVersion", with(verify(token), "consentVersion", " ")));
+                new Case("consentVersion", with(verify(token), "consentVersion", " ")),
+                new Case("termsConsent", with(verify(token), "termsConsent", false)),
+                new Case("termsConsent", with(verify(token), "termsConsent", null)),
+                new Case("termsVersion", with(verify(token), "termsVersion", null)),
+                new Case("termsVersion", with(verify(token), "termsVersion", "   ")),
+                new Case("termsVersion", with(verify(token), "termsVersion", "v".repeat(21))));
         for (Case c : cases) {
             verifyToken(c.body()).andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.errors[*].field").value(hasItem(c.field())));
@@ -232,10 +238,49 @@ class VerifyEmailIT extends IntegrationTestBase {
                 .andExpect(jsonPath("$.errors[*].field").value(hasItem("displayName")))
                 .andExpect(jsonPath("$.errors[*].field").value(hasItem("password")))
                 .andExpect(jsonPath("$.errors[*].field").value(hasItem("consent")))
-                .andExpect(jsonPath("$.errors[*].field").value(hasItem("consentVersion")));
+                .andExpect(jsonPath("$.errors[*].field").value(hasItem("consentVersion")))
+                .andExpect(jsonPath("$.errors[*].field").value(hasItem("termsConsent")))
+                .andExpect(jsonPath("$.errors[*].field").value(hasItem("termsVersion")));
         assertThat(tokenUnused()).isTrue();
 
         verifyToken(verify(token, "홍길동", "fixed-password1")).andExpect(status().isOk());      // 고쳐서 다시 → 같은 토큰으로 성공
+    }
+
+    // ---- 016 T008: 이용약관 동의 ----
+
+    @Test
+    void termsConsentIsSeparateFromThePrivacyConsentAndLeavesTheTokenUsable() throws Exception {
+        requestSignup("new@school.ac.kr");
+        String token = lastToken();
+
+        verifyToken(with(verify(token), "termsConsent", false)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field").value(org.hamcrest.Matchers.contains("termsConsent")))
+                .andExpect(jsonPath("$.errors[0].message").value("이용약관에 동의해야 합니다."));
+        verifyToken(with(verify(token), "termsVersion", " ")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field").value(org.hamcrest.Matchers.contains("termsVersion")))
+                .andExpect(jsonPath("$.errors[0].message").value("이용약관 버전이 필요합니다."));
+        verifyToken(with(verify(token), "consent", false)).andExpect(status().isBadRequest())       // 개인정보 동의만 빠짐: 지금과 같다
+                .andExpect(jsonPath("$.errors[*].field").value(org.hamcrest.Matchers.contains("consent")));
+        verifyToken(with(with(verify(token), "consent", false), "termsConsent", false)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field").value(org.hamcrest.Matchers.containsInAnyOrder("consent", "termsConsent")));
+        assertThat(tokenUnused()).isTrue();
+        assertThat(count("member")).isEqualTo(3);
+
+        verifyToken(verify(token)).andExpect(status().isOk());                                         // 두 동의를 넣어 같은 토큰으로
+        assertThat(jdbc.queryForObject("SELECT terms_version FROM member WHERE email_key = 'new@school.ac.kr'", String.class))
+                .isEqualTo("v1");
+    }
+
+    /** 서버는 버전 값이 지금 약관과 같은지 보지 않는다(plan 결정 3). 20자는 통과한다. */
+    @Test
+    void theTermsVersionTheScreenShowedIsRecordedAsIs() throws Exception {
+        requestSignup("a@school.ac.kr");
+        verifyToken(with(verify(lastToken(), "가나"), "termsVersion", "v0")).andExpect(status().isOk());
+        requestSignup("b@school.ac.kr");
+        verifyToken(with(verify(lastToken(), "다라"), "termsVersion", "t".repeat(20))).andExpect(status().isOk());
+
+        assertThat(jdbc.queryForList("SELECT terms_version FROM member WHERE email_key IN ('a@school.ac.kr', 'b@school.ac.kr') "
+                + "ORDER BY email_key", String.class)).containsExactly("v0", "t".repeat(20));
     }
 
     @Test
