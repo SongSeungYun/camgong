@@ -12,18 +12,18 @@
 
 017 구현을 시작하기 직전에 push한다(plan 결정 10).
 
-- [ ] T001 [P] `specs/002-login-signup/contracts/auth-api.md`에 `contracts/abuse-guard-change.md`를 반영한다.
+- [x] T001 [P] `specs/002-login-signup/contracts/auth-api.md`에 `contracts/abuse-guard-change.md`를 반영한다.
   - signup·resend 오류 표에 `DAILY_MAIL_LIMIT`과 IP 한도 `TOO_MANY_REQUESTS` 줄을 더한다.
   - verify 오류 표에 흔한 비밀번호 줄을 더한다. 문구는 "너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요."이고, 토큰은 소진되지 않는다.
-- [ ] T002 [P] `specs/011-password-reset/contracts/password-reset-api.md`를 고친다.
+- [x] T002 [P] `specs/011-password-reset/contracts/password-reset-api.md`를 고친다.
   - 요청 표에 두 429를 더한다. 하루 상한은 회원이든 아니든 같은 응답이다.
   - 확인 표의 비밀번호 규칙 줄에 흔한 비밀번호를 더한다.
-- [ ] T003 [P] `specs/008-frontend-web/contracts/ui-api-map.md` 3절에 `DAILY_MAIL_LIMIT` 줄을 더한다. 문구는 "오늘은 메일을 더 보낼 수 없어요. 내일 다시 시도해 주세요."이고 남은 시간은 없다.
-- [ ] T004 [P] `specs/002-login-signup/spec.md` Assumptions의 "대량 가입 신청 남용 방어(속도 제한 등)는 MVP에서 다루지 않는다." 뒤에 "→ 017에서 추가(`specs/017-auth-abuse-guard`)"를 붙인다.
-- [ ] T005 `docs/deploy-checklist.md`를 고친다.
+- [x] T003 [P] `specs/008-frontend-web/contracts/ui-api-map.md` 3절에 `DAILY_MAIL_LIMIT` 줄을 더한다. 문구는 "오늘은 메일을 더 보낼 수 없어요. 내일 다시 시도해 주세요."이고 남은 시간은 없다.
+- [x] T004 [P] `specs/002-login-signup/spec.md` Assumptions의 "대량 가입 신청 남용 방어(속도 제한 등)는 MVP에서 다루지 않는다." 뒤에 "→ 017에서 추가(`specs/017-auth-abuse-guard`)"를 붙인다.
+- [x] T005 `docs/deploy-checklist.md`를 고친다.
   - 6절 배포 뒤 확인에 한 줄을 더한다. 대학 메일이 아닌 주소(예: gmail)로 가입 신청을 21번 보낸다. 20번은 400이고 21번째는 429다. 메일은 나가지 않는다. 그 뒤 1시간 동안은 같은 망에서 가입 신청이 막힌다는 것도 적는다.
   - 환경변수 절에 상한을 바꿀 때 쓰는 이름 세 개를 적는다. 기본값이면 넣지 않는다.
-- [ ] T006 017 세션을 시작하기 전에 `docs/sessions/backend.md`, `docs/sessions/frontend.md`를 017 지시로 바꾼다.
+- [x] T006 017 세션을 시작하기 전에 `docs/sessions/backend.md`, `docs/sessions/frontend.md`를 017 지시로 바꾼다.
 
 ## Phase 2: 기반 (백엔드)
 

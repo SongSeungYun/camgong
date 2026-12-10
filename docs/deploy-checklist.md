@@ -46,6 +46,7 @@
 | `COOKIE_SECURE` | `true` | 기본값 유지 | HTTPS 배포 전제. local 프로필만 false |
 | `ALLOWED_ORIGINS` | 빈 값 | 배포 형태에 따라 (아래 3) | 쉼표로 여러 개 |
 | `OPERATOR_EMAIL` | 빈 값 | 운영자 회원의 학교 메일 | 015. 비어 있으면 운영자가 없다(운영 API는 모두 403, 나머지 기능은 그대로). 대소문자·공백은 로그인과 같이 정규화한다. 그 회원이 탈퇴하면 자동으로 운영자가 아니게 된다. 바꾸면 백엔드를 다시 띄운다 |
+| `CAMGONG_AUTH_MAIL_SIGNUPDAILYCAP` / `CAMGONG_AUTH_MAIL_RESETDAILYCAP` / `CAMGONG_AUTH_IPHOURLYLIMIT` | `250` / `50` / `20` | 기본값이면 넣지 않는다 | 017. 하루(KST) 가입 인증 메일 상한, 재설정 메일 상한, 같은 IP의 가입 신청·재발송·재설정 요청 1시간 한도다. 두 메일 상한의 합은 Gmail 하루 한도(개인 계정 약 500통)보다 작게 둔다. 바꾸면 백엔드를 다시 띄운다 |
 
 ### 2.1 Gmail SMTP (2026-11-18 결정)
 
@@ -90,6 +91,7 @@
 6. 폰에서 홈 화면 추가(PWA).
 7. 마감 경과 확정은 실제 마감을 기다려 확인한다(운영 DB를 직접 고치지 않는다).
 8. 016 배포 뒤: 새로 가입한 회원의 이용약관 버전이 `v1`인지 본다(016 plan 검증 6). 서버에서 `docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot camgong -e "SELECT terms_version FROM member ORDER BY id DESC LIMIT 1"'` → `v1`. 016 전에 가입한 운영자 시험 계정은 `NULL`이 맞다.
+9. 017 배포 뒤: 대학 메일이 아닌 주소(예: gmail)로 가입 신청을 21번 보낸다. 20번은 400이고 21번째는 429 `TOO_MANY_REQUESTS`다. 400이라 메일은 나가지 않는다(017 plan 검증). `for i in $(seq 21); do curl -s -o /dev/null -w '%{http_code} ' -X POST https://camgong.app/api/auth/signup -H 'Content-Type: application/json' -H 'Origin: https://camgong.app' -d "{\"email\":\"check$i@gmail.com\"}"; done`. **그 뒤 1시간 동안은 같은 망(같은 공인 IP)에서 가입 신청·재발송·재설정 요청이 막힌다.** 다른 사람이 같은 망을 쓰지 않을 때 한다.
 
 ## 7. 배포 대상 (서버·도메인 결정됨)
 

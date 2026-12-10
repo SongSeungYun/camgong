@@ -2,19 +2,16 @@
 
 이 저장소(`camgong`)의 프론트엔드를 구현하는 작업 세션이다. 먼저 `docs/sessions/README.md`를 읽고 그 규칙(소유 범위, 승인 요약, 절대 규칙)을 따른다.
 
-## 지금 할 일: 016 이용약관 화면 (2026-12-10)
+## 지금 할 일: 017 가입·재설정 남용 막기 화면 (2026-12-11)
 
-- **작업 트리**: `/Users/song/projects/camgong-design`. 작업 트리가 깨끗한지 먼저 본다. 그다음 main을 받아 `frontend/016-terms` 브랜치를 만든다(015 프론트와 T004는 main에 있다).
-- **대상**: `specs/016-terms/tasks.md`의 Phase 3(T012~T017).
-  - T017의 실서버 e2e는 016 백엔드가 머지된 뒤에 한다. 그 전에는 목 e2e까지만 한다.
+- **작업 트리**: `/Users/song/projects/camgong-design`. 작업 트리가 깨끗한지 먼저 본다. 그다음 main을 받아 `frontend/017-auth-abuse-guard` 브랜치를 만든다(016 프론트는 머지됨).
+- **대상**: `specs/017-auth-abuse-guard/tasks.md`의 Phase 7(T020~T023).
+  - T023의 실서버 e2e는 017 백엔드가 머지된 뒤에 한다. 그 전에는 목 e2e까지만 한다.
 - **먼저 읽을 것**:
-  - 016의 `spec.md`, `plan.md`(결정 1·4·5·8), `contracts/verify-change.md`, `tasks.md`
-  - `specs/008-frontend-web/contracts/ui-api-map.md`: 016이라고 표시한 줄들
-  - `docs/terms-v1.md`: 약관 본문(`/terms`가 글자 그대로 보여 준다)
-  - `docs/privacy-policy-v1.md`: 2026-12-10 고친 본문(T016)
-- **main의 `Privacy.test.tsx`**: T004 push 뒤로 T016이 머지될 때까지 main에서 깨진다. T016에서 맞춘다.
-- **백엔드**: 016 백엔드는 아직 없다. 목(MSW)이 계약대로 응답하게 만든다.
-- **`(핵심 로직)` 태스크**: 없다. Phase 3가 끝날 때 묶어서 승인을 받는다.
+  - 017의 `spec.md`, `contracts/abuse-guard-change.md`(화면 절), `tasks.md`
+  - `specs/008-frontend-web/contracts/ui-api-map.md` 3절: `DAILY_MAIL_LIMIT` 줄과 `TOO_MANY_REQUESTS` 줄(017)
+- **백엔드**: 017 백엔드는 아직 없다. 목(MSW)이 계약대로 응답하게 만든다.
+- **`(핵심 로직)` 태스크**: 없다. Phase 7(실서버 e2e 전까지)이 끝날 때 묶어서 승인을 받는다.
 - **멈출 때**: 계약과 spec이 모호하거나 서로 충돌하면 임의로 정하지 말고 멈춰서 알린다.
 
 ## 공통
