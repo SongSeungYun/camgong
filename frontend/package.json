@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:release": "node scripts/release-check.ts && npm run build",
+    "build:release": "node scripts/release-check.ts && npm run build && node scripts/release-check.ts --dist",
     "preview": "vite preview",
     "test": "TZ=UTC vitest run",
     "e2e": "playwright test",
