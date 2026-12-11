@@ -1,6 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import { spawnSync } from 'node:child_process'
-import { resolve } from 'node:path'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { expect, onTestFinished, test } from 'vitest'
 import { docBody, plain } from '../test/docText'
 import { renderApp } from '../test/utils'
@@ -17,6 +19,17 @@ test('release-check: TermsText.tsx에 [시행일]이 남아 있으면 1로 끝�
   const r = spawnSync(process.execPath, [resolve(__dirname, '../../scripts/release-check.ts')], { encoding: 'utf8' })
   expect(r.status).toBe(1)
   expect(r.stderr).toContain('src/features/terms/TermsText.tsx: [시행일]')
+})
+
+test('release-check --dist: 빌드 결과에 mockServiceWorker.js가 있으면 1, 없으면 0으로 끝난다', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'dist-check-'))
+  const run = () => spawnSync(process.execPath, [resolve(__dirname, '../../scripts/release-check.ts'), '--dist'], { cwd, encoding: 'utf8' })
+  mkdirSync(join(cwd, 'dist'))
+  expect(run().status).toBe(0)
+  writeFileSync(join(cwd, 'dist/mockServiceWorker.js'), '')
+  const r = run()
+  expect(r.status).toBe(1)
+  expect(r.stderr).toContain('dist/mockServiceWorker.js')
 })
 
 // T014: 모든 화면 아래 "이용약관"을 처리방침 앞에 보통 글씨로(plan 결정 5)
