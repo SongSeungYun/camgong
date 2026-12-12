@@ -38,10 +38,12 @@ public class SignupService {
     private final SessionService sessions;
     private final SchoolDomains schools;
     private final Operator operator;
+    private final MailQuota quota;
 
     public SignupService(JdbcClient jdbc, MemberRepository members, PasswordEncoder encoder,
             ApplicationEventPublisher events, Clock clock, AuthProperties props, SessionService sessions,
-            SchoolDomains schools, Operator operator) {
+            SchoolDomains schools, Operator operator, MailQuota quota) {
+        this.quota = quota;
         this.operator = operator;
         this.sessions = sessions;
         this.schools = schools;
@@ -89,6 +91,7 @@ public class SignupService {
 
         // 메일은 요청에 적힌 문자열이 아니라 DB 에 저장된 주소로 보낸다(키가 같아도 대소문자가 다른 문자열이 수신자가 되지 않게).
         String storedEmail = storedEmail(emailKey);
+        consumeDailyQuota(now);
         events.publishEvent(new VerificationMailRequested(storedEmail, token));
         return SignupResponse.of(storedEmail, now.plus(props.mail().resendInterval()));
     }
@@ -246,8 +249,19 @@ public class SignupService {
             throw limited(emailKey, now, true);
         }
         String storedEmail = storedEmail(emailKey);
+        consumeDailyQuota(now);
         events.publishEvent(new VerificationMailRequested(storedEmail, token));
         return SignupResponse.of(storedEmail, now.plus(props.mail().resendInterval()));
+    }
+
+    /**
+     * 하루 가입 메일 상한(017). 트랜잭션의 마지막 쓰기다: 상한이면 던져서 방금 만든 신청 행과 주소 한도 갱신도 되돌린다
+     * (메일을 못 보낸 신청이 "보낸 것"으로 남지 않게).
+     */
+    private void consumeDailyQuota(Instant now) {
+        if (!quota.tryConsume(MailQuota.Kind.SIGNUP, now)) {
+            throw quota.limitReached(MailQuota.Kind.SIGNUP, now);
+        }
     }
 
     /** 저장된 신청 주소(원문). 한도 UPDATE 가 방금 이 행을 잡았으므로 잠금 읽기로 최신 값을 본다. */
