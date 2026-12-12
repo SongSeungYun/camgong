@@ -2,7 +2,21 @@
 {$DOMAIN} {
 	encode
 
+	# 보안 헤더(모든 응답). Spring 도 /api 응답에 nosniff·X-Frame-Options 를 붙인다. defer 로 응답이 나온 뒤 덮어써야 두 번 붙지 않는다.
+	header {
+		defer
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	}
+
 	handle /api/* {
+		# API 본문은 작은 JSON 뿐이다. 넘으면 413.
+		request_body {
+			max_size 64KB
+		}
 		reverse_proxy backend:8080
 	}
 
