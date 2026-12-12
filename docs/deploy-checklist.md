@@ -130,7 +130,7 @@
 3. 이미지는 서버에서 빌드하지 않는다(013 plan 결정 4, 1GB에서 Gradle·Vite 빌드는 메모리가 모자란다).
    - 맥(백엔드 세션이 할 수 있다)에서 빌드하고 묶는다: `cd deploy && DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose build && docker save camgong/backend:latest camgong/web:latest | gzip > camgong-images.tar.gz`.
      - compose가 `.env`와 필수 값을 읽으므로 맥에는 가짜 값의 임시 `deploy/.env`를 두고, 끝나면 지운다. `WITHDRAW_LEDGER_DIR`은 가짜여도 경로 모양이어야 한다(예: `/tmp/camgong-ledger-dummy`). compose는 콜론 앞이 `/`·`./`·`~`로 시작하지 않으면 이름 있는 볼륨으로 읽어서, `dummy` 같은 값이면 `refers to undefined volume`으로 멈춘다(2026-12-06).
-     - web 빌드는 처리방침(`PrivacyText.tsx`)에 `[`로 시작하는 자리표시가 남아 있으면 일부러 멈춘다. 016부터는 이용약관(`TermsText.tsx`)도 같이 본다. 지금 남은 것은 `[시행일]` 하나이고, 016 뒤에는 두 문서에 하나씩 남는다. 두 시행일은 같은 날이다. 시험 배포(2026-12-05·06)는 빌드 복사본에만 임시 시행일을 넣었고 커밋하지 않았다. 정식으로 열 때 시행일을 정해 커밋하고 다시 빌드한다.
+     - web 빌드는 처리방침(`PrivacyText.tsx`)과 이용약관(`TermsText.tsx`)에 `[`로 시작하는 자리표시가 남아 있으면 일부러 멈춘다. 시행일은 두 문서 모두 2026-12-13으로 정했다(016 T019). 그 전 배포(2026-12-05·06·13)는 빌드 복사본에만 시행일을 넣었고 커밋하지 않았다. 프론트 소스에 시행일이 들어간 뒤로는 손으로 넣지 않는다.
    - 옮기기: `scp camgong-images.tar.gz deploy@<서버>:/srv/camgong/`.
    - 서버에서 띄우기: `docker load -i /srv/camgong/camgong-images.tar.gz` → `docker image inspect -f '{{.Architecture}}' camgong/backend:latest camgong/web:latest`가 두 줄 다 `amd64`인지 본다 → `cd /srv/camgong/repo/deploy && docker compose up -d --no-build`.
    - `docker compose logs backend`에서 Flyway 적용과 `Started`를 본 뒤 아래 §6 순서로 확인한다.
