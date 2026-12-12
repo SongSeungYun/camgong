@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { expect, onTestFinished, test } from 'vitest'
@@ -15,14 +15,22 @@ test('로그인 없이 /terms에서 문서 본문을 그대로 보여준다', as
   screen.getByRole('heading', { name: '4. 운영자의 조치', level: 2 })
 })
 
-test('release-check: TermsText.tsx에 [시행일]이 남아 있으면 1로 끝난다', () => {
-  const r = spawnSync(process.execPath, [resolve(__dirname, '../../scripts/release-check.ts')], { encoding: 'utf8' })
+test('release-check: 지금 본문은 통과하고, 사본의 TermsText.tsx에 [시행일]이 남아 있으면 1로 끝난다', () => {
+  const root = resolve(__dirname, '../..')
+  const run = (dir: string) => spawnSync(process.execPath, [join(dir, 'scripts/release-check.ts')], { encoding: 'utf8' })
+  expect(run(root).status).toBe(0)
+  const tmp = mkdtempSync(join(tmpdir(), 'release-check-'))
+  onTestFinished(() => rmSync(tmp, { recursive: true, force: true }))
+  for (const d of ['scripts', 'src/features']) cpSync(join(root, d), join(tmp, d), { recursive: true })
+  writeFileSync(join(tmp, 'src/features/terms/TermsText.tsx'), '<p>이 약관(v1)은 [시행일]부터 시행합니다.</p>')
+  const r = run(tmp)
   expect(r.status).toBe(1)
   expect(r.stderr).toContain('src/features/terms/TermsText.tsx: [시행일]')
 })
 
 test('release-check --dist: 빌드 결과에 mockServiceWorker.js가 있으면 1, 없으면 0으로 끝난다', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'dist-check-'))
+  onTestFinished(() => rmSync(cwd, { recursive: true, force: true }))
   const run = () => spawnSync(process.execPath, [resolve(__dirname, '../../scripts/release-check.ts'), '--dist'], { cwd, encoding: 'utf8' })
   mkdirSync(join(cwd, 'dist'))
   expect(run().status).toBe(0)
