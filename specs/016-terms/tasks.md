@@ -92,7 +92,7 @@
 ## Phase 4: 열기 전
 
 - [ ] T018 015·016을 함께 배포한다. 백엔드와 web 이미지를 같이 올린다(plan 결정 3).
-- [ ] T019 시행일을 정한다.
+- [x] T019 시행일을 정한다. 2026-12-13(사용자 "그렇게하자"). 문서 4bebb99, 프론트 #50 머지 87bc9bc. 소스로 `build:release` 통과를 관제탑이 확인했다.
   - `docs/privacy-policy-v1.md`, `docs/terms-v1.md`의 `[시행일]`을 같은 날로 채운다(관제탑).
   - `PrivacyText.tsx`, `TermsText.tsx`를 맞춘다(프론트).
   - 재빌드한다. `release-check`가 통과해야 한다.
