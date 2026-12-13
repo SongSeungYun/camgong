@@ -22,12 +22,18 @@ const passwordErrors = (password: string) =>
       ? [{ field: 'password', message: '공백만으로는 쓸 수 없어요' }] // 서버 isBlank
       : new TextEncoder().encode(password).length > 72
         ? [{ field: 'password', message: '72바이트 이하로 입력해 주세요' }]
-        : []
+        : password.toLowerCase() === 'password1' // 017 흔한 비밀번호. 목은 이 하나만 거부한다
+          ? [{ field: 'password', message: '너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요.' }]
+          : []
 const locked = () => mockState.loginLocked || mockState.loginFailures >= 5
 const lockedRes = () => problem(429, 'LOGIN_LOCKED', { retryAt: isoKst(Date.now() + 15 * 60_000) }, { 'Retry-After': '900' })
 const isoKst = (ms: number) => new Date(ms).toISOString()
-const tooMany = (retryAtMs: number) =>
-  problem(429, 'TOO_MANY_REQUESTS', { retryAt: isoKst(retryAtMs) }, { 'Retry-After': String(Math.ceil((retryAtMs - Date.now()) / 1000)) })
+const tooMany = (retryAtMs: number, title = 'TOO_MANY_REQUESTS') =>
+  problem(429, title, { retryAt: isoKst(retryAtMs) }, { 'Retry-After': String(Math.ceil((retryAtMs - Date.now()) / 1000)) })
+/** 017 하루 메일 상한: 이 주소면 기존 검사 뒤에 429 DAILY_MAIL_LIMIT, retryAt은 다음 날 0시(KST) */
+const DAILY_LIMIT_EMAIL = 'daily-limit@snu.ac.kr'
+const KST_MS = 9 * 3_600_000
+const dailyLimit = () => tooMany((Math.floor((Date.now() + KST_MS) / DAY_MS) + 1) * DAY_MS - KST_MS, 'DAILY_MAIL_LIMIT')
 
 export const authHandlers = [
   http.get('/api/auth/me', () => {
@@ -66,6 +72,7 @@ export const authHandlers = [
 
     const prev = mockState.pending.find((p) => p.email === email)
     if (prev && Date.now() - prev.lastSentAt < RESEND_MS) return tooMany(prev.lastSentAt + RESEND_MS)
+    if (email === DAILY_LIMIT_EMAIL) return dailyLimit()
     const next = { email, token: `tok-${mockState.nextToken++}`, lastSentAt: Date.now() } // 재신청도 새 토큰(옛 토큰 무효, 002)
     mockState.pending = [...mockState.pending.filter((p) => p.email !== email), next]
     return HttpResponse.json({ email, resendAvailableAt: isoKst(next.lastSentAt + RESEND_MS) }, { status: 202 })
@@ -79,6 +86,7 @@ export const authHandlers = [
     const p = mockState.pending.find((x) => x.email === email.trim().toLowerCase())
     if (!p) return problem(404, 'NOT_FOUND')
     if (Date.now() - p.lastSentAt < RESEND_MS) return tooMany(p.lastSentAt + RESEND_MS)
+    if (p.email === DAILY_LIMIT_EMAIL) return dailyLimit()
     p.lastSentAt = Date.now()
     p.token = `tok-${mockState.nextToken++}` // 재발송도 새 토큰(백엔드와 같다)
     return HttpResponse.json({ email: p.email, resendAvailableAt: isoKst(p.lastSentAt + RESEND_MS) }, { status: 202 })
@@ -157,6 +165,7 @@ export const authHandlers = [
     let r = mockState.passwordResets.find((x) => x.email === email)
     if (r && now - r.lastSentAt < RESEND_MS) return tooMany(r.lastSentAt + RESEND_MS)
     if (r && now - r.windowStartedAt < DAY_MS && r.sentCount >= 5) return tooMany(r.windowStartedAt + DAY_MS)
+    if (email === DAILY_LIMIT_EMAIL) return dailyLimit() // 회원 주소든 아니든 같은 429
     if (!r) {
       r = { email, token: null, memberId: null, expiresAt: 0, usedAt: null, lastSentAt: 0, windowStartedAt: now, sentCount: 0 }
       mockState.passwordResets.push(r)

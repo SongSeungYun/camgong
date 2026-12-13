@@ -53,7 +53,7 @@ npm run lint
 - 서비스 워커 `sw.js`가 등록·활성화된다. `registerType: 'autoUpdate'` + `skipWaiting` + `clientsClaim`이라 새 배포는 새로고침 때 바로 적용된다(옛 서비스 워커가 남아 옛 화면을 붙잡지 않는 구성). 실제 배포 전환은 **확인 못 함**(빌드를 두 번 배포해 본 적 없음).
 - 캐시 스토리지: **완전히 비어 있지는 않다.** `workbox-precache`에 `icon-192.png`, `icon-512.png`, `manifest.webmanifest` 3개만 있고 HTML·JS·CSS·API 응답은 없다. 사용자 결정(위)으로 이 상태를 유지한다.
 - iOS Safari 홈 화면 추가, "standalone으로 실행", Android 설치 배너는 실제 기기가 필요해 **확인 못 함**.
-- `dist/`에 `mockServiceWorker.js`가 들어간다(`public/`에 있음). 목 모드가 아니면 등록하지 않아 동작에는 영향이 없다. 배포물에서 빼고 싶으면 설계 결정이 필요하다.
+- `mockServiceWorker.js`(`public/`에 있음)는 목 빌드(`VITE_USE_MOCK=true`)에만 남는다. 목이 아닌 빌드는 vite 설정이 `dist/`에서 지우고, `build:release`는 빌드 뒤 `release-check --dist`로 없는지 확인한다(017).
 
 ### 계약 일치 점검 (T066)
 

@@ -1,4 +1,6 @@
 import react from '@vitejs/plugin-react'
+import { rmSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -7,6 +9,14 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      {
+        // public/의 MSW 워커는 목 빌드에만 둔다. 목이 아니면 빌드 결과에서 지운다(release-check --dist가 확인)
+        name: 'drop-msw-worker',
+        apply: 'build',
+        closeBundle() {
+          if (env.VITE_USE_MOCK !== 'true') rmSync(resolve('dist/mockServiceWorker.js'), { force: true })
+        },
+      },
       VitePWA({
         registerType: 'autoUpdate',
         // 오프라인 캐시 없음(낡은 화면 방지): precache·runtime 캐시를 모두 끈다.

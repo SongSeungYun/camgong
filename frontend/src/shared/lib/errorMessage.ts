@@ -70,6 +70,8 @@ export function errorMessage(err: ApiError, { fromForm = false, nowMs = Date.now
       return '올바르지 않은 링크예요.'
     case 'TOO_MANY_REQUESTS':
       return `잠시 뒤에 다시 시도해 주세요.${retryNote(err, nowMs)}`
+    case 'DAILY_MAIL_LIMIT':
+      return '오늘은 메일을 더 보낼 수 없어요. 내일 다시 시도해 주세요.' // retryAt이 있어도 남은 시간은 붙이지 않는다(017)
     case 'ACCOUNT_BLOCKED':
       return `이용이 제한된 계정이에요. 문의는 ${PRIVACY_OFFICER_EMAIL}로 보내 주세요.`
     case 'OPERATOR_ONLY':

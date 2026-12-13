@@ -79,6 +79,38 @@ test('016 약관 동의: termsConsent가 true가 아니면, termsVersion이 없�
   expect(await post('/api/auth/verify', { ...v, termsConsent: 'true', termsVersion: 'v'.repeat(20) })).toMatchObject({ member: { displayName: '새내기' } })
 })
 
+test('017 하루 상한: daily-limit@snu.ac.kr의 신청·재발송은 429 DAILY_MAIL_LIMIT + 다음 날 0시(KST) retryAt, 신청 행은 남지 않는다', async () => {
+  const email = 'daily-limit@snu.ac.kr'
+  const nextKstMidnight = (e: ApiError) => {
+    const at = Date.parse(e.extra.retryAt as string)
+    expect(at).toBeGreaterThan(Date.now())
+    expect(at - Date.now()).toBeLessThanOrEqual(86_400_000)
+    expect(new Date(at + 9 * 3_600_000).toISOString().slice(11)).toBe('00:00:00.000Z')
+  }
+  const s = await err(post('/api/auth/signup', { email }))
+  expect([s.status, s.code]).toEqual([429, 'DAILY_MAIL_LIMIT'])
+  nextKstMidnight(s)
+  expect(mockState.pending).toHaveLength(0)
+  mockState.pending.push({ email, token: 'tok-d', lastSentAt: 0 }) // 상한 전에 신청해 둔 주소의 재발송
+  const r = await err(post('/api/auth/signup/resend', { email }))
+  expect([r.status, r.code]).toEqual([429, 'DAILY_MAIL_LIMIT'])
+  nextKstMidnight(r)
+  expect(mockState.pending[0]!.token).toBe('tok-d')
+})
+
+test('017 흔한 비밀번호: verify에 password1(대소문자 무시)이면 400 errors[password]이고 토큰은 남는다', async () => {
+  await post('/api/auth/signup', { email: 'cp@school.ac.kr' })
+  const token = mockState.pending[0]!.token
+  const v = { token, displayName: '새내기', password: 'password1234', consent: true, consentVersion: 'v1', termsConsent: true, termsVersion: 'v1' }
+  for (const password of ['password1', 'PassWord1']) {
+    expect((await err(post('/api/auth/verify', { ...v, password }))).fieldErrors).toEqual([
+      { field: 'password', message: '너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요.' },
+    ])
+  }
+  expect(mockState.pending).toHaveLength(1)
+  expect(await post('/api/auth/verify', v)).toMatchObject({ member: { displayName: '새내기' } })
+})
+
 test('시드: 공구 25개 이상, 상태 4종·카테고리 6종, 마감 임박 포함', () => {
   const g = mockState.groupBuys
   expect(g.length).toBeGreaterThanOrEqual(25)

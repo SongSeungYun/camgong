@@ -62,6 +62,11 @@ describe('errorMessage', () => {
     expect(errorMessage(e(429, 'LOGIN_LOCKED', undefined, { retryAt: '2026-11-01T00:15:00+09:00' }), { nowMs: now })).toBe(
       '로그인 시도가 너무 많아요. 잠시 뒤 다시 시도해 주세요. (15분 남음)',
     ))
+  test('429 DAILY_MAIL_LIMIT: retryAt이 있어도 남은 시간을 붙이지 않는다(017)', () => {
+    const msg = '오늘은 메일을 더 보낼 수 없어요. 내일 다시 시도해 주세요.'
+    expect(errorMessage(e(429, 'DAILY_MAIL_LIMIT', undefined, { retryAt: '2026-11-02T00:00:00+09:00' }), { nowMs: now })).toBe(msg)
+    expect(errorMessage(e(429, 'DAILY_MAIL_LIMIT'))).toBe(msg)
+  })
   test('429 retryAt 없으면 남은 시간 생략', () =>
     expect(errorMessage(e(429, 'TOO_MANY_REQUESTS'))).toBe('잠시 뒤에 다시 시도해 주세요.'))
   test('5xx·네트워크는 일반 문구', () => {
