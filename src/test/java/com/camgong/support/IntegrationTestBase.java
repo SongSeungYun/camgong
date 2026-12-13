@@ -122,6 +122,7 @@ public abstract class IntegrationTestBase {
         jdbc.update("DELETE FROM create_guard");
         jdbc.update("DELETE FROM password_reset");
         jdbc.update("DELETE FROM operator_action");
+        jdbc.update("DELETE FROM mail_quota");
         jdbc.update("DELETE FROM member");
         seedMember(1, "개설자");
         seedMember(2, "참여자");

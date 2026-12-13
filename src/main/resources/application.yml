@@ -56,6 +56,11 @@ camgong:
     mail:
       resend-interval: 1m
       daily-limit: 5
+      # 017: 하루(한국 시간 0시부터) 전체 발송 상한. 메일 계정의 하루 한도(약 500통)를 지킨다. 가입 인증과 재설정을 따로 센다.
+      signup-daily-cap: 250
+      reset-daily-cap: 50
+    # 017: 같은 IP에서 가입 신청·재발송·재설정 요청을 합쳐 1시간에 이만큼. IP 는 메모리에만 둔다.
+    ip-hourly-limit: 20
     login:
       max-failures: 5
       lock-duration: 15m

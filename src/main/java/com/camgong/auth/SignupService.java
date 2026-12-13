@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -29,6 +30,10 @@ public class SignupService {
     private static final int MAX_EMAIL_KEY = 254;   // member.email_key / pending_signup.email_key 컬럼 길이
     private static final Duration WINDOW = Duration.ofHours(24);
 
+    static {
+        CommonPasswords.size();   // 017: 흔한 비밀번호 목록을 기동 때 읽는다. 없거나 비어 있으면 앱이 뜨지 않는다
+    }
+
     private final JdbcClient jdbc;
     private final MemberRepository members;
     private final PasswordEncoder encoder;
@@ -38,10 +43,12 @@ public class SignupService {
     private final SessionService sessions;
     private final SchoolDomains schools;
     private final Operator operator;
+    private final MailQuota quota;
 
     public SignupService(JdbcClient jdbc, MemberRepository members, PasswordEncoder encoder,
             ApplicationEventPublisher events, Clock clock, AuthProperties props, SessionService sessions,
-            SchoolDomains schools, Operator operator) {
+            SchoolDomains schools, Operator operator, MailQuota quota) {
+        this.quota = quota;
         this.operator = operator;
         this.sessions = sessions;
         this.schools = schools;
@@ -89,6 +96,7 @@ public class SignupService {
 
         // 메일은 요청에 적힌 문자열이 아니라 DB 에 저장된 주소로 보낸다(키가 같아도 대소문자가 다른 문자열이 수신자가 되지 않게).
         String storedEmail = storedEmail(emailKey);
+        consumeDailyQuota(now);
         events.publishEvent(new VerificationMailRequested(storedEmail, token));
         return SignupResponse.of(storedEmail, now.plus(props.mail().resendInterval()));
     }
@@ -165,7 +173,7 @@ public class SignupService {
         return emailKey;
     }
 
-    /** 비밀번호 규칙(002)에 어긋나면 그 메시지. 재설정(011)도 같은 규칙이다. */
+    /** 비밀번호 규칙(002)에 어긋나면 그 메시지. 재설정(011)도 같은 규칙이다. 순서: 비어 있음 → 8자 미만 → 72바이트 초과 → 흔한 비밀번호(017). */
     static Optional<String> passwordProblem(String password) {
         if (password == null || password.isBlank()) {
             return Optional.of("비밀번호를 입력해 주세요.");
@@ -176,6 +184,10 @@ public class SignupService {
         if (password.getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
             // BCrypt 는 72바이트 뒤를 잘라 버리므로 글자 수가 아니라 바이트로 막는다.
             return Optional.of("비밀번호는 72바이트(영문 72자, 한글 24자) 이하여야 합니다.");
+        }
+        // 017: 흔한 비밀번호(대소문자 무시). 앞뒤 공백은 지우지 않는다(입력 그대로가 비밀번호다). 로그인은 검사하지 않는다(FR-010).
+        if (CommonPasswords.contains(password.toLowerCase(Locale.ROOT))) {
+            return Optional.of("너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요.");
         }
         return Optional.empty();
     }
@@ -246,8 +258,19 @@ public class SignupService {
             throw limited(emailKey, now, true);
         }
         String storedEmail = storedEmail(emailKey);
+        consumeDailyQuota(now);
         events.publishEvent(new VerificationMailRequested(storedEmail, token));
         return SignupResponse.of(storedEmail, now.plus(props.mail().resendInterval()));
+    }
+
+    /**
+     * 하루 가입 메일 상한(017). 트랜잭션의 마지막 쓰기다: 상한이면 던져서 방금 만든 신청 행과 주소 한도 갱신도 되돌린다
+     * (메일을 못 보낸 신청이 "보낸 것"으로 남지 않게).
+     */
+    private void consumeDailyQuota(Instant now) {
+        if (!quota.tryConsume(MailQuota.Kind.SIGNUP, now)) {
+            throw quota.limitReached(MailQuota.Kind.SIGNUP, now);
+        }
     }
 
     /** 저장된 신청 주소(원문). 한도 UPDATE 가 방금 이 행을 잡았으므로 잠금 읽기로 최신 값을 본다. */

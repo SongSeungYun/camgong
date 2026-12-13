@@ -194,6 +194,21 @@ class PasswordResetIT extends IntegrationTestBase {
         login(MEMBER, "new-password1").andExpect(status().isOk());
     }
 
+    @Test
+    void aCommonPasswordIsRefusedAndTheSameLinkWorksAgain() throws Exception {
+        seedLoginMember(10, MEMBER, "회원", "password1");
+        String token = requestToken();
+
+        confirm(token, "QWER1234").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("password"))
+                .andExpect(jsonPath("$.errors[0].message").value("너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요."));
+        // 기존 회원의 흔한 비밀번호는 그대로 로그인된다(FR-010)
+        login(MEMBER, "password1").andExpect(status().isOk());
+
+        confirm(token, "campus-pw-0417").andExpect(status().isNoContent());
+        login(MEMBER, "campus-pw-0417").andExpect(status().isOk());
+    }
+
     // ---- T006 ----
 
     @Test

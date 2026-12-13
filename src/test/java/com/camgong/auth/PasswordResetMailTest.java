@@ -44,7 +44,7 @@ class PasswordResetMailTest {
         ThreadPoolTaskExecutor pool = AuthConfig.mailPool(1, 10);
         pool.initialize();
         AuthProperties props = new AuthProperties(null, null, null, null, null, null, true, 4, "http://v/?token=", null,
-                "http://r/?token=");
+                "http://r/?token=", 20);
         var listener = new VerificationMailListener(stuck, props, pool);
 
         try {

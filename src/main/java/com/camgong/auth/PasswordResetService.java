@@ -39,9 +39,11 @@ public class PasswordResetService {
     private final AuthProperties props;
     private final SignupService signups;
     private final TransactionTemplate tx;
+    private final MailQuota quota;
 
     PasswordResetService(JdbcClient jdbc, PasswordEncoder encoder, ApplicationEventPublisher events, Clock clock,
-            AuthProperties props, SignupService signups, PlatformTransactionManager transactionManager) {
+            AuthProperties props, SignupService signups, PlatformTransactionManager transactionManager, MailQuota quota) {
+        this.quota = quota;
         this.jdbc = jdbc;
         this.encoder = encoder;
         this.events = events;
@@ -86,6 +88,11 @@ public class PasswordResetService {
                 .update();
         if (inserted == 0 && refreshQuota(emailKey, memberId, tokenHash, expires, now) == 0) {
             throw limited(emailKey, now);
+        }
+        // 하루 재설정 메일 상한(017). 실제로 메일이 나가는 회원 주소만 센다. 회원이 아니면 읽기만 해서, 다 찬 날에는 회원과 같은 429 를 준다.
+        // 던지면 위의 재설정 행 갱신도 되돌아간다.
+        if (member != null ? !quota.tryConsume(MailQuota.Kind.RESET, now) : quota.exhausted(MailQuota.Kind.RESET, now)) {
+            throw quota.limitReached(MailQuota.Kind.RESET, now);
         }
         if (member != null) {
             events.publishEvent(new PasswordResetMailRequested(member.email(), token));
