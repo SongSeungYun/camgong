@@ -141,21 +141,21 @@
 
 016 프론트가 머지된 뒤 main에서 `frontend/017-auth-abuse-guard` 브랜치로 한다. 백엔드 머지 전에는 목으로 한다.
 
-- [ ] T020 [P] [US1] `frontend/src/shared/lib/errorMessage.ts`에 `DAILY_MAIL_LIMIT`를 더한다.
+- [x] T020 [P] [US1] `frontend/src/shared/lib/errorMessage.ts`에 `DAILY_MAIL_LIMIT`를 더한다.
   - 문구: "오늘은 메일을 더 보낼 수 없어요. 내일 다시 시도해 주세요."
   - `retryAt`이 있어도 남은 시간은 붙이지 않는다.
   - 테스트는 `errorMessage.test.ts`에 더한다.
-- [ ] T021 [US1] 목과 화면
+- [x] T021 [US1] 목과 화면
   - `frontend/src/mocks/handlers/auth.ts`: 주소가 `daily-limit@snu.ac.kr`이면 signup·resend·password-reset이 429 `DAILY_MAIL_LIMIT`와 다음 날 0시 `retryAt`을 준다.
   - 가입 신청, 재발송, 재설정 요청 화면(`SignupPage.tsx`, `PasswordResetPage.tsx`)이 429를 `errorMessage`로 보여 주는지 확인한다. 아니면 그 화면만 고친다.
   - 화면 테스트: 세 경우 모두 위 문구가 보이고, 입력한 메일은 남는다.
-- [ ] T022 [US3] 목과 화면
+- [x] T022 [US3] 목과 화면
   - 목 verify·password-reset/confirm은 `password1`(대소문자 무시)이면 400 `errors[password]`와 서버 문구를 준다.
   - 화면 테스트(가입 확인은 `frontend/src/features/auth/auth.test.tsx`, 재설정은 `frontend/src/pages/PasswordReset.test.tsx`)
     - 비밀번호 칸 아래에 그 문구가 나온다.
     - 이름과 동의 체크는 그대로다.
     - 다른 비밀번호로 다시 제출하면 된다.
-- [ ] T023 e2e
+- [x] T023 e2e. 실서버 36/36, 목 105(e4 보고). #49 머지 0ed8363.
   - 목 e2e: 바꿀 것이 없는지 확인한다. 목은 `password1`만 거부하고, 목 e2e는 `password1234`를 쓴다.
   - 실서버 e2e `frontend/tests/real/flow.spec.ts`, `password-reset.spec.ts`, `school.spec.ts`, `withdraw.spec.ts`
     - 가입·재설정에 쓰는 비밀번호(`password1234`, `new-password-1` 등)가 T015 목록에 있으면 바꾼다.
