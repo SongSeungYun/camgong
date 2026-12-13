@@ -249,6 +249,20 @@ class VerifyEmailIT extends IntegrationTestBase {
     // ---- 016 T008: 이용약관 동의 ----
 
     @Test
+    void aCommonPasswordIsRefusedAndTheSameLinkWorksWithAnotherOne() throws Exception {
+        requestSignup("common@school.ac.kr");
+        String token = lastToken();
+
+        verifyToken(verify(token, "흔한비번", "Password1")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("password"))
+                .andExpect(jsonPath("$.errors[0].message").value("너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요."));
+        assertThat(tokenUnused()).isTrue();
+        assertThat(count("member")).isEqualTo(3);
+
+        verifyToken(verify(token, "흔한비번", "campus-pw-0417")).andExpect(status().isOk());
+    }
+
+    @Test
     void termsConsentIsSeparateFromThePrivacyConsentAndLeavesTheTokenUsable() throws Exception {
         requestSignup("new@school.ac.kr");
         String token = lastToken();
@@ -286,7 +300,7 @@ class VerifyEmailIT extends IntegrationTestBase {
     @Test
     void boundaryValuesAreAccepted() throws Exception {
         requestSignup("a@school.ac.kr");
-        verifyToken(verify(lastToken(), "가나", "a".repeat(8))).andExpect(status().isOk());          // 이름 2자, 비밀번호 8자
+        verifyToken(verify(lastToken(), "가나", "q7x!m2pz")).andExpect(status().isOk());              // 이름 2자, 비밀번호 8자
         requestSignup("b@school.ac.kr");
         verifyToken(verify(lastToken(), "가".repeat(20), "a".repeat(72))).andExpect(status().isOk());  // 이름 20자, 72바이트
         requestSignup("d@school.ac.kr");

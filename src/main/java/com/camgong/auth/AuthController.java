@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -22,9 +23,11 @@ class AuthController {
     private final SessionService sessions;
     private final WithdrawService withdrawService;
     private final PasswordResetService resets;
+    private final IpRateLimiter ipLimit;
 
     AuthController(SignupService signupService, LoginService loginService, SessionService sessions,
-            WithdrawService withdrawService, PasswordResetService resets) {
+            WithdrawService withdrawService, PasswordResetService resets, IpRateLimiter ipLimit) {
+        this.ipLimit = ipLimit;
         this.resets = resets;
         this.withdrawService = withdrawService;
         this.signupService = signupService;
@@ -34,13 +37,16 @@ class AuthController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    SignupResponse signup(@Valid @RequestBody SignupRequest request) {
+    SignupResponse signup(@Valid @RequestBody SignupRequest request, HttpServletRequest http) {
+        // 017 IP 한도: 메일을 보내는 세 경로의 첫 줄. 본문 형식 검증(@Valid)에서 끝난 요청은 여기까지 오지 않아 세지 않는다.
+        ipLimit.check(http);
         return signupService.signup(request);
     }
 
     @PostMapping("/signup/resend")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    SignupResponse resend(@Valid @RequestBody ResendRequest request) {
+    SignupResponse resend(@Valid @RequestBody ResendRequest request, HttpServletRequest http) {
+        ipLimit.check(http);
         return signupService.resend(request);
     }
 
@@ -79,7 +85,8 @@ class AuthController {
     /** 재설정 요청(011). 가입 여부와 상관없이 같은 202. */
     @PostMapping("/password-reset")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    PasswordResetResponse requestReset(@Valid @RequestBody PasswordResetRequest request) {
+    PasswordResetResponse requestReset(@Valid @RequestBody PasswordResetRequest request, HttpServletRequest http) {
+        ipLimit.check(http);
         return resets.request(request);
     }
 

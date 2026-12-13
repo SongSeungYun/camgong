@@ -17,9 +17,11 @@ public record AuthProperties(
         int bcryptCost,
         String verifyLinkBaseUrl,
         List<String> allowedOrigins,
-        String resetLinkBaseUrl) {
+        String resetLinkBaseUrl,
+        int ipHourlyLimit) {
 
-    public record Mail(Duration resendInterval, int dailyLimit) {}
+    /** dailyLimit 은 주소마다의 24시간 한도, signupDailyCap·resetDailyCap 은 하루(KST) 전체 발송 상한(017). */
+    public record Mail(Duration resendInterval, int dailyLimit, int signupDailyCap, int resetDailyCap) {}
 
     public record Login(int maxFailures, Duration lockDuration) {}
 }

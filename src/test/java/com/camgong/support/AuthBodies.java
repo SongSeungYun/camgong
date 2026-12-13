@@ -30,11 +30,11 @@ public final class AuthBodies {
     }
 
     public static Map<String, Object> verify(String token, String displayName) {
-        return verify(token, displayName, "password1");
+        return verify(token, displayName, "campus-pw-0417");
     }
 
     public static Map<String, Object> verify(String token) {
-        return verify(token, "새회원", "password1");
+        return verify(token, "새회원", "campus-pw-0417");
     }
 
     public static Map<String, Object> login(String email, String password) {
