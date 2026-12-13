@@ -85,7 +85,7 @@ class SignupDomainIT extends IntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.member.school").value(school));
         mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content(json(com.camgong.support.AuthBodies.login(email, "password1"))))
+                        .content(json(com.camgong.support.AuthBodies.login(email, "campus-pw-0417"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.member.school").value(school));
     }
