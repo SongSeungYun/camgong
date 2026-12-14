@@ -96,7 +96,7 @@
   - `docs/privacy-policy-v1.md`, `docs/terms-v1.md`의 `[시행일]`을 같은 날로 채운다(관제탑).
   - `PrivacyText.tsx`, `TermsText.tsx`를 맞춘다(프론트).
   - 재빌드한다. `release-check`가 통과해야 한다.
-- [x] T020 배포 뒤 체크리스트 6절대로 새 가입 회원의 `terms_version`을 확인한다. 2026-12-14 사용자 시험 가입 → `v1`(사용자 "가입했음 v1 나옴").
+- [ ] T020 배포 뒤 체크리스트 6절대로 새 가입 회원의 `terms_version`을 확인한다. 2026-12-14 22:28 실서버 확인: 회원 1명(운영자 시험 계정, `NULL`)뿐이고 017 배포 뒤 가입 신청 기록(pending_signup·정리 로그)이 없어 되돌림.
 
 ## 의존 관계
 
