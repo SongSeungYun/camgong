@@ -82,6 +82,12 @@ class SchoolScopeIT extends IntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT school FROM group_buy WHERE id = ?", String.class, theirs)).isEqualTo(OTHER);
     }
 
+    @Test
+    void aSchoolInTheCreateBodyIsIgnored() throws Exception {
+        long id = openGroupBuy(GroupBuyBodies.with(GroupBuyBodies.valid(), "school", OTHER));
+        assertThat(jdbc.queryForObject("SELECT school FROM group_buy WHERE id = ?", String.class, id)).isEqualTo(SCHOOL);
+    }
+
     // --- T007 ---
 
     @Test
@@ -123,6 +129,17 @@ class SchoolScopeIT extends IntegrationTestBase {
         // 시드 마감(7일)이 지나 PENDING_CLOSE 로 보인다. 만료된 세션은 비로그인이라 전국 5건이다(학교로 거르면 2건)
         mockMvc.perform(get("/api/groupbuys?status=PENDING_CLOSE").cookie(new jakarta.servlet.http.Cookie("camgong_session",
                 "test-session-" + PARTICIPANT))).andExpect(status().isOk()).andExpect(jsonPath("$.items", hasSize(5)));
+    }
+
+    @Test
+    void theAnonymousSchoolFilterIsAnExactKeyNotAPattern() throws Exception {
+        for (String school : new String[] { "other", "ac.kr", "x.other.ac.kr", "%", "%.ac.kr", "other_ac.kr" }) {
+            mockMvc.perform(get("/api/groupbuys").param("school", school)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items", hasSize(0)));
+        }
+        // 키처럼 앞뒤 공백(전각 포함)은 지운다
+        mockMvc.perform(get("/api/groupbuys").param("school", "\u3000" + OTHER + " "))
+                .andExpect(jsonPath("$.items[*].id", containsInAnyOrder(ids(b1, b2, b3))));
     }
 
     @Test
@@ -187,6 +204,28 @@ class SchoolScopeIT extends IntegrationTestBase {
     }
 
     @Test
+    void deadlinePagesInsideTheSchoolCoverEveryGroupBuyOnce() throws Exception {
+        // 두 학교 공구의 마감을 같게 맞춰 마감순 커서의 동점 처리까지 학교 안에서 도는지 본다
+        java.util.List<Long> mine = new java.util.ArrayList<>(java.util.List.of(a1, a2));
+        for (int i = 0; i < 5; i++) {
+            java.time.Instant deadline = START.plus(java.time.Duration.ofDays(1 + i % 2));
+            mine.add(groupBuy().title("우리 마감 " + i).deadline(deadline).insert(jdbc));
+            groupBuy().organizer(OTHER_ORGANIZER).title("저쪽 마감 " + i).deadline(deadline).insert(jdbc);
+        }
+
+        java.util.List<Long> seen = new java.util.ArrayList<>();
+        String cursor = null;
+        do {
+            String body = list("?sort=deadline&size=2" + (cursor == null ? "" : "&cursor=" + cursor), PARTICIPANT)
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            java.util.List<Integer> ids = JsonPath.read(body, "$.items[*].id");
+            ids.forEach(id -> seen.add(id.longValue()));
+            cursor = JsonPath.read(body, "$.nextCursor");
+        } while (cursor != null);
+        assertThat(seen).doesNotHaveDuplicates().containsExactlyInAnyOrderElementsOf(mine);
+    }
+
+    @Test
     void schoolLongerThan253CharactersIs400() throws Exception {
         anonymous("?school=" + "a".repeat(254)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("school"));
@@ -234,6 +273,21 @@ class SchoolScopeIT extends IntegrationTestBase {
 
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM participation", Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT secured_quantity FROM group_buy WHERE id = ?", Integer.class, b1)).isEqualTo(9);
+    }
+
+    @Test
+    void organizerOnlyPathsStay403ForAnotherSchoolsMember() throws Exception {
+        // spec US2: 수정·취소·체크표는 개설자만 쓰는 경로라 다른 학교 회원에게도 기존 403 이다(404 는 상세·참여만, FR-007)
+        mockMvc.perform(put("/api/groupbuys/" + a1).with(as(OTHER_MEMBER))
+                .contentType(MediaType.APPLICATION_JSON).content(GroupBuyBodies.json(GroupBuyBodies.valid())))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/groupbuys/" + a1 + "/cancel").with(as(OTHER_MEMBER))).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/groupbuys/" + a1 + "/check-sheet").with(as(OTHER_MEMBER))).andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/groupbuys/" + a1 + "/participations/" + PARTICIPANT + "/payment").with(as(OTHER_MEMBER))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"confirmed\":true}")).andExpect(status().isForbidden());
+
+        assertThat(jdbc.queryForObject("SELECT status FROM group_buy WHERE id = ?", String.class, a1)).isEqualTo("OPEN");
+        assertThat(jdbc.queryForObject("SELECT title FROM group_buy WHERE id = ?", String.class, a1)).isEqualTo("우리 햇반");
     }
 
     @Test

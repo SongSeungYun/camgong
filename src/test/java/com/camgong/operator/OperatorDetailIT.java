@@ -1,8 +1,13 @@
 package com.camgong.operator;
 
 import static com.camgong.support.GroupBuySeed.groupBuy;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -11,6 +16,7 @@ import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.camgong.support.IntegrationTestBase;
@@ -98,6 +104,32 @@ class OperatorDetailIT extends IntegrationTestBase {
         detail(ORGANIZER, open).andExpect(status().isOk()).andExpect(jsonPath("$.organizerStatus").value(nullValue()));
         detail(ORGANIZER, removed).andExpect(status().isNotFound());
         detail(PARTICIPANT, removed).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void theOperatorJoinsOnlyInTheirOwnSchool() throws Exception {
+        // 015 FR-003: 운영자 예외는 보기뿐이다. 참여·수량 변경·참여 취소는 009 규칙대로 다른 학교 공구가 없는 공구다.
+        long id = seeded(ORGANIZER, "OPEN");
+        String join = "{\"quantity\":1,\"expectedUnitPrice\":1200}";
+        mockMvc.perform(post("/api/groupbuys/" + id + "/participations").with(as(OPERATOR))
+                .contentType(MediaType.APPLICATION_JSON).content(join)).andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/groupbuys/" + id + "/participations/me").with(as(OPERATOR))
+                .contentType(MediaType.APPLICATION_JSON).content(join)).andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/groupbuys/" + id + "/participations/me").with(as(OPERATOR)))
+                .andExpect(status().isNotFound());
+
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM participation WHERE member_id = ?", Integer.class, OPERATOR)).isZero();
+        assertThat(jdbc.queryForObject("SELECT secured_quantity FROM group_buy WHERE id = ?", Integer.class, id)).isEqualTo(12);
+    }
+
+    @Test
+    void theOperatorsListIsTheirOwnSchoolLikeAnyMember() throws Exception {
+        seeded(ORGANIZER, "OPEN");
+        long own = seeded(OPERATOR, "OPEN");
+        mockMvc.perform(get("/api/groupbuys").with(as(OPERATOR))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].id", contains((int) own)));
+        mockMvc.perform(get("/api/groupbuys?school=" + SCHOOL).with(as(OPERATOR))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].id", contains((int) own)));
     }
 
     @Test
