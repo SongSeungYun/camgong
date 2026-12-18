@@ -82,6 +82,12 @@ class SchoolScopeIT extends IntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT school FROM group_buy WHERE id = ?", String.class, theirs)).isEqualTo(OTHER);
     }
 
+    @Test
+    void aSchoolInTheCreateBodyIsIgnored() throws Exception {
+        long id = openGroupBuy(GroupBuyBodies.with(GroupBuyBodies.valid(), "school", OTHER));
+        assertThat(jdbc.queryForObject("SELECT school FROM group_buy WHERE id = ?", String.class, id)).isEqualTo(SCHOOL);
+    }
+
     // --- T007 ---
 
     @Test
@@ -126,6 +132,17 @@ class SchoolScopeIT extends IntegrationTestBase {
     }
 
     @Test
+    void theAnonymousSchoolFilterIsAnExactKeyNotAPattern() throws Exception {
+        for (String school : new String[] { "other", "ac.kr", "x.other.ac.kr", "%", "%.ac.kr", "other_ac.kr" }) {
+            mockMvc.perform(get("/api/groupbuys").param("school", school)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items", hasSize(0)));
+        }
+        // 키처럼 앞뒤 공백(전각 포함)은 지운다
+        mockMvc.perform(get("/api/groupbuys").param("school", "\u3000" + OTHER + " ")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].id", containsInAnyOrder(ids(b1, b2, b3))));
+    }
+
+    @Test
     void anonymousSchoolFilterCombinesWithCategoryWordsAndSort() throws Exception {
         anonymous("?school=" + OTHER + "&category=DAILY").andExpect(jsonPath("$.items[*].id", containsInAnyOrder(ids(b2))));
         anonymous("?school=" + OTHER + "&q=과자").andExpect(jsonPath("$.items[*].id", containsInAnyOrder(ids(b3))));
@@ -156,18 +173,21 @@ class SchoolScopeIT extends IntegrationTestBase {
             groupBuy().organizer(OTHER_ORGANIZER).title("저쪽 공통 " + i).insert(jdbc);
         }
         java.util.List<Long> expected = mine.stream().filter(id -> id > b3).sorted(java.util.Comparator.reverseOrder()).toList();
+        assertThat(allPages("?q=" + "공통" + "&size=2")).containsExactlyElementsOf(expected);
+    }
 
+    /** 회원 PARTICIPANT 로 목록을 커서로 끝까지 넘기며 id 를 모은다. */
+    private java.util.List<Long> allPages(String query) throws Exception {
         java.util.List<Long> seen = new java.util.ArrayList<>();
         String cursor = null;
         do {
-            String body = list("?q=" + "공통" + "&size=2"
-                    + (cursor == null ? "" : "&cursor=" + cursor), PARTICIPANT).andExpect(status().isOk())
+            String body = list(query + (cursor == null ? "" : "&cursor=" + cursor), PARTICIPANT).andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
             java.util.List<Integer> ids = JsonPath.read(body, "$.items[*].id");
             ids.forEach(id -> seen.add(id.longValue()));
             cursor = JsonPath.read(body, "$.nextCursor");
         } while (cursor != null);
-        assertThat(seen).containsExactlyElementsOf(expected);
+        return seen;
     }
 
     @Test
@@ -184,6 +204,21 @@ class SchoolScopeIT extends IntegrationTestBase {
         anonymous("?q=" + "우리").andExpect(status().isOk());
         assertThat(com.camgong.support.QueryCountInspector.statements()).anySatisfy(sql ->
                 assertThat(sql).contains("from group_buy").endsWith("order by 1 desc limit ?"));
+    }
+
+    @Test
+    void deadlinePagesInsideTheSchoolCoverEveryGroupBuyOnce() throws Exception {
+        // 두 학교 공구의 마감을 같게 맞춰 마감순 커서의 동점 처리까지 학교 안에서 도는지 본다
+        for (int i = 0; i < 5; i++) {
+            java.time.Instant deadline = START.plus(java.time.Duration.ofDays(1 + i % 2));
+            groupBuy().title("우리 마감 " + i).deadline(deadline).insert(jdbc);
+            groupBuy().organizer(OTHER_ORGANIZER).title("저쪽 마감 " + i).deadline(deadline).insert(jdbc);
+        }
+        java.util.List<Long> expected = jdbc.queryForList(
+                "SELECT id FROM group_buy WHERE school = ? ORDER BY deadline, id", Long.class, SCHOOL);   // a1·a2 + 5건
+
+        assertThat(expected).hasSize(7);
+        assertThat(allPages("?sort=deadline&size=2")).containsExactlyElementsOf(expected);
     }
 
     @Test
@@ -234,6 +269,19 @@ class SchoolScopeIT extends IntegrationTestBase {
 
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM participation", Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT secured_quantity FROM group_buy WHERE id = ?", Integer.class, b1)).isEqualTo(9);
+    }
+
+    @Test
+    void organizerOnlyPathsStay403ForAnotherSchoolsMember() throws Exception {
+        // spec US2: 수정·취소·체크표는 개설자만 쓰는 경로라 다른 학교 회원에게도 기존 403 이다(404 는 상세·참여만, FR-007)
+        updateAs(OTHER_MEMBER, a1, GroupBuyBodies.valid()).andExpect(status().isForbidden());
+        cancelAs(OTHER_MEMBER, a1).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/groupbuys/" + a1 + "/check-sheet").with(as(OTHER_MEMBER))).andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/groupbuys/" + a1 + "/participations/" + PARTICIPANT + "/payment").with(as(OTHER_MEMBER))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"confirmed\":true}")).andExpect(status().isForbidden());
+
+        assertThat(jdbc.queryForObject("SELECT status FROM group_buy WHERE id = ?", String.class, a1)).isEqualTo("OPEN");
+        assertThat(jdbc.queryForObject("SELECT title FROM group_buy WHERE id = ?", String.class, a1)).isEqualTo("우리 햇반");
     }
 
     @Test

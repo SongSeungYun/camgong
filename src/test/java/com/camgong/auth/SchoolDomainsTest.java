@@ -28,7 +28,8 @@ class SchoolDomainsTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "a@ac.kr", "a@fakeac.kr", "a@stanford.edu", "a@gmail.com", "a@snu.ac.kr.evil.com",
-            "a@.ac.kr", "a@snu..ac.kr", "a@b@snu.ac.kr", "@snu.ac.kr", "snu.ac.kr", "a@snu.ac.kr.", "a@sn_u.ac.kr"})
+            "a@.ac.kr", "a@snu..ac.kr", "a@b@snu.ac.kr", "@snu.ac.kr", "snu.ac.kr", "a@snu.ac.kr.", "a@sn_u.ac.kr",
+            "a@한국.ac.kr", "a@ｓｎｕ.ac.kr"})                     // 아스키가 아닌 도메인(퓨니코드 변환·NFKC 정규화를 하지 않는다)
     void otherDomainsAreNotSchools(String email) {
         assertThat(acKrOnly.schoolOf(email)).isEmpty();
         assertThat(withExtra.schoolOf(email)).isEmpty();
@@ -43,6 +44,27 @@ class SchoolDomainsTest {
     void groupedDomainsAndTheirSubdomainsShareTheGroupsKey(String email, String school) {
         assertThat(withExtra.schoolOf(email)).contains(school);
         assertThat(acKrOnly.schoolOf(email)).isEmpty();
+    }
+
+    /**
+     * 지금 동작 고정(018 FR-015). 규칙은 ac.kr 바로 앞 라벨만 보고 DNS 라벨 규칙(하이픈 위치, 63자)은 따지지 않는다.
+     * DNS에 있을 수 없는 도메인은 인증 메일을 받지 못해 가입이 끝나지 않으므로 그대로 둔다.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "a@-snu.ac.kr, -snu.ac.kr",
+            "a@snu-.ac.kr, snu-.ac.kr",
+            "a@ac.kr.ac.kr, kr.ac.kr",
+            "a@snu.ac.kr.ac.kr, kr.ac.kr",
+            "a@xn--3e0b707e.ac.kr, xn--3e0b707e.ac.kr"})
+    void theAcKrRuleTakesTheLabelBeforeTheLastAcKrWithoutDnsLabelChecks(String email, String school) {
+        assertThat(acKrOnly.schoolOf(email)).contains(school);
+    }
+
+    @Test
+    void labelsLongerThanDnsAllowsStillBecomeKeys() {
+        String label = "a".repeat(64);
+        assertThat(acKrOnly.schoolOf("x@" + label + ".ac.kr")).contains(label + ".ac.kr");
     }
 
     @Test

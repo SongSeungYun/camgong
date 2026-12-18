@@ -4,6 +4,7 @@ import static com.camgong.support.AuthBodies.signup;
 import static com.camgong.support.AuthBodies.verify;
 import static com.camgong.support.GroupBuyBodies.json;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -88,6 +89,33 @@ class SignupDomainIT extends IntegrationTestBase {
                         .content(json(com.camgong.support.AuthBodies.login(email, "campus-pw-0417"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.member.school").value(school));
+    }
+
+    private long signedUp(String email, String displayName) throws Exception {
+        submit(email).andExpect(status().isAccepted());
+        verifyLast(displayName).andExpect(status().isOk());
+        return jdbc.queryForObject("SELECT id FROM member WHERE email_key = ?", Long.class, Keys.normalize(email));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "kim@snu.ac.kr, '  Lee@CS.SNU.AC.KR '",
+            "a@skku.edu, B@g.skku.edu",
+            "c@sogang.ac.kr, d@sg.ac.kr"})
+    void aMemberOnAnotherDomainOfTheSameSchoolSeesAndJoinsTheGroupBuy(String opener, String joiner) throws Exception {
+        // 009 US2: 하위 도메인·묶음 도메인·대소문자가 달라도 실제 가입한 두 회원은 같은 학교다
+        long a = signedUp(opener, "여는회원");
+        long b = signedUp(joiner, "참여회원");
+        String location = mockMvc.perform(post("/api/groupbuys").with(as(a)).contentType(MediaType.APPLICATION_JSON)
+                        .content(json(com.camgong.support.GroupBuyBodies.valid())))
+                .andExpect(status().isCreated()).andReturn().getResponse().getHeader("Location");
+        long id = Long.parseLong(location.substring(location.lastIndexOf('/') + 1));
+
+        mockMvc.perform(get("/api/groupbuys").with(as(b))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].id", hasItem((int) id)));
+        mockMvc.perform(get("/api/groupbuys/" + id).with(as(b))).andExpect(status().isOk());
+        mockMvc.perform(post("/api/groupbuys/" + id + "/participations").with(as(b)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"quantity\":1,\"expectedUnitPrice\":1200}")).andExpect(status().isCreated());
     }
 
     @Test
