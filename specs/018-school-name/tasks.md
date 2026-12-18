@@ -87,8 +87,8 @@
 **독립 확인**: 로컬에서 `@g.skku.edu`로 가입할 수 있고, 헤더에 "성균관대"가 보인다.
 
 - [ ] T017 [US2] `src/test/java/com/camgong/auth/SignupDomainIT.java`
-  - `@g.skku.edu` 가입 신청 200, 확인 뒤 `member.school = "skku.edu"`, `schoolName = "성균관대"`
-  - `@ewhain.net` 가입 신청 200
+  - `@g.skku.edu` 가입 신청 202, 확인 뒤 `member.school = "skku.edu"`, `schoolName = "성균관대"`
+  - `@ewhain.net` 가입 신청 202
 - [ ] T018 [US2] 공구 학교 범위 통합 테스트(009 테스트 옆)
   - `soongsil.ac.kr` 회원이 연 공구에 `ssu.ac.kr` 회원이 참여할 수 있다.
   - `kku.ac.kr` 회원은 `konkuk.ac.kr` 공구를 목록에서 보지 못하고 참여도 못 한다.
