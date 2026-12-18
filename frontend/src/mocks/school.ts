@@ -1,5 +1,5 @@
 // 009 가입 도메인 → 학교 키(plan 결정 1). 서버 SchoolDomains.schoolOf와 같은 순서로 판정한다(018 T014).
-// 목의 묶음은 서버 테스트 설정(application-test.yml)과 같은 고정 예시다(운영은 저장소 목록 + EXTRA_SCHOOL_DOMAINS).
+// 목의 묶음은 서버 저장소 목록(school-overrides.tsv)·테스트 설정에서 고른 고정 예시다(운영은 저장소 목록 + EXTRA_SCHOOL_DOMAINS).
 const GROUPS: Record<string, string> = { 'skku.edu': 'skku.edu', 'g.skku.edu': 'skku.edu', 'sogang.ac.kr': 'sogang.ac.kr', 'sg.ac.kr': 'sogang.ac.kr' }
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/
 const AC_KR = /^(?:[a-z0-9-]+\.)*([a-z0-9-]+)\.ac\.kr$/
