@@ -102,7 +102,7 @@ class SignupDomainIT extends IntegrationTestBase {
             "kim@snu.ac.kr, '  Lee@CS.SNU.AC.KR '",
             "a@skku.edu, B@g.skku.edu",
             "c@sogang.ac.kr, d@sg.ac.kr"})
-    void membersFromTheSameSchoolsDomainsSeeAndJoinEachOthersGroupBuys(String opener, String joiner) throws Exception {
+    void aMemberOnAnotherDomainOfTheSameSchoolSeesAndJoinsTheGroupBuy(String opener, String joiner) throws Exception {
         // 009 US2: 하위 도메인·묶음 도메인·대소문자가 달라도 실제 가입한 두 회원은 같은 학교다
         long a = signedUp(opener, "여는회원");
         long b = signedUp(joiner, "참여회원");

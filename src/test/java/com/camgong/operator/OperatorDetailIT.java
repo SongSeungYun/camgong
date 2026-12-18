@@ -109,14 +109,17 @@ class OperatorDetailIT extends IntegrationTestBase {
     @Test
     void theOperatorJoinsOnlyInTheirOwnSchool() throws Exception {
         // 015 FR-003: 운영자 예외는 보기뿐이다. 참여·수량 변경·참여 취소는 009 규칙대로 다른 학교 공구가 없는 공구다.
+        // title 까지 본다: 운영자는 참여 행이 없어 학교 검사를 건너뛰어도 수량 변경·취소가 PARTICIPATION_NOT_FOUND 404 가 된다.
         long id = seeded(ORGANIZER, "OPEN");
         String join = "{\"quantity\":1,\"expectedUnitPrice\":1200}";
         mockMvc.perform(post("/api/groupbuys/" + id + "/participations").with(as(OPERATOR))
-                .contentType(MediaType.APPLICATION_JSON).content(join)).andExpect(status().isNotFound());
+                .contentType(MediaType.APPLICATION_JSON).content(join))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.title").value("Not Found"));
         mockMvc.perform(put("/api/groupbuys/" + id + "/participations/me").with(as(OPERATOR))
-                .contentType(MediaType.APPLICATION_JSON).content(join)).andExpect(status().isNotFound());
+                .contentType(MediaType.APPLICATION_JSON).content(join))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.title").value("Not Found"));
         mockMvc.perform(delete("/api/groupbuys/" + id + "/participations/me").with(as(OPERATOR)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.title").value("Not Found"));
 
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM participation WHERE member_id = ?", Integer.class, OPERATOR)).isZero();
         assertThat(jdbc.queryForObject("SELECT secured_quantity FROM group_buy WHERE id = ?", Integer.class, id)).isEqualTo(12);

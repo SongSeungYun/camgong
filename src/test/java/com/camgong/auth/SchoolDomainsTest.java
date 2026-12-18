@@ -29,7 +29,7 @@ class SchoolDomainsTest {
     @ValueSource(strings = {
             "a@ac.kr", "a@fakeac.kr", "a@stanford.edu", "a@gmail.com", "a@snu.ac.kr.evil.com",
             "a@.ac.kr", "a@snu..ac.kr", "a@b@snu.ac.kr", "@snu.ac.kr", "snu.ac.kr", "a@snu.ac.kr.", "a@sn_u.ac.kr",
-            "a@한국.ac.kr", "a@ｓｎｕ.ac.kr"})                     // 아스키가 아닌 도메인(퓨니코드로 바꾸지 않는다)
+            "a@한국.ac.kr", "a@ｓｎｕ.ac.kr"})                     // 아스키가 아닌 도메인(퓨니코드 변환·NFKC 정규화를 하지 않는다)
     void otherDomainsAreNotSchools(String email) {
         assertThat(acKrOnly.schoolOf(email)).isEmpty();
         assertThat(withExtra.schoolOf(email)).isEmpty();
