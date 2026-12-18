@@ -85,7 +85,7 @@ kku.ac.kr	건국대 글로컬	건국대학교	대학교
 ### 다시 만들기 (반년마다)
 
 ```
-python3 scripts/schools/build.py import <KESS 주소록.xlsx>   # 스냅샷 갱신
+python3 scripts/schools/build.py import <KESS.xlsx> <내려받은 주소> <내려받은 날>   # 스냅샷 갱신(출처 줄을 머리에 남긴다)
 python3 scripts/schools/build.py                             # schools.tsv 다시 쓰기, 경고 출력
 python3 scripts/schools/build.py --check                     # 저장소 파일과 같으면 0
 ```
