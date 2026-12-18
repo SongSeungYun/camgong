@@ -2,7 +2,7 @@
 
 > 초안: 추천안 기준(2026-10-26 확정, [research.md](../research.md) 결정 1·3·7·9). 2026-10-28 변경 B2(안 2, 결정 13): 신청은 이메일만, 이름·비밀번호·동의는 `verify`에서 받는다. 오류 코드 이름은 오류 코드 표 정리(cross-check-2 Y3) 때 확정한다.
 >
-> 이후 변경: 학교 범위는 [009 school-api.md](../../009-school-scope/contracts/school-api.md), 탈퇴는 [010 withdraw-api.md](../../010-withdraw/contracts/withdraw-api.md)가 기준이다. 아래에는 바뀐 응답·오류만 옮겨 적었다.
+> 이후 변경: 학교 범위는 [009 school-api.md](../../009-school-scope/contracts/school-api.md), 탈퇴는 [010 withdraw-api.md](../../010-withdraw/contracts/withdraw-api.md), 학교 이름(`member.schoolName`)은 [018 school-name-change.md](../../018-school-name/contracts/school-name-change.md)가 기준이다. 아래에는 바뀐 응답·오류만 옮겨 적었다.
 
 기본 경로 `/api/auth`. 요청·응답은 JSON. 오류 본문은 001과 같은 `ProblemDetail` + `errors[]`. 인증은 쿠키 `camgong_session`(`HttpOnly`, `SameSite=Lax`, 운영에서 `Secure`)이며 이 기능이 적용되면 `X-Member-Id` 헤더는 어떤 요청도 인증하지 않는다(FR-014).
 
@@ -65,10 +65,12 @@
 **성공** `200 OK` + `Set-Cookie` — 가입이 완료되고 로그인된 상태다.
 
 ```json
-{ "member": { "id": 12, "displayName": "홍길동", "school": "snu.ac.kr" } }
+{ "member": { "id": 12, "displayName": "홍길동", "school": "snu.ac.kr", "schoolName": "서울대" } }
 ```
 
 `school`은 회원의 학교 키다. 가입을 마칠 때 메일 도메인으로 정해지고 바뀌지 않는다(009).
+
+`schoolName`(`string | null`)은 그 키의 표시 이름이다(줄임 이름, 없으면 정식 이름). 학교 목록에 없는 키면 `null`이고, 필드는 늘 있다. 저장하지 않고 응답을 만들 때 찾는다(018).
 
 | 상태 | title | 조건 |
 |------|-------|------|
@@ -102,7 +104,7 @@
 
 ## GET /api/auth/me — 현재 회원
 
-**성공** `200 OK` `{ "member": { "id": 12, "displayName": "홍길동", "school": "snu.ac.kr" } }`. 로그인하지 않았으면 `401 UNAUTHENTICATED`. 프론트가 시작할 때 로그인 여부를 아는 용도다.
+**성공** `200 OK` `{ "member": { "id": 12, "displayName": "홍길동", "school": "snu.ac.kr", "schoolName": "서울대" } }`. 로그인하지 않았으면 `401 UNAUTHENTICATED`. 프론트가 시작할 때 로그인 여부를 아는 용도다.
 
 ## POST /api/auth/withdraw — 탈퇴
 
@@ -122,7 +124,7 @@
 
 | 키 | 기본값 | 뜻 |
 |----|--------|-----|
-| `camgong.auth.extra-school-domains` | 빈 값 (`EXTRA_SCHOOL_DOMAINS`) | `ac.kr` 밖 대학이나 여러 도메인을 한 학교로 묶을 때만 쓴다. 형식 `키=도메인,도메인;키=도메인`. `ac.kr` 메일은 설정 없이 받는다. 옛 `allowed-email-domains`를 대신한다(009) |
+| `camgong.auth.extra-school-domains` | 빈 값 (`EXTRA_SCHOOL_DOMAINS`) | 018부터는 저장소 목록(`school-overrides.tsv`)에 묶음을 더할 때만 쓰고, 겹치면 기동이 실패한다. 형식 `키=도메인,도메인;키=도메인`. `ac.kr` 메일은 설정 없이 받는다. 옛 `allowed-email-domains`를 대신한다(009) |
 | `camgong.auth.session-ttl` | `14d` | 슬라이딩 유지 기간 |
 | `camgong.auth.session-touch-interval` | `10m` | `last_used_at` 갱신 최소 간격 |
 | `camgong.auth.verify-token-ttl` | `24h` | 인증 링크 유효 시간 |

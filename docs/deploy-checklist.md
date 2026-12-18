@@ -6,7 +6,7 @@
 
 | 값 | 쓰이는 곳 | 상태 |
 |----|-----------|------|
-| 대학 이메일 도메인 | `EXTRA_SCHOOL_DOMAINS`(009) | **결정(2026-11-19): 전국 대학.** `ac.kr` 메일은 설정 없이 모두 가입된다. `ac.kr`이 아닌 국내 대학(예: `skku.edu`)만 `키=도메인,도메인;…` 형식으로 넣는다. 키는 한 번 쓰면 바꾸지 않는다. **회원이 생긴 뒤 묶음을 바꾸면(예: 이미 가입자가 있는 `sg.ac.kr`을 `sogang.ac.kr` 묶음에 넣음) 기존 회원과 새 회원이 다른 학교가 된다.** 학교는 가입 확인 때 한 번만 정하기 때문이다. 바꿀 때는 그 도메인 회원의 `member.school`과 그 회원들이 연 `group_buy.school`을 같이 고친다(절차는 확인 못 함). `co.kr`처럼 누구나 받는 메일 도메인은 넣지 않는다(설정 검사는 `ac.kr`만 막는다). 스펙 `specs/009-school-scope` |
+| 대학 이메일 도메인 | 저장소 목록 `src/main/resources/school/school-overrides.tsv`(018), `EXTRA_SCHOOL_DOMAINS`(009) | **결정(2026-11-19): 전국 대학.** `ac.kr` 메일은 설정 없이 모두 가입된다. 018부터 `ac.kr` 밖 대학(예: `skku.edu`)과 같은 학교 도메인 묶음은 저장소 목록에 있다. `EXTRA_SCHOOL_DOMAINS`는 그 목록에 묶음을 더할 때만 `키=도메인,도메인;…` 형식으로 넣는다. 저장소 목록과 겹치면(키, 도메인, 하위 도메인) 기동이 실패한다. 키는 한 번 쓰면 바꾸지 않는다. **회원이 생긴 뒤 묶음을 바꾸면(예: 이미 가입자가 있는 `sg.ac.kr`을 `sogang.ac.kr` 묶음에 넣음) 기존 회원과 새 회원이 다른 학교가 된다.** 학교는 가입 확인 때 한 번만 정하기 때문이다. 바꿀 때는 그 도메인 회원의 `member.school`과 그 회원들이 연 `group_buy.school`을 같이 고친다(절차는 확인 못 함). `co.kr`처럼 누구나 받는 메일 도메인은 넣지 않는다(설정 검사는 `ac.kr`만 막는다). 스펙 `specs/009-school-scope` |
 | SMTP 계정(호스트·포트·계정·비밀번호) | `SPRING_MAIL_*` | **Gmail로 결정**(2026-11-18, 아래 2.1). 계정·앱 비밀번호는 사용자가 서버 환경변수로만 넣는다 |
 | 개인정보 동의 안내문과 버전 | 프론트 `frontend/src/pages/VerifyPage.tsx`의 `CONSENT_VERSION`(지금 `'v1'`), 안내문 본문 | 초안 `docs/consent-v1.md`(사용자 확인 대기). 버전은 서버에서 20자 이하 |
 | 배포 대상과 도메인 | `DOMAIN`(compose가 `ALLOWED_ORIGINS`·`VERIFY_LINK_BASE_URL`·`RESET_LINK_BASE_URL`을 만든다), 쿠키 Secure | 도메인은 `camgong.app`(2026-11-23 가비아 구매). 서버는 Vultr 서울 1GB(아래 7) |
@@ -24,7 +24,7 @@
 
 | 방식 | 예 | 장단점 |
 |------|----|--------|
-| 도메인 목록(학교 이름 매핑, 하위 도메인 포함, 악용 도메인 차단 목록) | JetBrains [swot](https://github.com/JetBrains/swot)(GitHub Education 학생 인증의 기반), [Hipo university-domains-list](https://github.com/Hipo/university-domains-list), 한국판 [k-emails](https://github.com/ruk13xa/k-emails)(swot 일부 사용). 모두 MIT | 이메일 → 학교 이름을 알 수 있다. 목록을 계속 관리해야 하고 빠진 학교가 생긴다 |
+| 도메인 목록(학교 이름 매핑, 하위 도메인 포함, 악용 도메인 차단 목록) | JetBrains [swot](https://github.com/JetBrains/swot)(GitHub Education 학생 인증의 기반), [Hipo university-domains-list](https://github.com/Hipo/university-domains-list), 한국판 [k-emails](https://github.com/ruk13xa/k-emails)(swot 일부 사용). 모두 MIT | 이메일 → 학교 이름을 알 수 있다. 목록을 계속 관리해야 하고 빠진 학교가 생긴다. → 018에서 학교 이름은 교육통계서비스(KESS) 자료로 만든 저장소 목록으로 해결했다(`specs/018-school-name`, 아래 7.1-6-3) |
 | 접미사 규칙(`*.ac.kr` 통째로) | Cursor 포럼에 `.ac.kr` 허용 요청이 올라온 사례([링크](https://forum.cursor.com/t/add-support-for-ac-kr-domains-south-korea-to-student-verification-allowlist/144661/2)) | 목록 관리가 없다. `ac.kr`은 대학·교육기관만 등록 가능해서 국내에선 꽤 정확하다. `.edu` 국내 학교(`skku.edu` 등)는 따로 넣어야 한다 |
 | 학교별 인증 수단(학생증, 포털, 재학증명서) | 에브리타임(학교마다 수단이 다름) | 가장 정확하지만 운영 비용이 크다. MVP 범위 밖 |
 
@@ -38,7 +38,7 @@
 |------|--------------|----------|------|
 | `DB_URL` | `jdbc:mysql://localhost:3306/camgong?useAffectedRows=true` | **반드시 설정** | `useAffectedRows=true`를 빼면 안 된다. 기동 시 `DatabaseSettingsCheck`가 검사한다 |
 | `DB_USER` / `DB_PASSWORD` | `root` / `pw` | **반드시 설정** | 기본값은 로컬용이다. 운영에서 빠뜨리면 로컬 기본값으로 붙으려다 실패한다 |
-| `EXTRA_SCHOOL_DOMAINS` | 빈 값 | 필요할 때만 | 009부터. 빈 값이면 `ac.kr` 규칙만 쓴다. 예: `skku.edu=skku.edu,g.skku.edu`. 형식이 틀리거나 묶음끼리 도메인이 겹치면 기동이 실패한다. 옛 `ALLOWED_EMAIL_DOMAINS`는 009부터 **무시된다**(넣어도 학교가 제한되지 않는다) |
+| `EXTRA_SCHOOL_DOMAINS` | 빈 값 | 필요할 때만 | 009부터. 018부터는 저장소 목록(`school-overrides.tsv`)에 묶음을 더할 때만 쓴다. 빈 값이면 저장소 목록과 `ac.kr` 규칙만 쓴다. 예: `sogang.ac.kr=sogang.ac.kr,sg.ac.kr`. 형식이 틀리거나, 묶음끼리 또는 저장소 목록과 도메인이 겹치면 기동이 실패한다. 옛 `ALLOWED_EMAIL_DOMAINS`는 009부터 **무시된다**(넣어도 학교가 제한되지 않는다) |
 | `MAIL_SENDER` | `smtp` | 기본값 유지 | `logging`은 local/test/benchmark용. 운영에서 쓰면 메일이 안 나간다 |
 | `SPRING_MAIL_HOST` / `SPRING_MAIL_PORT` / `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | 없음 | **반드시 설정** | 보내는 주소는 `spring.mail.username`이다. 465(SMTPS)면 `SPRING_MAIL_PROTOCOL=smtps`. 587이면 STARTTLS 설정(`SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true` 등)이 메일 업체에 따라 필요하다(확인 못 함) |
 | `VERIFY_LINK_BASE_URL` | `http://localhost:5173/verify?token=` | **반드시 설정** | 빠뜨리면 인증 메일 링크가 localhost를 가리킨다. 예: `https://<도메인>/verify?token=` |
@@ -155,6 +155,7 @@
 6. 복구: 백엔드 중지(`docker compose stop backend`) → `gunzip -c <파일> | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot camgong'` → 백엔드 시작 → 로그에서 `reanonymized=N` 확인 → 5분 뒤 `retention-cleanup groupBuys=N members=M` 확인(012: 덤프에 남아 있던, 끝난 지 1년 지난 공구가 다시 지워진다). 장부 준비(처음 한 번, 2단계와 같이): `.env`의 `WITHDRAW_LEDGER_DIR`에 호스트 절대 경로(예: `/srv/camgong/ledger`)를 넣고 `mkdir -p /srv/camgong/ledger && sudo chown 10001 /srv/camgong/ledger`(백엔드는 uid 10001로 돈다). 비어 있거나 쓸 수 없으면 백엔드가 뜨지 않는다. **복구하면 백업 시점 뒤의 탈퇴가 되살아난다.** 앱이 탈퇴 장부(컨테이너 밖 `WITHDRAW_LEDGER` 파일, 8일 보관)를 기동 때 읽어 그 회원들을 다시 익명화한다(2026-11-22 사용자 선택 "장부 파일 + 자동 재적용", 010 plan 결정 5-2, T032~T037). WARN에 OPEN 공구 id가 나오면 그 공구를 확인한다(되살아난 상태에서 탈퇴자가 개설자·참여자인 공구). **015 뒤: 복구하면 백업 시점 뒤의 공구 내리기와 회원 막기도 사라진다.** 운영 기록도 같은 덤프에 있어 같이 사라진다. 복구 뒤 최근 7일의 신고 메일을 다시 보고 내리기·막기를 다시 한다(015 plan 결정 10). 장부도 서버 디스크에 있어서 서버째 잃으면 같이 사라진다. 014에서 덤프와 함께 맥으로 내려받는다(7.2). 장부가 생긴 뒤에는 docker 로그 회전을 건다(가린 수신 주소가 기한 없이 남는 문제도 같이 풀린다, T035).
 6-1. Gmail 보낸편지함(서비스 계정): SMTP로 보낸 인증·재설정 메일이 자동 저장되고, 반송 메일은 받은편지함에 쌓인다. 서비스 계정의 Apps Script가 매일 6일 지난 보낸 메일·반송 메일을 휴지통을 거치지 않고 지운다. 설정 순서와 코드는 `docs/gmail-cleanup.md`. 돌려 보지는 않았다(확인 못 함). 열기 전에 한다.
 6-2. 개인정보 처리방침: 배포 전에 만들어 공개한다. 보호책임자 연락처는 서비스 Gmail로 한다(2026-11-19 사용자 선택 "동의문엔 빼고 처리방침엔 서비스 메일"). 비밀번호를 잊은 회원은 학교 메일로 비밀번호를 재설정한 뒤 직접 탈퇴한다(2026-11-22 사용자 "다시 본인인증하면되지", 선택 "비밀번호 재설정", `specs/011-password-reset`). 학교 메일을 더는 받을 수 없는 회원(졸업 등)은 본인 확인 수단이 없다. 처리방침에 그렇게 적는다.
+6-3. 학교 목록(018): 반년마다 KESS 고등교육기관 주소록 새 판으로 `schools.tsv`를 다시 만든다. 명령과 경고 처리는 `specs/018-school-name/contracts/school-name-change.md`의 "다시 만들기" 절에 있다. 바뀐 부분은 PR diff로 본다. 손 관리 목록에서 묶음을 바꾸는 배포 전에는 같은 문서의 "배포 전 확인"을 돈다.
 7. `docker compose down -v`는 쓰지 않는다. 볼륨(`mysql-data`, `caddy-data`)이 지워진다.
 8. `DB_USER`/`DB_PASSWORD`/`MYSQL_ROOT_PASSWORD`는 볼륨을 처음 만들 때만 쓰인다. 나중에 `.env`를 바꿔도 DB 계정은 바뀌지 않는다.
 
