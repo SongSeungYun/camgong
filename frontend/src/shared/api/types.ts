@@ -29,6 +29,8 @@ export interface Member {
   displayName: string
   /** 009: 학교 키(예: snu.ac.kr). 가입 때 정해지고 바뀌지 않는다 */
   school: string
+  /** 018: 학교 표시 이름(예: 서울대). 학교 목록에 없는 키면 null이고 필드는 늘 있다 */
+  schoolName: string | null
   /** 015: 운영자면 true. 화면 표시용이고 서버가 매번 다시 확인한다 */
   operator: boolean
 }

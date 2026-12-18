@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
@@ -129,4 +129,19 @@ test('T028: 같은 회원이 다시 로그인하면 캐시를 지우지 않는�
   await userEvent.click(screen.getByRole('button', { name: '로그인' }))
   await screen.findByRole('link', { name: /^알림/ })
   expect(client.getQueryData(['myGroupbuys', 'A'])).toBe('A의 내 활동')
+})
+
+test('018: 로그아웃 뒤 다른 학교 계정으로 로그인하면 헤더 칩이 새 학교 이름으로 바뀐다', async () => {
+  mockState.sessionMemberId = 1
+  const { router } = renderApp('/me')
+  const header = await screen.findByRole('banner')
+  await within(header).findByText('school.ac.kr')
+  await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
+  await within(header).findByRole('link', { name: '로그인' })
+  await router.navigate('/login')
+  await userEvent.type(await screen.findByLabelText('이메일'), 'kim@snu.ac.kr')
+  await userEvent.type(screen.getByLabelText('비밀번호'), 'password1234')
+  await userEvent.click(screen.getByRole('button', { name: '로그인' }))
+  await within(header).findByText('서울대')
+  expect(within(header).queryByText('school.ac.kr')).toBeNull()
 })
