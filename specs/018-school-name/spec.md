@@ -101,7 +101,7 @@
 - **학교 하위 도메인으로 가입.** `gs.cwnu.ac.kr`, `stu.kmu.ac.kr`, `s.scnu.ac.kr`, `g.skku.edu` 같은 주소로 가입하면 상위 키의 학교가 된다.
 - **앞 글자만 보면 다른 학교로 읽히는 키.** 아래 짝이 서로 다른 학교로 맞게 붙어야 한다.
   - `jeju.ac.kr` 제주국제대 / `jejunu.ac.kr` 제주대 / `cju.ac.kr` 청주대
-  - `kcu.ac.kr` 강서대 / `kcu.ac` 숭실사이버대 / `koreacu.ac.kr` 고려사이버대
+  - `kcu.ac.kr` 이름 없음 / `kcu.ac` 숭실사이버대 / `koreacu.ac.kr` 고려사이버대. `kcu.ac.kr`은 강서대의 옛 도메인(KC대)이라 KESS에 없다. 강서대는 `gangseo.ac.kr`이다. 옛 별칭은 묶지 않으므로(plan 결정 4) 따로 된 키로 가입되고 도메인이 보인다(2026-12-18 구현 중 확인).
   - `knu.ac.kr` 경북대 / `kangwon.ac.kr` 강원대 / `kongju.ac.kr` 공주대
   - `cnu.ac.kr` 충남대 / `cwnu.ac.kr` 창원대 / `cbnu.ac.kr` 충북대
   - `kmu.ac.kr` 계명대 / `kookmin.ac.kr` 국민대 / `kmou.ac.kr` 한국해양대

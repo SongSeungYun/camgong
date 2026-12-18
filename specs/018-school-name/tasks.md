@@ -59,7 +59,7 @@
   - 손 관리 목록 대표 키가 모두 `schools.tsv`에 있음
 - [ ] T012 [P] `src/main/java/com/camgong/auth/SchoolNames.java`와 `src/test/java/com/camgong/auth/SchoolNamesTest.java`(plan 결정 5, 7의 2).
   - `Optional<String> nameOf(String school)`
-  - 헷갈리는 키 짝: `jeju`/`jejunu`/`cju`, `kcu.ac.kr`/`kcu.ac`, `knu`·`cnu`·`kmu`·`kookmin`
+  - 헷갈리는 키 짝: `jeju`/`jejunu`/`cju`, `kcu.ac.kr`(이름 없음)/`kcu.ac`, `knu`·`cnu`·`kmu`·`kookmin`
   - `seonam.ac.kr`·`aumc.ac.kr`은 이름 없음
   - 예외표가 규칙보다 먼저: `knsu.ac.kr` → 한체대, `kumoh.ac.kr` → 금오공대
 
