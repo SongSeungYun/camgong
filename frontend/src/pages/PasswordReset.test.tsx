@@ -144,7 +144,7 @@ describe('새 비밀번호 정하기 (011)', () => {
     renderApp(`/password-reset/confirm?token=${token}`)
     await fill('        ')
     const pw = screen.getByLabelText('새 비밀번호')
-    await waitFor(() => expect(described(pw)).toContain('공백만으로는 쓸 수 없어요'))
+    await waitFor(() => expect(described(pw)).toContain('비밀번호를 입력해 주세요.'))
     await userEvent.clear(pw)
     await userEvent.clear(screen.getByLabelText('새 비밀번호 확인'))
     await fill('new-password-1')

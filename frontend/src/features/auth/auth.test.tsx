@@ -262,7 +262,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     const pw = screen.getByLabelText('비밀번호') as HTMLInputElement
     await waitFor(() => expect(name.getAttribute('aria-invalid')).toBe('true'))
     expect(pw.getAttribute('aria-invalid')).toBe('true')
-    expect(described(pw)).toContain('8자 이상 입력해 주세요')
+    expect(described(pw)).toContain('비밀번호는 8자 이상이어야 합니다.')
     expect(name.value).toBe('가')
     expect(pw.value).toBe('short')
     expect(mockState.pending).toHaveLength(1) // 400에서는 토큰이 소진되지 않는다

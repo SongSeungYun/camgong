@@ -68,6 +68,9 @@ test('내리기: 204, 참여자 모두(개설자 포함, 탈퇴 제외)에게 �
   expect((await detail(1)).status).toBe('REMOVED')
   expect(await err(remove(9999))).toMatchObject({ status: 404 })
   expect(await err(remove('abc'))).toMatchObject({ status: 400 })
+  // 015 계약: 0·음수는 없는 공구와 같은 404, 정수가 아닐 때만 400(서버 @PathVariable Long)
+  for (const id of [0, -1]) for (const call of [remove, block, unblock]) expect(await err(call(id))).toMatchObject({ status: 404 })
+  expect(await err(block('1.5'))).toMatchObject({ status: 400 })
 })
 
 test('내리기 전에 받은 완료 알림도 내린 뒤엔 링크가 없다(서버처럼 지금 공구 상태로 정한다)', async () => {
