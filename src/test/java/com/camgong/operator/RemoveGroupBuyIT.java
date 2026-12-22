@@ -4,6 +4,7 @@ import static com.camgong.support.GroupBuySeed.groupBuy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -137,6 +138,28 @@ class RemoveGroupBuyIT extends IntegrationTestBase {
         assertThat(endedAt(id)).isEqualTo(utc(ENDED));
         assertThat(removedRecipients()).containsExactly(ORGANIZER, PARTICIPANT, OUTSIDER);
         mockMvc.perform(get("/api/groupbuys/" + id + "/check-sheet").with(as(ORGANIZER))).andExpect(status().isNotFound());
+    }
+
+    /** 내리기 전에 받은 완료 알림도 상세(이제 404)로 가지 않는다. 목록과 읽음 응답이 같다. */
+    @Test
+    void removingACompletedGroupBuyMakesItsEarlierNotificationsUnlinkable() throws Exception {
+        long id = seedWithParticipants("COMPLETED");
+        jdbc.update("INSERT INTO notification (event_id, recipient_id, type, group_buy_id, group_buy_title, created_at) "
+                + "VALUES (UUID(), ?, 'GROUPBUY_COMPLETED', ?, '내릴 공구', ?)", PARTICIPANT, id, utc(ENDED));
+        long completed = jdbc.queryForObject(   // LAST_INSERT_ID 는 연결마다라 풀에서 다른 연결을 받으면 0 이다. 고유한 값으로 찾는다
+                "SELECT id FROM notification WHERE recipient_id = ? AND group_buy_id = ? AND type = 'GROUPBUY_COMPLETED'", Long.class, PARTICIPANT, id);
+        mockMvc.perform(get("/api/notifications").with(as(PARTICIPANT)))
+                .andExpect(jsonPath("$.items[0].linkable").value(true));
+
+        removeAs(OPERATOR, id).andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/notifications").with(as(PARTICIPANT)))
+                .andExpect(jsonPath("$.items[0].type").value("GROUPBUY_REMOVED"))
+                .andExpect(jsonPath("$.items[1].id").value(completed))
+                .andExpect(jsonPath("$.items[1].linkable").value(false));
+        mockMvc.perform(put("/api/notifications/" + completed + "/read").with(as(PARTICIPANT)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkable").value(false));
     }
 
     @Test

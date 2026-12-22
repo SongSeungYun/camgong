@@ -110,6 +110,7 @@ Java 21, Spring Boot 4.1.2, MySQL 8.4, React/Vite/TS.
   - 백엔드 포트는 밖에 열려 있지 않다. `compose.yaml`의 `ports`는 web에만 있다. 그래서 Caddy를 건너뛸 수 없다.
 - IP는 맵 키로만 쓴다. 로그, 예외 메시지, DB 어디에도 넣지 않는다(FR-006).
   - Caddyfile에 `log` 지시어가 없어서 Caddy도 접속 로그를 남기지 않는다.
+    - (2026-12-23 재검수) 오류 로그(`http.log.error`)는 기본으로 켜져 있었다. 백엔드가 내려간 동안 502마다 IP·User-Agent·Referer(인증 토큰 포함)가 남았다. #53에서 Caddyfile 전역 `log default` 필터로 그 필드를 지우고 web·mysql 로그를 돌린다. 실서버 반영은 배포 때.
   - 처리방침 38행은 고치지 않는다.
 - 서버를 다시 시작하면 집계가 사라진다(spec Edge Cases).
 - 대안

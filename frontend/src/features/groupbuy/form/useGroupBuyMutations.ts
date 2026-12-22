@@ -24,6 +24,7 @@ export function useCancelGroupBuy(id: number) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: () => cancelGroupBuy(id),
+    networkMode: 'always', // 오프라인이어도 멈춰 있지 않고 바로 실패로 안내한다(다시 연결될 때 확인 없이 실행되지 않게)
     onSuccess: () => {
       qc.removeQueries({ queryKey: ['groupbuy', id] }) // 취소된 공구는 404
       return Promise.all([qc.invalidateQueries({ queryKey: ['groupbuys'] }), qc.invalidateQueries({ queryKey: ['myGroupbuys'] })])

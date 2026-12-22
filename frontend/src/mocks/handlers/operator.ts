@@ -16,11 +16,11 @@ function guard() {
   return { me }
 }
 
-/** 공통 검사 뒤 400(양의 정수 아님) → 404 */
+/** 공통 검사 뒤 400(정수 아님) → 404(0·음수 포함, 서버 @PathVariable Long 과 같다) */
 function guardGroupBuy(id: string) {
   const { me, res } = guard()
   if (!me) return { res }
-  if (!/^[1-9]\d*$/.test(id)) return { res: problem(400, 'Bad Request') }
+  if (!/^-?\d+$/.test(id)) return { res: problem(400, 'Bad Request') }
   const g = mockState.groupBuys.find((x) => x.id === Number(id))
   if (!g) return { res: problem(404, 'Not Found') }
   return { me, g }

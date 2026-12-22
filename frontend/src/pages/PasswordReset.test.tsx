@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -42,6 +43,37 @@ describe('비밀번호 재설정 요청 (011)', () => {
     await userEvent.click(screen.getByRole('button', { name: '재설정 링크 받기' }))
     expect((await screen.findByRole('alert')).textContent).toBe('오늘은 메일을 더 보낼 수 없어요. 내일 다시 시도해 주세요.')
     expect(email.value).toBe('daily-limit@snu.ac.kr')
+  })
+
+  test('검수: 같은 주소 비교는 대소문자·앞뒤 공백을 가리지 않는다(서버가 trim·소문자로 맞춘다)', async () => {
+    renderApp('/password-reset')
+    const email = await screen.findByLabelText('이메일')
+    await userEvent.type(email, 'nobody@snu.ac.kr')
+    await userEvent.click(screen.getByRole('button', { name: '재설정 링크 받기' }))
+    await screen.findByText(/아직 다시 요청할 수 없어요/)
+    await userEvent.clear(email)
+    await userEvent.type(email, ' NoBody@SNU.ac.kr ')
+    expect(screen.getByRole('button', { name: '재설정 링크 받기' }).getAttribute('aria-disabled')).toBe('true')
+  })
+
+  test.each([
+    ['TOO_MANY_REQUESTS', 'organizer@school.ac.kr'],
+    ['DAILY_MAIL_LIMIT', 'daily-limit@snu.ac.kr'],
+  ])('검수: 429 %s 뒤에도 retryAt까지 같은 주소로는 다시 못 누른다(누를 때마다 IP 한도를 쓴다), 다른 주소는 된다', async (code, address) => {
+    if (code === 'TOO_MANY_REQUESTS') {
+      server.use(http.post('/api/auth/password-reset', () => HttpResponse.json({ title: code, status: 429, retryAt: new Date(Date.now() + 30 * 60_000).toISOString() }, { status: 429 })))
+    }
+    renderApp('/password-reset')
+    const email = await screen.findByLabelText('이메일')
+    const button = () => screen.getByRole('button', { name: '재설정 링크 받기' })
+    await userEvent.type(email, address)
+    await userEvent.click(button())
+    await screen.findByRole('alert')
+    expect(button().getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByRole('status').textContent).not.toContain('보냈어요') // 보내지 않았다
+    await userEvent.clear(email)
+    await userEvent.type(email, 'other@snu.ac.kr')
+    expect(button().getAttribute('aria-disabled')).toBeNull()
   })
 
   test('대학 메일이 아니면 이메일 칸 옆에 서버 문구', async () => {
@@ -90,6 +122,11 @@ describe('새 비밀번호 정하기 (011)', () => {
     expect(screen.queryByRole('link', { name: /^알림/ })).toBeNull()
   })
 
+  test('검수: 비밀번호 규칙 안내가 새 비밀번호 칸에 aria-describedby로 연결된다', async () => {
+    renderApp(`/password-reset/confirm?token=${await resetToken()}`)
+    expect(described(await screen.findByLabelText('새 비밀번호'))).toBe('8자 이상(72바이트 이하).')
+  })
+
   test('두 칸이 다르면 보내지 않고 확인 칸 옆에 안내', async () => {
     const token = await resetToken()
     let calls = 0
@@ -107,7 +144,7 @@ describe('새 비밀번호 정하기 (011)', () => {
     renderApp(`/password-reset/confirm?token=${token}`)
     await fill('        ')
     const pw = screen.getByLabelText('새 비밀번호')
-    await waitFor(() => expect(described(pw)).toContain('공백만으로는 쓸 수 없어요'))
+    await waitFor(() => expect(described(pw)).toContain('비밀번호를 입력해 주세요.'))
     await userEvent.clear(pw)
     await userEvent.clear(screen.getByLabelText('새 비밀번호 확인'))
     await fill('new-password-1')
@@ -139,9 +176,24 @@ describe('새 비밀번호 정하기 (011)', () => {
     }
     renderApp(`/password-reset/confirm?token=${token}`)
     await fill('new-password-1')
-    expect((await screen.findByRole('alert')).textContent).toBe(message)
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toBe(message)
     expect(screen.getByRole('link', { name: '다시 요청하기' }).getAttribute('href')).toBe('/password-reset')
     expect(screen.queryByLabelText('새 비밀번호')).toBeNull()
+    await waitFor(() => expect(document.activeElement).toBe(alert)) // 폼이 사라져도 포커스가 body로 빠지지 않는다
+  })
+
+  test('검수: 오프라인이면 멈춰 있지 않고 바로 실패로 안내한다(다시 연결될 때 모르게 바뀌지 않게, 비밀번호가 캐시에 남지 않게)', async () => {
+    renderApp(`/password-reset/confirm?token=${await resetToken()}`)
+    onlineManager.setOnline(false)
+    try {
+      server.use(http.post('/api/auth/password-reset/confirm', () => HttpResponse.error()))
+      await fill('new-password-1')
+      expect((await screen.findByRole('alert')).textContent).toBe('잠시 문제가 생겼어요. 다시 시도해 주세요.')
+      expect(screen.getByRole('button', { name: '비밀번호 바꾸기' }).getAttribute('aria-busy')).toBeNull()
+    } finally {
+      onlineManager.setOnline(true)
+    }
   })
 
   test('token이 없으면 바로 올바르지 않은 링크 안내', async () => {

@@ -7,6 +7,8 @@ function useRefreshing<V, R>(id: number, fn: (v: V) => Promise<R>) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: fn,
+    // 오프라인이어도 멈춰 있지 않고 바로 실패로 안내한다(다시 연결될 때 확인 없이 실행되지 않게). 참여·수량 변경·참여 취소 모두
+    networkMode: 'always',
     onSuccess: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: ['groupbuy', id] }),

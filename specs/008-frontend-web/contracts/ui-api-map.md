@@ -9,7 +9,9 @@
 | S03 목록 | `/` | `GET /api/groupbuys?status&category&q&sort&school&cursor&size`. `school`은 비로그인일 때만 보낸다(로그인하면 서버가 무시하고 회원 학교로 거른다). 비로그인은 학교 검색 `GET /api/schools?q`(자동완성)로 후보를 골라 `school`을 정하고 주소 쿼리에도 남긴다. 카드의 `school`은 비로그인일 때만 "학교 · snu.ac.kr"로 보인다. 로그인하면 학교 검색 대신 "우리 학교 · {회원 school}" 머리말 | 불필요(세션이 있으면 서버가 쓴다) | 003, 009 |
 | S01 가입 | `/signup` | `POST /api/auth/signup` `{ email }`, `POST /api/auth/signup/resend` (이메일만 받는다, 변경 B2) | 불필요 | 002 |
 | 인증 확인 | `/verify?token=…` | `POST /api/auth/verify` `{ token, displayName, password, consent, consentVersion, termsConsent, termsVersion }` (화면이 열리면 이름·비밀번호·두 동의 폼을 보여주고 제출 버튼으로만 전송. 이용약관 동의는 개인정보 동의 아래에 따로 두고 "이용약관 보기"(새 창, `/terms`) 링크를 곁에 둔다) | 불필요 | 002, 016 |
-| S02 로그인 | `/login` | `POST /api/auth/login`, `POST /api/auth/logout`, 시작 시 `GET /api/auth/me` | — | 002 |
+| S02 로그인 | `/login` | `POST /api/auth/login`, `POST /api/auth/logout`, 시작 시 `GET /api/auth/me`. "비밀번호를 잊었어요" 링크로 재설정 요청 화면 | — | 002 |
+| 재설정 요청 | `/password-reset` | `POST /api/auth/password-reset` `{ email }`. 가입 여부와 상관없이 같은 안내 | 불필요 | 011 |
+| 재설정 확인 | `/password-reset/confirm?token=…` | `POST /api/auth/password-reset/confirm` `{ token, password }`. 성공하면 로그인 화면으로 | 불필요 | 011 |
 | S04 상세 | `/groupbuys/:id` | `GET /api/groupbuys/{id}`. 운영자(`me.operator`)면 맨 아래 운영자 카드에서 `POST /api/operator/groupbuys/{id}/remove`, `…/organizer/block`, `…/organizer/unblock`. 버튼은 `status`(`REMOVED`가 아니면 내리기)와 `organizerStatus`(`ACTIVE`면 막기, `BLOCKED`면 풀기, 내 공구면 둘 다 없음)로 고른다 | 필수 | 003, 006 확장, 015 |
 | S05 개설 | `/groupbuys/new` | `POST /api/groupbuys` | 필수 | 001 |
 | S06 수정 | `/groupbuys/:id/edit` | `GET /api/groupbuys/{id}`, `PUT /api/groupbuys/{id}`, `POST /api/groupbuys/{id}/cancel` | 필수(개설자) | 001 |
