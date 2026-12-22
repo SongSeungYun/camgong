@@ -30,6 +30,7 @@ export function OperatorCard({ d, onMessage }: { d: GroupBuyDetail; onMessage: (
   // 다시 읽기는 기다리지 않는다(promise를 돌려주면 그동안 isPending이라 다음 대화상자가 닫히지 않는다)
   const m = useMutation({
     mutationFn: (a: Action) => ACTIONS[a].run(d.id),
+    networkMode: 'always', // 오프라인이어도 멈춰 있지 않고 바로 실패로 안내한다(다시 연결될 때 확인 없이 실행되지 않게)
     onSuccess: (_, a) => {
       invalidate(['groupbuy', d.id])
       if (ACTIONS[a].lists) {

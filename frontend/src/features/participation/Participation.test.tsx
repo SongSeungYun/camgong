@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -160,6 +161,22 @@ describe('참여 (US4)', () => {
     screen.getByRole('button', { name: '참여하기' })
     expect(deletes).toBe(1)
     server.events.removeAllListeners()
+  })
+
+  test('검수: 오프라인이어도 참여 취소 대화상자에 갇히지 않는다(요청을 바로 보내고 실패면 안내)', async () => {
+    seedGroupBuy()
+    mockState.sessionMemberId = 2
+    renderApp('/groupbuys/1')
+    await userEvent.click(await screen.findByRole('button', { name: '참여 취소' }))
+    onlineManager.setOnline(false)
+    try {
+      server.use(http.delete('/api/groupbuys/1/participations/me', () => HttpResponse.error()))
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '참여 취소하기' }))
+      await screen.findByText('잠시 문제가 생겼어요. 다시 시도해 주세요.')
+      expect(screen.queryByRole('dialog')).toBeNull()
+    } finally {
+      onlineManager.setOnline(true)
+    }
   })
 
   test('수량 변경: 현재 수량이 채워지고 새 수량으로 바뀐다', async () => {

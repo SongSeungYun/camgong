@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -142,6 +143,19 @@ describe('새 비밀번호 정하기 (011)', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(message)
     expect(screen.getByRole('link', { name: '다시 요청하기' }).getAttribute('href')).toBe('/password-reset')
     expect(screen.queryByLabelText('새 비밀번호')).toBeNull()
+  })
+
+  test('검수: 오프라인이면 멈춰 있지 않고 바로 실패로 안내한다(다시 연결될 때 모르게 바뀌지 않게, 비밀번호가 캐시에 남지 않게)', async () => {
+    renderApp(`/password-reset/confirm?token=${await resetToken()}`)
+    onlineManager.setOnline(false)
+    try {
+      server.use(http.post('/api/auth/password-reset/confirm', () => HttpResponse.error()))
+      await fill('new-password-1')
+      expect((await screen.findByRole('alert')).textContent).toBe('잠시 문제가 생겼어요. 다시 시도해 주세요.')
+      expect(screen.getByRole('button', { name: '비밀번호 바꾸기' }).getAttribute('aria-busy')).toBeNull()
+    } finally {
+      onlineManager.setOnline(true)
+    }
   })
 
   test('token이 없으면 바로 올바르지 않은 링크 안내', async () => {

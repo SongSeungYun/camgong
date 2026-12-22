@@ -30,6 +30,7 @@ export default function PasswordResetConfirmPage() {
 
   const m = useMutation({
     mutationFn: (password: string) => confirmPasswordReset(token, password),
+    networkMode: 'always', // 오프라인이어도 멈춰 있지 않고 바로 실패로 안내한다(다시 연결될 때 모르게 바뀌지 않게, 비밀번호가 멈춘 요청에 남지 않게)
     gcTime: 0, // 비밀번호(variables)가 캐시에 남지 않게
     onSuccess: () => {
       // 먼저 비운다: 로그인 상태로 /login에 가면 목록으로 돌려보낸다
