@@ -37,9 +37,8 @@ abstract class NotificationTestBase extends IntegrationTestBase {
     }
 
     protected long insertNotification(long recipient, String type, Instant createdAt, boolean read) {
-        jdbc.update("INSERT INTO notification (event_id, recipient_id, type, group_buy_id, group_buy_title, changed_fields, created_at, read_at) "
+        return insertReturningId(jdbc, "INSERT INTO notification (event_id, recipient_id, type, group_buy_id, group_buy_title, changed_fields, created_at, read_at) "
                 + "VALUES (UUID(), ?, ?, 1, '시드 알림', ?, ?, ?)", recipient, type, type.equals("GROUPBUY_CHANGED") ? "unitPrice,deadline" : null,
                 LocalDateTime.ofInstant(createdAt, ZoneOffset.UTC), read ? LocalDateTime.ofInstant(createdAt, ZoneOffset.UTC) : null);
-        return jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
     }
 }
