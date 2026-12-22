@@ -359,6 +359,46 @@ class WithdrawIT extends IntegrationTestBase {
         withdraw(PASSWORD).andExpect(status().isNoContent());
     }
 
+    /** 015 FR-005: 내린 공구는 010 탈퇴 조건에서 끝난 공구다. FR-007: 개설자가 탈퇴하면 내린 공구의 설명도 010 FR-002대로 지운다. */
+    @Test
+    void removedGroupBuysDoNotBlockAndMyRemovedGroupBuysDescriptionIsCleared() throws Exception {
+        long mine = groupBuy().organizer(ME).status("REMOVED").insert(jdbc);
+        participate(mine, ME, 9);
+        long joined = groupBuy().status("REMOVED").insert(jdbc);
+        participate(joined, ME, 1);
+        jdbc.update("UPDATE group_buy SET description = '설명'");
+
+        withdraw(PASSWORD).andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForObject("SELECT description FROM group_buy WHERE id = ?", String.class, mine)).isNull();
+        assertThat(jdbc.queryForObject("SELECT description FROM group_buy WHERE id = ?", String.class, joined)).isEqualTo("설명");
+    }
+
+    /**
+     * 015 spec Edge Cases: 막힌 회원은 앱에서 탈퇴할 수 없다. 운영자가 풀면 회원이 직접 탈퇴하고, 막을 때 내려진 공구는 끝난 공구라 막지 않는다.
+     * 막기 커밋 뒤 남은 세션(as() 가 다시 넣는다)도 없는 세션이라 탈퇴는 401 이다.
+     */
+    @Test
+    void aBlockedMemberCannotWithdrawButCanAfterBeingUnblockedAndTheRemovedGroupBuyDoesNotBlock() throws Exception {
+        seedOperator();
+        long mine = groupBuy().organizer(ME).insert(jdbc);
+        participate(mine, ME, 9);
+        jdbc.update("UPDATE group_buy SET description = '설명'");
+        mockMvc.perform(post("/api/operator/groupbuys/" + mine + "/organizer/block").with(as(OPERATOR)))
+                .andExpect(status().isNoContent());
+
+        withdraw(PASSWORD).andExpect(status().isUnauthorized());
+        assertThat(jdbc.queryForObject("SELECT withdrawn_at IS NULL FROM member WHERE id = ?", Boolean.class, ME)).isTrue();
+
+        mockMvc.perform(post("/api/operator/groupbuys/" + mine + "/organizer/unblock").with(as(OPERATOR)))
+                .andExpect(status().isNoContent());
+        withdraw(PASSWORD).andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForObject("SELECT status FROM group_buy WHERE id = ?", String.class, mine)).isEqualTo("REMOVED");
+        assertThat(jdbc.queryForObject("SELECT description FROM group_buy WHERE id = ?", String.class, mine)).isNull();
+        assertThat(jdbc.queryForObject("SELECT withdrawn_at IS NOT NULL FROM member WHERE id = ?", Boolean.class, ME)).isTrue();
+    }
+
     // --- T015 (재검수: 공구 설명 비움, create_guard 삭제, INFO 로그) ---
 
     @Test
