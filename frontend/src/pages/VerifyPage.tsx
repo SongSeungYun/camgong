@@ -5,10 +5,11 @@ import { verify } from '../features/auth/api'
 import { ConsentText } from '../features/auth/ConsentText'
 import { ResendBox } from '../features/auth/ResendBox'
 import { useSession } from '../features/auth/session'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ApiError } from '../shared/api/client'
 import { errorMessage } from '../shared/lib/errorMessage'
 import { applyServerErrors } from '../shared/lib/formErrors'
+import { useFocusIfLost } from '../shared/lib/useFocusIfLost'
 import { Button, Card, Layout, TextField } from '../shared/ui'
 
 // 개인정보 수집·이용 안내문 버전. 안내문이 바뀌면 같이 올린다. (안내문 문구와 버전은 초안: 사용자가 확정한다)
@@ -39,6 +40,9 @@ export default function VerifyPage() {
   const [topErrors, setTopErrors] = useState<string[]>([])
   const [already, setAlready] = useState(false)
   const [tokenError, setTokenError] = useState<ApiError | null>(token ? null : new ApiError(400, 'INVALID_TOKEN'))
+  const tokenErrorRef = useRef<HTMLParagraphElement>(null)
+  // 제출 뒤 토큰 오류로 폼이 사라지면 포커스를 이유 문구로(token이 없어 처음부터 보이는 경우는 뺏지 않는다)
+  useFocusIfLost(tokenErrorRef, !!token && !!tokenError, [tokenError])
 
   const m = useMutation({
     mutationFn: (f: Form) => verify({ token, displayName: f.displayName.trim(), password: f.password, consent: f.consent, consentVersion: CONSENT_VERSION, termsConsent: f.termsConsent, termsVersion: TERMS_VERSION }),
@@ -72,7 +76,7 @@ export default function VerifyPage() {
     return (
       <Layout>
         <h1>이메일 인증</h1>
-        <p role="alert">{tokenError.fieldErrors.find((f) => f.field === 'token')?.message ?? errorMessage(tokenError)}</p>
+        <p ref={tokenErrorRef} tabIndex={-1} role="alert">{tokenError.fieldErrors.find((f) => f.field === 'token')?.message ?? errorMessage(tokenError)}</p>
         <p><Link to="/signup">가입 화면으로</Link></p>
         {tokenError.code === 'TOKEN_EXPIRED' && <ResendBox />}
       </Layout>
@@ -85,10 +89,8 @@ export default function VerifyPage() {
       <p>사용할 이름과 비밀번호를 정해 가입을 마쳐요.</p>
       <Card>
         <form noValidate onSubmit={handleSubmit((f) => { setTopErrors([]); setAlready(false); m.mutate(f) })}>
-          <TextField label="표시 이름" autoComplete="nickname" error={errors.displayName?.message} {...register('displayName')} />
-          <p>2~20자. 다른 사람에게 보이는 이름이에요.</p>
-          <TextField label="비밀번호" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
-          <p>8자 이상(72바이트 이하).</p>
+          <TextField label="표시 이름" autoComplete="nickname" hint="2~20자. 다른 사람에게 보이는 이름이에요." error={errors.displayName?.message} {...register('displayName')} />
+          <TextField label="비밀번호" type="password" autoComplete="new-password" hint="8자 이상(72바이트 이하)." error={errors.password?.message} {...register('password')} />
           <details>
             <summary>자세히 보기</summary>
             <ConsentText />

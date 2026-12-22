@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -60,6 +61,22 @@ describe('운영자 카드', () => {
     await confirm('개설자를 풀까요?')
     await within(card).findByRole('button', { name: '개설자 막기' })
     expect(mockState.members.find((m) => m.id === 4)!.blocked).toBe(false)
+  })
+
+  test('검수: 오프라인이어도 확인 대화상자에 갇히지 않는다(요청을 바로 보내고 실패면 안내, 다시 연결될 때 확인 없이 실행되지 않게)', async () => {
+    other()
+    mockState.sessionMemberId = OP
+    const card = await open()
+    await userEvent.click(within(card).getByRole('button', { name: '공구 내리기' }))
+    onlineManager.setOnline(false)
+    try {
+      server.use(http.post('/api/operator/groupbuys/1/remove', () => HttpResponse.error()))
+      await confirm('공구를 내릴까요?')
+      await screen.findByText('잠시 문제가 생겼어요. 다시 시도해 주세요.')
+      expect(screen.queryByRole('dialog')).toBeNull()
+    } finally {
+      onlineManager.setOnline(true)
+    }
   })
 
   test('내 공구에는 막기·풀기가 없고 내리기는 있다', async () => {
