@@ -56,9 +56,10 @@ function Field({ label, error, hint, children, id }: FieldProps & { hint?: strin
   )
 }
 
-export function TextField({ label, error, ...rest }: FieldProps & ComponentProps<'input'>) {
+/** hint: 필드 아래 늘 보이는 안내. aria-describedby로 연결된다 */
+export function TextField({ label, error, hint, ...rest }: FieldProps & { hint?: string } & ComponentProps<'input'>) {
   const id = useId()
-  return <Field id={id} label={label} error={error}>{(a) => <input {...rest} {...a} />}</Field>
+  return <Field id={id} label={label} error={error} hint={hint}>{(a) => <input {...rest} {...a} />}</Field>
 }
 
 export function SelectField({ label, error, children, ...rest }: FieldProps & ComponentProps<'select'>) {

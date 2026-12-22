@@ -11,6 +11,8 @@ import { renderApp } from '../../test/utils'
 const EMAIL = 'new@school.ac.kr'
 const TERMS_BOX = '이용약관에 동의해요.(필수)'
 const CONSENT_BOX = '개인정보 수집·이용에 동의해요.'
+/** aria-describedby의 모든 id(오류, 칸 안내) 글자 */
+const described = (el: HTMLElement) => (el.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent).join(' ')
 
 async function fillLogin(email: string, password: string) {
   await userEvent.type(screen.getByLabelText('이메일'), email)
@@ -260,7 +262,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     const pw = screen.getByLabelText('비밀번호') as HTMLInputElement
     await waitFor(() => expect(name.getAttribute('aria-invalid')).toBe('true'))
     expect(pw.getAttribute('aria-invalid')).toBe('true')
-    expect(document.getElementById(pw.getAttribute('aria-describedby')!)!.textContent).toBe('8자 이상 입력해 주세요')
+    expect(described(pw)).toContain('8자 이상 입력해 주세요')
     expect(name.value).toBe('가')
     expect(pw.value).toBe('short')
     expect(mockState.pending).toHaveLength(1) // 400에서는 토큰이 소진되지 않는다
@@ -368,7 +370,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     await fillVerify({ pw: 'Password1' })
     const pw = screen.getByLabelText('비밀번호') as HTMLInputElement
     await waitFor(() => expect(pw.getAttribute('aria-invalid')).toBe('true'))
-    expect(document.getElementById(pw.getAttribute('aria-describedby')!)!.textContent).toBe('너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요.')
+    expect(described(pw)).toContain('너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요.')
     expect((screen.getByLabelText('표시 이름') as HTMLInputElement).value).toBe('새내기')
     expect((screen.getByRole('checkbox', { name: CONSENT_BOX }) as HTMLInputElement).checked).toBe(true)
     expect((screen.getByRole('checkbox', { name: TERMS_BOX }) as HTMLInputElement).checked).toBe(true)
@@ -384,7 +386,7 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     await fillVerify({ name: '개설자' })
     const name = screen.getByLabelText('표시 이름') as HTMLInputElement
     await waitFor(() => expect(name.getAttribute('aria-invalid')).toBe('true'))
-    expect(document.getElementById(name.getAttribute('aria-describedby')!)!.textContent).toBe('이미 쓰이는 이름이에요. 다른 이름을 입력해 주세요.')
+    expect(described(name)).toContain('이미 쓰이는 이름이에요. 다른 이름을 입력해 주세요.')
     expect((screen.getByLabelText('비밀번호') as HTMLInputElement).value).toBe('password1234')
     await userEvent.clear(name)
     await userEvent.type(name, '다른이름')
@@ -400,9 +402,16 @@ describe('가입·인증 (변경 B2: 가입은 이메일만, 이름·비밀번�
     renderApp(`/verify?token=${token}`)
     await screen.findByLabelText('표시 이름')
     await fillVerify()
-    await screen.findByText(message)
+    const alert = await screen.findByText(message)
+    await waitFor(() => expect(document.activeElement).toBe(alert)) // 검수: 폼이 사라져도 포커스가 body로 빠지지 않는다
     expect(screen.getByRole('link', { name: '가입 화면으로' }).getAttribute('href')).toBe('/signup')
     expect(!!screen.queryByRole('button', { name: '인증 메일 다시 받기' })).toBe(canResend)
+  })
+
+  test('검수: 이름·비밀번호 규칙 안내가 각 칸에 aria-describedby로 연결된다', async () => {
+    renderApp(`/verify?token=${await newToken()}`)
+    expect(described(await screen.findByLabelText('표시 이름'))).toBe('2~20자. 다른 사람에게 보이는 이름이에요.')
+    expect(described(screen.getByLabelText('비밀번호'))).toBe('8자 이상(72바이트 이하).')
   })
 
   test('T031: 인증 때 학교 판정이 실패(400 errors[token])하면 폼을 닫고 그 문구와 가입 화면 링크를 보인다', async () => {

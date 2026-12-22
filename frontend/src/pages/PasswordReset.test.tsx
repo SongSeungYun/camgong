@@ -122,6 +122,11 @@ describe('새 비밀번호 정하기 (011)', () => {
     expect(screen.queryByRole('link', { name: /^알림/ })).toBeNull()
   })
 
+  test('검수: 비밀번호 규칙 안내가 새 비밀번호 칸에 aria-describedby로 연결된다', async () => {
+    renderApp(`/password-reset/confirm?token=${await resetToken()}`)
+    expect(described(await screen.findByLabelText('새 비밀번호'))).toBe('8자 이상(72바이트 이하).')
+  })
+
   test('두 칸이 다르면 보내지 않고 확인 칸 옆에 안내', async () => {
     const token = await resetToken()
     let calls = 0
@@ -171,9 +176,11 @@ describe('새 비밀번호 정하기 (011)', () => {
     }
     renderApp(`/password-reset/confirm?token=${token}`)
     await fill('new-password-1')
-    expect((await screen.findByRole('alert')).textContent).toBe(message)
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toBe(message)
     expect(screen.getByRole('link', { name: '다시 요청하기' }).getAttribute('href')).toBe('/password-reset')
     expect(screen.queryByLabelText('새 비밀번호')).toBeNull()
+    await waitFor(() => expect(document.activeElement).toBe(alert)) // 폼이 사라져도 포커스가 body로 빠지지 않는다
   })
 
   test('검수: 오프라인이면 멈춰 있지 않고 바로 실패로 안내한다(다시 연결될 때 모르게 바뀌지 않게, 비밀번호가 캐시에 남지 않게)', async () => {
