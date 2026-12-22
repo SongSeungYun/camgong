@@ -48,6 +48,7 @@
 - `type`: `GROUPBUY_COMPLETED`, `GROUPBUY_FAILED`, `GROUPBUY_CHANGED`, `GROUPBUY_CANCELLED`.
 - `changedFields`: `GROUPBUY_CHANGED`일 때만 항목 이름 배열(`title`, `description`, `itemName`, `category`, `itemUrl`, `unitPrice`, `totalQuantity`, `deadline`, `organizerQuantity`). 값(이전·새)은 담지 않는다.
 - `linkable`: 공구 상세로 이동할 수 있는지. `GROUPBUY_CANCELLED`는 `false`(취소된 공구는 열 수 없고 알림 내용만 보인다).
+  - (2026-12-23 #53부터) 알림 종류가 아니라 **지금 공구 상태**로 정한다. 공구가 취소·내림(숨김)이거나 지워졌으면 어떤 종류든 `false`다. 예: 완료 알림을 받은 뒤 운영자가 내린 공구, 정보 수정 알림 뒤 취소된 공구.
 - 다른 회원의 정보(이름, 수량, 링크, 이메일)는 어떤 필드에도 없다.
 
 | 상태 | 조건 |
