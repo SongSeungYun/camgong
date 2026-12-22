@@ -45,6 +45,37 @@ describe('비밀번호 재설정 요청 (011)', () => {
     expect(email.value).toBe('daily-limit@snu.ac.kr')
   })
 
+  test('검수: 같은 주소 비교는 대소문자·앞뒤 공백을 가리지 않는다(서버가 trim·소문자로 맞춘다)', async () => {
+    renderApp('/password-reset')
+    const email = await screen.findByLabelText('이메일')
+    await userEvent.type(email, 'nobody@snu.ac.kr')
+    await userEvent.click(screen.getByRole('button', { name: '재설정 링크 받기' }))
+    await screen.findByText(/아직 다시 요청할 수 없어요/)
+    await userEvent.clear(email)
+    await userEvent.type(email, ' NoBody@SNU.ac.kr ')
+    expect(screen.getByRole('button', { name: '재설정 링크 받기' }).getAttribute('aria-disabled')).toBe('true')
+  })
+
+  test.each([
+    ['TOO_MANY_REQUESTS', 'organizer@school.ac.kr'],
+    ['DAILY_MAIL_LIMIT', 'daily-limit@snu.ac.kr'],
+  ])('검수: 429 %s 뒤에도 retryAt까지 같은 주소로는 다시 못 누른다(누를 때마다 IP 한도를 쓴다), 다른 주소는 된다', async (code, address) => {
+    if (code === 'TOO_MANY_REQUESTS') {
+      server.use(http.post('/api/auth/password-reset', () => HttpResponse.json({ title: code, status: 429, retryAt: new Date(Date.now() + 30 * 60_000).toISOString() }, { status: 429 })))
+    }
+    renderApp('/password-reset')
+    const email = await screen.findByLabelText('이메일')
+    const button = () => screen.getByRole('button', { name: '재설정 링크 받기' })
+    await userEvent.type(email, address)
+    await userEvent.click(button())
+    await screen.findByRole('alert')
+    expect(button().getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByRole('status').textContent).not.toContain('보냈어요') // 보내지 않았다
+    await userEvent.clear(email)
+    await userEvent.type(email, 'other@snu.ac.kr')
+    expect(button().getAttribute('aria-disabled')).toBeNull()
+  })
+
   test('대학 메일이 아니면 이메일 칸 옆에 서버 문구', async () => {
     renderApp('/password-reset')
     const email = await screen.findByLabelText('이메일')
