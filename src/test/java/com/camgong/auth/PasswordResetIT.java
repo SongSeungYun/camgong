@@ -241,6 +241,15 @@ class PasswordResetIT extends IntegrationTestBase {
         confirm(token, "new-password1").andExpect(status().isGone()).andExpect(jsonPath("$.title").value("TOKEN_EXPIRED"));
     }
 
+    /** 011: 링크는 1시간 동안 쓸 수 있다. 1시간이 되기 1초 전에는 아직 된다. */
+    @Test
+    void aTokenStillWorksOneSecondBeforeTheHour() throws Exception {
+        seedLoginMember(10, MEMBER, "회원", "password1");
+        String token = requestToken();
+        clock.advance(Duration.ofHours(1).minusSeconds(1));
+        confirm(token, "new-password1").andExpect(status().isNoContent());
+    }
+
     @Test
     void aTokenOfAMemberWhoWithdrewIsInvalid() throws Exception {
         seedLoginMember(10, MEMBER, "회원", "password1");
