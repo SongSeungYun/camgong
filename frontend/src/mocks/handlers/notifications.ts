@@ -1,12 +1,16 @@
 import { http, HttpResponse } from 'msw'
 import { currentMember, mockState, type MockNotification } from '../state'
-import { decodeCursor, encodeCursor } from './groupbuys'
+import { decodeCursor, encodeCursor, isHidden } from './groupbuys'
 
 const problem = (status: number, title: string, extra: Record<string, unknown> = {}) =>
   HttpResponse.json({ title, status, ...extra }, { status })
 
-// 수신자(memberId)는 응답에 내려가지 않는다(007: 다른 회원 정보 없음)
-const item = ({ memberId: _m, ...n }: MockNotification) => n
+// 수신자(memberId)는 응답에 내려가지 않는다(007: 다른 회원 정보 없음).
+// linkable 은 서버처럼 지금 공구 상태로도 정한다: 숨긴(취소·내린) 공구면 false. 공구가 목 상태에 없으면 저장된 값 그대로(테스트가 알림만 채운다).
+const item = ({ memberId: _m, ...n }: MockNotification) => {
+  const g = mockState.groupBuys.find((x) => x.id === n.groupBuyId)
+  return { ...n, linkable: n.linkable && !(g && isHidden(g)) }
+}
 const mine = (memberId: number) => mockState.notifications.filter((n) => n.memberId === memberId).sort((a, b) => b.id - a.id)
 
 export const notificationHandlers = [

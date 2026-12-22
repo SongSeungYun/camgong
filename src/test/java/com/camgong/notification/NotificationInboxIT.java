@@ -1,5 +1,6 @@
 package com.camgong.notification;
 
+import static com.camgong.support.GroupBuySeed.groupBuy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
@@ -25,11 +26,13 @@ class NotificationInboxIT extends NotificationTestBase {
         long a = insertNotification(PARTICIPANT, "GROUPBUY_COMPLETED", START, false);
         long b = insertNotification(PARTICIPANT, "GROUPBUY_CHANGED", START.plusSeconds(60), true);
         insertNotification(OUTSIDER, "GROUPBUY_COMPLETED", START.plusSeconds(120), false);          // 남의 알림
+        long g = groupBuy().insert(jdbc);                                                           // linkable 은 공구 상태로 정한다
+        jdbc.update("UPDATE notification SET group_buy_id = ?", g);
 
         mockMvc.perform(get("/api/notifications").with(as(PARTICIPANT))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[*].id", contains((int) b, (int) a)))
                 .andExpect(jsonPath("$.items[0].type").value("GROUPBUY_CHANGED"))
-                .andExpect(jsonPath("$.items[0].groupBuyId").value(1))
+                .andExpect(jsonPath("$.items[0].groupBuyId").value(g))
                 .andExpect(jsonPath("$.items[0].groupBuyTitle").value("시드 알림"))
                 .andExpect(jsonPath("$.items[0].changedFields[0]").value("unitPrice"))
                 .andExpect(jsonPath("$.items[0].changedFields[1]").value("deadline"))
@@ -99,10 +102,15 @@ class NotificationInboxIT extends NotificationTestBase {
         mockMvc.perform(get("/api/notifications/unread-count").with(as(ORGANIZER))).andExpect(jsonPath("$.unreadCount").value(0));
     }
 
+    /** 취소된 공구와 지워진 공구(보관 기간 정리)는 상세가 404 라 링크가 없다. */
     @Test
-    void aCancelledNotificationIsNotLinkable() throws Exception {
-        insertNotification(PARTICIPANT, "GROUPBUY_CANCELLED", START, false);
-        mockMvc.perform(get("/api/notifications").with(as(PARTICIPANT))).andExpect(jsonPath("$.items[0].linkable").value(false));
+    void aNotificationOfACancelledOrDeletedGroupBuyIsNotLinkable() throws Exception {
+        long cancelled = insertNotification(PARTICIPANT, "GROUPBUY_CANCELLED", START, false);
+        jdbc.update("UPDATE notification SET group_buy_id = ? WHERE id = ?", groupBuy().status("CANCELLED").insert(jdbc), cancelled);
+        insertNotification(PARTICIPANT, "GROUPBUY_COMPLETED", START.plusSeconds(1), false);         // 공구 1 은 없다
+        mockMvc.perform(get("/api/notifications").with(as(PARTICIPANT)))
+                .andExpect(jsonPath("$.items[0].linkable").value(false))
+                .andExpect(jsonPath("$.items[1].linkable").value(false));
     }
 
     @Test
