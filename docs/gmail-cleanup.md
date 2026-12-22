@@ -25,14 +25,14 @@
   "timeZone": "Asia/Seoul",
   "exceptionLogging": "STACKDRIVER",
   "runtimeVersion": "V8",
-  "oauthScopes": ["https://mail.google.com/"],
+  "oauthScopes": ["https://mail.google.com/", "https://www.googleapis.com/auth/script.scriptapp"],
   "dependencies": {
     "enabledAdvancedServices": [{ "userSymbol": "Gmail", "serviceId": "gmail", "version": "v1" }]
   }
 }
 ```
 
-`https://mail.google.com/`는 영구 삭제(`users.messages.delete`, `batchDelete`)에 필요한 범위다([delete](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/delete), [batchDelete](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/batchDelete)).
+`https://mail.google.com/`는 영구 삭제(`users.messages.delete`, `batchDelete`)에 필요한 범위다([delete](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/delete), [batchDelete](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/batchDelete)). `script.scriptapp`은 `install`의 트리거 API(`ScriptApp.newTrigger` 등)에 필요하다. 매니페스트에 범위를 적으면 Apps Script는 그 범위만 쓰므로 빠뜨리면 `install`이 권한 오류로 멈춘다(2026-12-23 재검수에서 더함).
 
 ### Code.gs
 

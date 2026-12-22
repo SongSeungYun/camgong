@@ -2,7 +2,7 @@
 
 > 초안: 추천안 기준(2026-10-26 확정, [research.md](../research.md) 결정 1·3·7·9). 2026-10-28 변경 B2(안 2, 결정 13): 신청은 이메일만, 이름·비밀번호·동의는 `verify`에서 받는다. 오류 코드 이름은 오류 코드 표 정리(cross-check-2 Y3) 때 확정한다.
 >
-> 이후 변경: 학교 범위는 [009 school-api.md](../../009-school-scope/contracts/school-api.md), 탈퇴는 [010 withdraw-api.md](../../010-withdraw/contracts/withdraw-api.md), 학교 이름(`member.schoolName`)은 [018 school-name-change.md](../../018-school-name/contracts/school-name-change.md)가 기준이다. 아래에는 바뀐 응답·오류만 옮겨 적었다.
+> 이후 변경: 학교 범위는 [009 school-api.md](../../009-school-scope/contracts/school-api.md), 탈퇴는 [010 withdraw-api.md](../../010-withdraw/contracts/withdraw-api.md), 학교 이름(`member.schoolName`)은 [018 school-name-change.md](../../018-school-name/contracts/school-name-change.md)가 기준이다. 비밀번호 재설정은 [011 password-reset-api.md](../../011-password-reset/contracts/password-reset-api.md), 막힌 회원의 로그인 403 `ACCOUNT_BLOCKED`와 `member.operator`는 [015 operator-api.md](../../015-operator-actions/contracts/operator-api.md)의 "다른 계약에 미치는 영향", 이용약관 동의는 [016 verify-change.md](../../016-terms/contracts/verify-change.md), 하루 메일 상한·IP 한도·흔한 비밀번호는 [017 abuse-guard-change.md](../../017-auth-abuse-guard/contracts/abuse-guard-change.md)가 기준이다. 아래에는 바뀐 응답·오류만 옮겨 적었다.
 
 기본 경로 `/api/auth`. 요청·응답은 JSON. 오류 본문은 001과 같은 `ProblemDetail` + `errors[]`. 인증은 쿠키 `camgong_session`(`HttpOnly`, `SameSite=Lax`, 운영에서 `Secure`)이며 이 기능이 적용되면 `X-Member-Id` 헤더는 어떤 요청도 인증하지 않는다(FR-014).
 
