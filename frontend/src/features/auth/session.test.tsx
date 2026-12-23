@@ -110,7 +110,7 @@ test('T028 경로 2: 다른 탭에서 A 로그아웃·B 로그인 뒤 me 재확�
   // snu.ac.kr의 모집 중 공구가 있는 카테고리(시드 48번, 주방)여야 범위가 어긋난 카드가 와 me를 다시 확인한다.
   // 빈 카테고리(예: 생활용품)면 어긋남이 안 보여, 다른 재조회가 우연히 끼어들 때만 통과했다
   await userEvent.click(screen.getByRole('button', { name: '주방' }))
-  await screen.findByText('우리 학교 · snu.ac.kr')
+  await screen.findByText('우리 학교 · 서울대') // 018: 머리말도 헤더 칩처럼 schoolName
   expect(client.getQueryData(['myGroupbuys', 'A'])).toBeUndefined()
 })
 
