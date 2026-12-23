@@ -29,11 +29,13 @@ public class LoginService {
     private final Clock clock;
     private final AuthProperties props;
     private final Operator operator;
+    private final SchoolNames schoolNames;
     /** 없는 계정에도 같은 해시 비교를 해서 응답 시간 차이를 줄이기 위한 미리 만든 해시. */
     private final String dummyHash;
 
     public LoginService(MemberRepository members, PasswordEncoder encoder, SessionService sessions, JdbcClient jdbc,
-            Clock clock, AuthProperties props, Operator operator) {
+            Clock clock, AuthProperties props, Operator operator, SchoolNames schoolNames) {
+        this.schoolNames = schoolNames;
         this.operator = operator;
         this.jdbc = jdbc;
         this.clock = clock;
@@ -80,7 +82,7 @@ public class LoginService {
         String session = sessions.issueIfPassword(member.getId(), hash).orElseThrow(() -> new ApiException(
                 HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "이메일 또는 비밀번호가 올바르지 않습니다."));
         completeSuccess(emailKey);
-        return new Authenticated(new AuthResponse(MemberView.of(member, operator)), session);
+        return new Authenticated(new AuthResponse(MemberView.of(member, operator, schoolNames)), session);
     }
 
     /**
