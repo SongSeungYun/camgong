@@ -5,7 +5,7 @@
 ## Summary
 
 저장소에 학교 파일 두 개를 두고 백엔드가 기동할 때 읽는다.
-- **손 관리 목록 `school-overrides.tsv` (34줄)**: 같은 학교 도메인 묶음과, 공공데이터로 이름을 못 만드는 학교의 표시 이름을 둔다. 줄마다 출처가 있다. `SchoolDomains`가 이 묶음을 `EXTRA_SCHOOL_DOMAINS`와 합쳐 학교 키를 정한다.
+- **손 관리 목록 `school-overrides.tsv` (32줄, 2026-12-24 출처 재확인으로 34줄에서 줄임)**: 같은 학교 도메인 묶음과, 공공데이터로 이름을 못 만드는 학교의 표시 이름을 둔다. 줄마다 출처가 있다. `SchoolDomains`가 이 묶음을 `EXTRA_SCHOOL_DOMAINS`와 합쳐 학교 키를 정한다.
 - **생성 목록 `schools.tsv` (약 400줄)**: 학교 키 → 표시 이름. 교육통계서비스(KESS) 고등교육기관 자료의 스냅샷과 손 관리 목록으로 `scripts/schools/build.py`가 만든다. 손으로 고치지 않는다.
 
 로그인 본인 정보(`member`)에 `schoolName`을 더하고, 헤더 칩은 `schoolName ?? school`을 보여준다.
@@ -50,6 +50,7 @@
     - 제공형태가 "기관자체에서 다운로드(제공데이터URL기재)"이고, URL이 KESS 데이터셋 페이지다.
     - 업데이트 주기는 "수시 (자동 갱신)"다.
     - 그래서 등록일이 2024년이어도 KESS에 올라오는 2026 파일에 같은 조건이 걸린다.
+    - 단, 그 URL은 데이터셋 학교별 탭이다. 주소록(자료실 글 6876968)은 이 등록이 직접 덮지 않는다(2026-12-24 확인). 주소록을 쓰는 동안 스냅샷 머리의 이용 조건은 KESS 공공데이터 이용정책(https://kess.kedi.re.kr/post/6662659)만 적는다. 학교별 파일은 KESS 팝업에 소속·사용목적을 넣어야 받을 수 있어 사용자가 받는다.
   - KESS "공공데이터 이용정책": "공공데이터법에 따라 누구나 이용가능하고, 영리 목적의 이용을 포함한 자유로운 활용이 보장됩니다."
   - KESS "지적재산보호정책"의 "데이터베이스 구축에 이용하는 것… 금지"는 사이트 게시물(문서·영상) 전반의 일반 조항이다. 공공데이터에는 위의 이용정책이 따로 있어 그쪽을 따른다.
 - 파일 머리에 출처 기관, 자료 이름, 기준일, 이용 조건 링크를 적는다.
@@ -105,7 +106,7 @@
 - **대표 키 규칙**
   - 그 학교의 KESS 홈페이지 키다(사용자 확인 2026-12-18 "1 ㅇㅇ"). 예: 성균관 `skku.edu`, 동국 `dongguk.edu`, 숭실 `ssu.ac.kr`, 순천 `sunchon.ac.kr`.
   - 이미 회원이나 공구가 쓰는 키가 있으면 그 키를 쓴다. 지금 실서버는 `khu.ac.kr`뿐이고, 경희대는 묶음이 없어 그대로다.
-- **첫 목록 34줄**: [contracts](contracts/school-name-change.md#첫-손-관리-목록)에 있다.
+- **첫 목록 32줄**(2026-12-24 재확인): [contracts](contracts/school-name-change.md#첫-손-관리-목록)에 있다.
   - ac.kr 밖 7: 성균관, 이화, 한동, 상명, 숭실사이버, 동국, 전주교대
   - 학생 별칭 8: 숭실, 부경, 창원, 순천, 숙명, 영남, 충북, 계명
   - 통합 5: 강원, 경상국립, 경국, 한경국립, 원광
@@ -156,7 +157,7 @@
    - `g.skku.edu`와 `skku.edu` → `skku.edu`
    - `soongsil.ac.kr`과 `ssu.ac.kr` → `ssu.ac.kr`
    - `sm.ac.kr` → `sookmyung.ac.kr`
-   - `gwnu.ac.kr`과 `kangnung.ac.kr` → `kangwon.ac.kr`
+   - `gwnu.ac.kr` → `kangwon.ac.kr` (`kangnung.ac.kr`은 2026-12-24 재확인에서 뺐다)
    - `gs.cwnu.ac.kr` → `changwon.ac.kr`
    - `kku.ac.kr` ≠ `konkuk.ac.kr`
    - `ewhain.net` → `ewha.ac.kr`

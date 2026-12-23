@@ -62,7 +62,7 @@ kku.ac.kr	kku.ac.kr	건국대 글로컬	KESS 분교 www.kku.ac.kr
 
 ```
 # 생성: scripts/schools/build.py — 손으로 고치지 않는다
-# 출처: 교육부·한국교육개발원 교육통계서비스, 고등교육기관 주소록 2026(기준 2026-04-01). 이용 조건: 공공데이터포털 15139277 "이용허락범위 제한 없음"
+# 출처: 교육부·한국교육개발원 교육통계서비스, 고등교육기관 주소록 2026(기준 2026-04-01). 이용 조건: KESS 공공데이터 이용정책 https://kess.kedi.re.kr/post/6662659
 # 손 관리: school-overrides.tsv
 khu.ac.kr	경희대	경희대학교	대학교
 kku.ac.kr	건국대 글로컬	건국대학교	대학교
@@ -96,7 +96,7 @@ python3 scripts/schools/build.py --check                     # 저장소 파일�
 
 ## 첫 손 관리 목록
 
-34줄. 출처는 파일에 줄마다 적는다. 아래 "같은 학교로 묶는 도메인"에는 키 자신도 들어 있다.
+32줄(2026-12-24 출처 재확인: 34줄에서 공식 근거가 없는 도메인 6개를 빼 32줄. `jnue.ac.kr`·`cbu.ac.kr`·`kangnung.ac.kr`·`gmu.ac.kr`·`keimyung.ac.kr`·`gntech.ac.kr`은 리다이렉트·DNS·WHOIS·뉴스뿐이었다. 빠진 도메인은 018 전처럼 따로 된 학교 키다). 출처는 파일에 줄마다 적는다. 아래 "같은 학교로 묶는 도메인"에는 키 자신도 들어 있다.
 
 | 무엇 | 학교 키 | 같은 학교로 묶는 도메인 | 표시 이름 |
 |------|---------|-------------------------|-----------|
@@ -106,17 +106,15 @@ python3 scripts/schools/build.py --check                     # 저장소 파일�
 | | `smu.ac.kr` | smu.ac.kr, sangmyung.kr, smuc.ac.kr | |
 | | `kcu.ac` | kcu.ac | |
 | | `dongguk.edu` | dongguk.edu, dgu.ac.kr | |
-| | `jnue.kr` | jnue.kr, jnue.ac.kr | |
+| | `jnue.kr` | jnue.kr | |
 | 학생 별칭 | `ssu.ac.kr` | ssu.ac.kr, soongsil.ac.kr | |
 | | `pknu.ac.kr` | pknu.ac.kr, pukyong.ac.kr | |
 | | `changwon.ac.kr` | changwon.ac.kr, cwnu.ac.kr, gc.ac.kr, namhae.ac.kr | |
 | | `sunchon.ac.kr` | sunchon.ac.kr, scnu.ac.kr | |
 | | `sookmyung.ac.kr` | sookmyung.ac.kr, sm.ac.kr | |
 | | `yu.ac.kr` | yu.ac.kr, ynu.ac.kr | |
-| | `chungbuk.ac.kr` | chungbuk.ac.kr, cbnu.ac.kr, cbu.ac.kr | |
-| | `kmu.ac.kr` | kmu.ac.kr, gmu.ac.kr, keimyung.ac.kr | |
-| 통합 | `kangwon.ac.kr` | kangwon.ac.kr, gwnu.ac.kr, kangnung.ac.kr | |
-| | `gnu.ac.kr` | gnu.ac.kr, gntech.ac.kr | |
+| | `chungbuk.ac.kr` | chungbuk.ac.kr, cbnu.ac.kr | |
+| 통합 | `kangwon.ac.kr` | kangwon.ac.kr, gwnu.ac.kr | |
 | | `gknu.ac.kr` | gknu.ac.kr, andong.ac.kr, anu.ac.kr, gpc.ac.kr | |
 | | `hknu.ac.kr` | hknu.ac.kr, knuw.ac.kr, pt-hknu.ac.kr | |
 | | `wku.ac.kr` | wku.ac.kr, wu.ac.kr | |

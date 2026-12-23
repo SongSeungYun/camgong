@@ -72,7 +72,7 @@
 2. **Given** 이화·한동·상명·숭실사이버 학생이고, **When** 각자의 학생 메일(`ewhain.net`, `handong.edu`, `sangmyung.kr`, `kcu.ac`)로 가입하면, **Then** 가입되고 각 학교 이름이 보인다.
 3. **Given** `soongsil.ac.kr` 회원이 공구를 열었고, **When** `ssu.ac.kr` 회원이 보면, **Then** 같은 학교 공구로 보이고 참여할 수 있다.
 4. **Given** 숙명 학생이 받는 주소 별칭 `sm.ac.kr`로 가입하면, **Then** `sookmyung.ac.kr` 회원과 같은 학교다.
-5. **Given** 옛 학교 도메인(`gwnu.ac.kr`, `kangnung.ac.kr`)으로 가입하면, **Then** 강원대 회원과 같은 학교다.
+5. **Given** 옛 학교 도메인(`gwnu.ac.kr`)으로 가입하면, **Then** 강원대 회원과 같은 학교다. (`kangnung.ac.kr`은 2026-12-24 출처 재확인에서 뺐다. 공식 근거가 DNS뿐이었다)
 6. **Given** 건국대 글로컬(`kku.ac.kr`) 회원이면, **Then** 건국대(`konkuk.ac.kr`)와 다른 학교다. 헤더 이름도 본교와 구분된다.
 7. **Given** 이미 `khu.ac.kr` 회원과 공구가 있는 실서버에 이 기능을 배포하면, **Then** 기존 회원과 공구의 학교는 하나도 바뀌지 않는다.
 
