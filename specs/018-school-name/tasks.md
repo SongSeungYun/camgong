@@ -59,7 +59,7 @@
   - 손 관리 목록 대표 키가 모두 `schools.tsv`에 있음
 - [ ] T012 [P] `src/main/java/com/camgong/auth/SchoolNames.java`와 `src/test/java/com/camgong/auth/SchoolNamesTest.java`(plan 결정 5, 7의 2).
   - `Optional<String> nameOf(String school)`
-  - 헷갈리는 키 짝: `jeju`/`jejunu`/`cju`, `kcu.ac.kr`/`kcu.ac`, `knu`·`cnu`·`kmu`·`kookmin`
+  - 헷갈리는 키 짝: `jeju`/`jejunu`/`cju`, `kcu.ac.kr`(이름 없음)/`kcu.ac`, `knu`·`cnu`·`kmu`·`kookmin`
   - `seonam.ac.kr`·`aumc.ac.kr`은 이름 없음
   - 예외표가 규칙보다 먼저: `knsu.ac.kr` → 한체대, `kumoh.ac.kr` → 금오공대
 
@@ -87,8 +87,8 @@
 **독립 확인**: 로컬에서 `@g.skku.edu`로 가입할 수 있고, 헤더에 "성균관대"가 보인다.
 
 - [ ] T017 [US2] `src/test/java/com/camgong/auth/SignupDomainIT.java`
-  - `@g.skku.edu` 가입 신청 200, 확인 뒤 `member.school = "skku.edu"`, `schoolName = "성균관대"`
-  - `@ewhain.net` 가입 신청 200
+  - `@g.skku.edu` 가입 신청 202, 확인 뒤 `member.school = "skku.edu"`, `schoolName = "성균관대"`
+  - `@ewhain.net` 가입 신청 202
 - [ ] T018 [US2] 공구 학교 범위 통합 테스트(009 테스트 옆)
   - `soongsil.ac.kr` 회원이 연 공구에 `ssu.ac.kr` 회원이 참여할 수 있다.
   - `kku.ac.kr` 회원은 `konkuk.ac.kr` 공구를 목록에서 보지 못하고 참여도 못 한다.

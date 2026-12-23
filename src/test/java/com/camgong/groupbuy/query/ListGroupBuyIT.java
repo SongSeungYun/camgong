@@ -176,6 +176,20 @@ class ListGroupBuyIT extends IntegrationTestBase {
         list("?q=RICE").andExpect(jsonPath("$.items[*].id", contains((int) id)));
     }
 
+    /** research 결정 3: 기본 콜레이션 utf8mb4_0900_ai_ci 로 비교해 악센트(é = e)와 전각(ａ = a)도 같은 글자로 본다. */
+    @Test
+    void searchAlsoIgnoresAccentsAndFullWidthLetters() throws Exception {
+        long cafe = open("Café Latte", "x");
+        long note = open("abc 노트", "x");
+
+        for (String q : new String[] { "cafe", "CAFÉ", "ｃａｆｅ" }) {
+            mockMvc.perform(get("/api/groupbuys").param("q", q)).andExpect(jsonPath("$.items[*].id", contains((int) cafe)));
+        }
+        for (String q : new String[] { "àbc", "ＡＢＣ" }) {
+            mockMvc.perform(get("/api/groupbuys").param("q", q)).andExpect(jsonPath("$.items[*].id", contains((int) note)));
+        }
+    }
+
     @Test
     void wildcardCharactersInSearchAreLiteral() throws Exception {
         long percent = open("100% 정품", "x");

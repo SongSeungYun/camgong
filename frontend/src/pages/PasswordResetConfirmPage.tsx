@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { confirmPasswordReset } from '../features/auth/api'
@@ -7,6 +7,7 @@ import { useSession } from '../features/auth/session'
 import { ApiError } from '../shared/api/client'
 import { applyServerErrors } from '../shared/lib/formErrors'
 import { errorMessage } from '../shared/lib/errorMessage'
+import { useFocusIfLost } from '../shared/lib/useFocusIfLost'
 import { Button, Card, Layout, TextField } from '../shared/ui'
 
 const TOKEN_CODES = ['TOKEN_USED', 'TOKEN_EXPIRED', 'INVALID_TOKEN']
@@ -27,9 +28,13 @@ export default function PasswordResetConfirmPage() {
   const { register, handleSubmit, setError, formState: { errors } } = useForm<Form>()
   const [topErrors, setTopErrors] = useState<string[]>([])
   const [tokenError, setTokenError] = useState<ApiError | null>(token ? null : new ApiError(400, 'INVALID_TOKEN'))
+  const tokenErrorRef = useRef<HTMLParagraphElement>(null)
+  // 제출 뒤 토큰 오류로 폼이 사라지면 포커스를 이유 문구로(token이 없어 처음부터 보이는 경우는 뺏지 않는다)
+  useFocusIfLost(tokenErrorRef, !!token && !!tokenError, [tokenError])
 
   const m = useMutation({
     mutationFn: (password: string) => confirmPasswordReset(token, password),
+    networkMode: 'always', // 오프라인이어도 멈춰 있지 않고 바로 실패로 안내한다(다시 연결될 때 모르게 바뀌지 않게, 비밀번호가 멈춘 요청에 남지 않게)
     gcTime: 0, // 비밀번호(variables)가 캐시에 남지 않게
     onSuccess: () => {
       // 먼저 비운다: 로그인 상태로 /login에 가면 목록으로 돌려보낸다
@@ -47,7 +52,7 @@ export default function PasswordResetConfirmPage() {
     return (
       <Layout>
         <h1>새 비밀번호 정하기</h1>
-        <p role="alert">{errorMessage(tokenError)}</p>
+        <p ref={tokenErrorRef} tabIndex={-1} role="alert">{errorMessage(tokenError)}</p>
         <p><Link to="/password-reset">다시 요청하기</Link></p>
       </Layout>
     )
@@ -66,8 +71,7 @@ export default function PasswordResetConfirmPage() {
             m.mutate(f.password)
           })}
         >
-          <TextField label="새 비밀번호" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
-          <p>8자 이상(72바이트 이하).</p>
+          <TextField label="새 비밀번호" type="password" autoComplete="new-password" hint="8자 이상(72바이트 이하)." error={errors.password?.message} {...register('password')} />
           <TextField label="새 비밀번호 확인" type="password" autoComplete="new-password" error={errors.again?.message} {...register('again')} />
           {topErrors.map((t) => <p key={t} role="alert">{t}</p>)}
           <Button type="submit" pending={m.isPending}>비밀번호 바꾸기</Button>

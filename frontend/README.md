@@ -15,7 +15,7 @@ VITE_USE_MOCK=true npm run dev      # 백엔드 없이 MSW 목으로 실행
 
 ```sh
 npm test            # Vitest (MSW 목)
-npm run e2e         # Playwright (360px 모바일 + 1280px 데스크톱, 목 모드)
+npm run e2e         # Playwright (360px 모바일 + 1280px 데스크톱, 목 모드). 5173을 다른 앱이 쓰면 E2E_PORT=5183 npm run e2e
 npm run typecheck
 npm run lint
 ```

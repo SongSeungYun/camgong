@@ -203,6 +203,20 @@ public abstract class IntegrationTestBase {
                 key.substring(key.indexOf('@') + 1));
     }
 
+    /**
+     * INSERT 하고 그 행의 AUTO_INCREMENT id 를 같은 문장의 생성 키로 돌려준다. INSERT 뒤 따로 SELECT LAST_INSERT_ID() 를 부르면 풀에서 다른
+     * 커넥션을 받을 수 있어(다른 스레드가 커넥션을 쓰는 동시성 테스트) 0 이나 다른 행의 id 가 나온다(LAST_INSERT_ID 는 커넥션마다 따로다).
+     */
+    protected static long insertReturningId(JdbcTemplate jdbc, String sql, Object... args) {
+        org.springframework.jdbc.support.KeyHolder key = new org.springframework.jdbc.support.GeneratedKeyHolder();
+        jdbc.update(c -> {
+            java.sql.PreparedStatement ps = c.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS);
+            new org.springframework.jdbc.core.ArgumentPreparedStatementSetter(args).setValues(ps);
+            return ps;
+        }, key);
+        return key.getKey().longValue();
+    }
+
     /** 운영자 회원(015). 비밀번호 password1 로 로그인할 수 있다. */
     protected void seedOperator() {
         seedLoginMember(OPERATOR, OPERATOR_EMAIL, "운영자", "password1");

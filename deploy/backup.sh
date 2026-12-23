@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # camgong DB 를 날짜별 파일로 덤프한다. 예: crontab 에 `0 4 * * * /path/to/deploy/backup.sh`
 # 복구: gunzip -c <파일> | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot camgong'
+#   먼저 DB를 비운다(덤프 뒤 마이그레이션이 만든 표가 남으면 다음 기동이 실패한다). 순서는 docs/deploy-checklist.md 7.1의 6.
 set -euo pipefail
 umask 077   # 덤프에 이메일·비밀번호 해시가 들어 있다. 서버의 다른 사용자가 못 읽게
 cd "$(dirname "$0")"

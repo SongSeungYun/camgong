@@ -257,6 +257,39 @@ describe('학교 범위 목록 (009)', () => {
     await waitFor(() => expect(screen.getByTestId('school-status').textContent).toBe(''))
   })
 
+  // 009 계약: /api/schools의 q는 앞뒤 공백 무시, 1~50자(글자 수), 넘으면 400. 화면은 앞 50자만 보내 400 안내를 띄우지 않는다
+  test('학교 검색어가 50자를 넘으면 앞뒤 공백을 지운 뒤 앞 50자(글자 단위)만 소문자로 보낸다', async () => {
+    const sent: string[] = []
+    server.use(http.get('/api/schools', ({ request }) => void sent.push(new URL(request.url).searchParams.get('q')!)))
+    renderApp('/')
+    await screen.findAllByRole('listitem')
+    await userEvent.click(combo())
+    await userEvent.paste(`　 ${'A'.repeat(50)}b `)
+    await screen.findByText('맞는 학교가 없어요.') // 51자를 그대로 보냈으면 400이라 "불러오지 못했어요"다
+    expect(sent).toEqual(['a'.repeat(50)])
+    await userEvent.clear(combo())
+    await userEvent.paste('😀'.repeat(51)) // 이모지는 UTF-16 두 단위지만 한 글자다(서버 Keys.length와 같다)
+    await waitFor(() => expect(sent).toHaveLength(2))
+    expect(sent[1]).toBe('😀'.repeat(50))
+    await screen.findByText('맞는 학교가 없어요.')
+  })
+
+  test('학교 검색어가 공백뿐이면(전각 공백 U+3000 포함) 검색하지 않고, 앞뒤 전각 공백은 지우고 찾는다', async () => {
+    const sent: string[] = []
+    server.use(http.get('/api/schools', ({ request }) => void sent.push(new URL(request.url).searchParams.get('q')!)))
+    renderApp('/')
+    await screen.findAllByRole('listitem')
+    await userEvent.click(combo())
+    await userEvent.paste('　 　')
+    await new Promise((r) => setTimeout(r, 400)) // 디바운스(300ms)가 지나도
+    expect(sent).toEqual([])
+    expect(screen.getByTestId('school-status').textContent).toBe('')
+    expect(listbox().hidden).toBe(true)
+    await userEvent.paste('snu　')
+    await waitFor(() => expect(within(listbox()).getAllByRole('option').map((o) => o.textContent)).toEqual(['snu.ac.kr', 'snue.ac.kr']))
+    expect(sent).toEqual(['snu'])
+  })
+
   test('재검수 3: 로그인 확인이 실패한 상태에서 헤더의 "로그인 다시 확인"으로 빠져나온다', async () => {
     mockState.sessionMemberId = 1
     server.use(http.get('/api/auth/me', () => new HttpResponse(null, { status: 503 }), { once: true }))

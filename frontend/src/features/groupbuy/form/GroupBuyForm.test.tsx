@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
@@ -256,6 +257,22 @@ describe('취소·권한', () => {
     const notice = await screen.findByText('공구를 취소했어요. 목록에서 사라졌어요.')
     await waitFor(() => expect(document.activeElement).toBe(notice))
     await waitFor(() => expect(router.state.location.state).toBeNull())
+  })
+
+  test('검수: 오프라인이어도 공구 취소 대화상자에 갇히지 않는다(요청을 바로 보내고 실패면 안내)', async () => {
+    seedGroupBuy()
+    asOrganizer()
+    renderApp('/groupbuys/1')
+    await userEvent.click(await screen.findByRole('button', { name: '공구 취소' }))
+    onlineManager.setOnline(false)
+    try {
+      server.use(http.post('/api/groupbuys/1/cancel', () => HttpResponse.error()))
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '공구 취소하기' }))
+      await screen.findByText('잠시 문제가 생겼어요. 다시 시도해 주세요.')
+      expect(screen.queryByRole('dialog')).toBeNull()
+    } finally {
+      onlineManager.setOnline(true)
+    }
   })
 
   test('취소가 NOT_MODIFIABLE로 거부되면 사유 문구를 보인다', async () => {

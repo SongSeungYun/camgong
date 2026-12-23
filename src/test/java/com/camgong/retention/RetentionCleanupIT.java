@@ -134,6 +134,21 @@ class RetentionCleanupIT extends IntegrationTestBase {
         return rows;
     }
 
+    /** 015 FR-007: 내린 공구도 012 규칙대로 지운다. 끝난 날은 내린 시각이다(FR-005, ended_at). */
+    @Test
+    void removedGroupBuysEndedOverAYearAgoGoTooAndYoungerOnesStay() {
+        long removed = groupBuyEnded("REMOVED", YEAR.plusMinutes(1));
+        long young = groupBuyEnded("REMOVED", YEAR.minusMinutes(1));
+        List<Map<String, Object>> keptBefore = snapshotOf(young);
+
+        assertThat(cleanup.run().groupBuys()).isEqualTo(1);
+
+        assertThat(count("SELECT COUNT(*) FROM group_buy WHERE id = ?", removed)).isZero();
+        assertThat(count("SELECT COUNT(*) FROM participation WHERE group_buy_id = ?", removed)).isZero();
+        assertThat(count("SELECT COUNT(*) FROM notification WHERE group_buy_id = ?", removed)).isZero();
+        assertThat(snapshotOf(young)).isEqualTo(keptBefore);
+    }
+
     @Test
     void nothingYoungerThanAYearOrUnfinishedIsTouched() {
         groupBuyEnded("COMPLETED", YEAR);                  // 정확히 365일: 남는다(ended_at < 기준)

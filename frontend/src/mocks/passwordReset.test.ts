@@ -50,6 +50,16 @@ describe('목 비밀번호 재설정 (011)', () => {
     expect(mockState.members.find((m) => m.id === 1)!.password).toBe('new-password-1')
   })
 
+  test('검수: 비밀번호 규칙의 순서와 문구가 서버(SignupService.passwordProblem)와 같다', async () => {
+    await requestPasswordReset('organizer@school.ac.kr')
+    const token = tokenOf('organizer@school.ac.kr')!
+    const message = async (pw: string) => (await fail(confirmPasswordReset(token, pw))).fieldErrors.map((f) => f.message)
+    expect(await message('')).toEqual(['비밀번호를 입력해 주세요.'])
+    expect(await message('   ')).toEqual(['비밀번호를 입력해 주세요.']) // 8자 미만이어도 비어 있음이 먼저
+    expect(await message('short')).toEqual(['비밀번호는 8자 이상이어야 합니다.'])
+    expect(await message('ㄱ'.repeat(25))).toEqual(['비밀번호는 72바이트(영문 72자, 한글 24자) 이하여야 합니다.'])
+  })
+
   test('확인: 비밀번호 규칙 400(토큰 그대로) → 204(비밀번호 바뀜, 세션 끝, 실패 기록 지움) → 같은 링크 409', async () => {
     mockState.sessionMemberId = 1
     mockState.loginFailures = 5
