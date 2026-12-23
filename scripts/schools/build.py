@@ -221,7 +221,7 @@ def import_xlsx(src, url, downloaded):
     day = f'{date[1]}-{int(date[2]):02d}-{int(date[3]):02d}'
     out = [f'# 출처: 교육부·한국교육개발원 교육통계서비스(KESS) {Path(src).name}(기준 {day})',
            f'# 내려받은 곳: {url} ({downloaded})',
-           '# 이용 조건: 공공데이터포털 15139277 "이용허락범위 제한 없음", KESS 공공데이터 이용정책 https://kess.kedi.re.kr/post/6662659',
+           '# 이용 조건: KESS 공공데이터 이용정책 https://kess.kedi.re.kr/post/6662659',
            *[f'# 원본 머리: {n}' for n in notes],
            '# 고등교육기관 행만 남긴다(대학원 과정 행은 대학원대학교만). 주소·전화는 넣지 않는다.',
            '\t'.join(COLUMNS)]

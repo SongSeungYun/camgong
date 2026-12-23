@@ -140,7 +140,11 @@ class SchoolDomainsTest {
             "a@sm.ac.kr, sookmyung.ac.kr",
             "a@sookmyung.ac.kr, sookmyung.ac.kr",
             "a@gwnu.ac.kr, kangwon.ac.kr",
-            "a@kangnung.ac.kr, kangwon.ac.kr",
+            "a@kangnung.ac.kr, kangnung.ac.kr",     // 근거가 DNS 뿐이라 묶지 않았다(2026-12-24 조사)
+            "a@gntech.ac.kr, gntech.ac.kr",
+            "a@keimyung.ac.kr, keimyung.ac.kr",
+            "a@cbu.ac.kr, cbu.ac.kr",
+            "a@jnue.ac.kr, jnue.ac.kr",
             "a@gs.cwnu.ac.kr, changwon.ac.kr",
             "a@s.scnu.ac.kr, sunchon.ac.kr",
             "a@stu.kmu.ac.kr, kmu.ac.kr",
