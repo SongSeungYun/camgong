@@ -1,13 +1,15 @@
 /* 뼈대(design-v2 3.1): 헤더와 하단 탭. 넓은 화면은 읽기 폭으로 가운데 정렬 */
 .header {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 10px;
   max-width: var(--read-width); margin: 0 auto; padding: 12px var(--space-4) 4px 20px;
 }
-.logo { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch); color: var(--color-text); text-decoration: none; font-family: var(--font-display); font-size: 24px; }
+.logo { flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch); color: var(--color-text); text-decoration: none; font-family: var(--font-display); font-size: 24px; }
 .logoMark { width: 32px; height: 32px; border-radius: 11px; background: var(--color-primary); display: inline-flex; align-items: center; justify-content: center; }
 .school {
   font-size: 12px; color: var(--color-muted); background: var(--color-surface); border: 1px solid var(--color-border);
   border-radius: 999px; padding: 3px 10px; min-width: 0;
+  /* 018: 긴 이름은 남은 폭 안에서 줄어들고 말줄임표로 자른다. 헤더는 한 줄(SC-006) */
+  flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bell, .login, .end { margin-left: auto; }
 .bell {

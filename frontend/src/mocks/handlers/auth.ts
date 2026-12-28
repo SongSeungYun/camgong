@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { chars, hasInvisible, reservedKey, strip } from '../text'
-import { NOT_UNIVERSITY, schoolOf } from '../school'
+import { NOT_UNIVERSITY, schoolNameOf, schoolOf } from '../school'
 import { currentMember, isOperator, mockState } from '../state'
 import { shownStatus } from './groupbuys'
 import type { SeedMember } from '../data/seed'
@@ -8,7 +8,7 @@ import type { SeedMember } from '../data/seed'
 const problem = (status: number, title: string, extra: Record<string, unknown> = {}, headers?: HeadersInit) =>
   HttpResponse.json({ title, status, ...extra }, { status, headers })
 
-const toMember = (m: SeedMember) => ({ member: { id: m.id, displayName: m.displayName, school: m.school, operator: isOperator(m) } })
+const toMember = (m: SeedMember) => ({ member: { id: m.id, displayName: m.displayName, school: m.school, schoolName: schoolNameOf(m.school), operator: isOperator(m) } })
 const RESEND_MS = 60_000
 export const WITHDRAWN_NAME = '탈퇴한 회원'
 const DAY_MS = 86_400_000

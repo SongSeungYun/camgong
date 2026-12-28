@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
@@ -110,7 +110,7 @@ test('T028 경로 2: 다른 탭에서 A 로그아웃·B 로그인 뒤 me 재확�
   // snu.ac.kr의 모집 중 공구가 있는 카테고리(시드 48번, 주방)여야 범위가 어긋난 카드가 와 me를 다시 확인한다.
   // 빈 카테고리(예: 생활용품)면 어긋남이 안 보여, 다른 재조회가 우연히 끼어들 때만 통과했다
   await userEvent.click(screen.getByRole('button', { name: '주방' }))
-  await screen.findByText('우리 학교 · snu.ac.kr')
+  await screen.findByText('우리 학교 · 서울대') // 018: 머리말도 헤더 칩처럼 schoolName
   expect(client.getQueryData(['myGroupbuys', 'A'])).toBeUndefined()
 })
 
@@ -129,4 +129,19 @@ test('T028: 같은 회원이 다시 로그인하면 캐시를 지우지 않는�
   await userEvent.click(screen.getByRole('button', { name: '로그인' }))
   await screen.findByRole('link', { name: /^알림/ })
   expect(client.getQueryData(['myGroupbuys', 'A'])).toBe('A의 내 활동')
+})
+
+test('018: 로그아웃 뒤 다른 학교 계정으로 로그인하면 헤더 칩이 새 학교 이름으로 바뀐다', async () => {
+  mockState.sessionMemberId = 1
+  const { router } = renderApp('/me')
+  const header = await screen.findByRole('banner')
+  await within(header).findByText('school.ac.kr')
+  await userEvent.click(await screen.findByRole('button', { name: '로그아웃' }))
+  await within(header).findByRole('link', { name: '로그인' })
+  await router.navigate('/login')
+  await userEvent.type(await screen.findByLabelText('이메일'), 'kim@snu.ac.kr')
+  await userEvent.type(screen.getByLabelText('비밀번호'), 'password1234')
+  await userEvent.click(screen.getByRole('button', { name: '로그인' }))
+  await within(header).findByText('서울대')
+  expect(within(header).queryByText('school.ac.kr')).toBeNull()
 })

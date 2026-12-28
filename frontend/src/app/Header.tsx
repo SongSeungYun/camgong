@@ -30,7 +30,7 @@ export function Header() {
       </Link>
       {status === 'authenticated' ? (
         <>
-          {member?.school && <span className={s.school}>{member.school}</span>}
+          {member?.school && <span className={s.school}>{member.schoolName ?? member.school}</span>}
           <NotificationBell />
         </>
       ) : status === 'anonymous' ? (

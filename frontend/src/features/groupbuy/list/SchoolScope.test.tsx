@@ -102,6 +102,15 @@ describe('학교 범위 목록 (009)', () => {
     await waitFor(() => expect(sent).toBeNull())
   })
 
+  test('018: 머리말은 헤더 칩과 같이 schoolName, 없으면 school 키(위 school.ac.kr)', async () => {
+    const id = mockState.nextMemberId++
+    mockState.members.push({ id, displayName: '긴학교', email: 'l@kdis.ac.kr', password: 'password1234', school: 'kdis.ac.kr' }) // 목 이름표의 17자 이름
+    mockState.sessionMemberId = id
+    renderApp('/')
+    await screen.findByText('우리 학교 · 한국개발연구원국제정책대학원대학교')
+    expect(screen.queryByText(/kdis\.ac\.kr/)).toBeNull()
+  })
+
   test('비로그인으로 본 전국 목록 캐시가 로그인 뒤 목록에 섞이지 않는다', async () => {
     const { router } = renderApp('/')
     await screen.findAllByRole('listitem')

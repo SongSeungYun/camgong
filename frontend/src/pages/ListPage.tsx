@@ -51,7 +51,7 @@ export default function ListPage() {
     <Layout>
       <h1 className={s.pageTitle}>{mySchool !== null ? '우리 학교 공구' : '공구 목록'}</h1>
       {notice && <p role="status" tabIndex={-1} ref={noticeRef}>{notice}</p>}
-      {mySchool !== null && <p className={s.scope}>우리 학교 · {mySchool}</p>}
+      {mySchool !== null && <p className={s.scope}>우리 학교 · {member?.schoolName ?? mySchool}</p>}
       <ListFilters params={params} qInput={qInput} onQ={setQInput} onChange={setParams}>
         {anonymous && <SchoolSearch selected={params.school} onSelect={(school) => setParams({ school })} />}
       </ListFilters>

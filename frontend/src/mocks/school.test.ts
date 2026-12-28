@@ -21,12 +21,30 @@ test('가입 도메인: ac.kr(하위 도메인 포함)과 추가 묶음은 받�
   for (const email of ['new1@snu.ac.kr', 'lee@cs.snu.ac.kr', 'a@skku.edu', 'b@g.skku.edu', 'c@mail.skku.edu', 'D@SNU.AC.KR']) {
     await post('/api/auth/signup', { email })
   }
-  for (const email of ['a@stanford.edu', 'a@gmail.com', 'a@ac.kr', 'a@fakeac.kr', 'a@snu.ac.kr.evil.com']) {
+  // 018: 서버 SchoolDomains처럼 도메인 형식(라벨은 [a-z0-9-]+, 빈 라벨 없음)이 아니면 묶음도 ac.kr 규칙도 보지 않는다
+  for (const email of ['a@stanford.edu', 'a@gmail.com', 'a@ac.kr', 'a@fakeac.kr', 'a@snu.ac.kr.evil.com', 'a@.skku.edu', 'a@x_y.skku.edu', 'a@.snu.ac.kr', 'a@b@snu.ac.kr']) {
     expect(await err(post('/api/auth/signup', { email }))).toMatchObject({
       status: 400,
       fieldErrors: [{ field: 'email', message: '대학 메일로만 가입할 수 있습니다.' }],
     })
   }
+})
+
+test('018: 목 묶음은 서버 테스트 설정과 같다(skku.edu·g.skku.edu, sogang.ac.kr·sg.ac.kr)', async () => {
+  expect((await join('s@sg.ac.kr', '서학생')).member.school).toBe('sogang.ac.kr')
+  await post('/api/auth/logout')
+  expect((await join('t@mail.sg.ac.kr', '서학생2')).member.school).toBe('sogang.ac.kr')
+})
+
+test('018: member 응답(verify·me·login)에 schoolName, 이름표에 없는 키는 null이고 필드는 늘 있다', async () => {
+  expect((await join('k@khu.ac.kr', '경학생')).member).toMatchObject({ school: 'khu.ac.kr', schoolName: '경희대' })
+  expect(await get('/api/auth/me')).toMatchObject({ member: { school: 'khu.ac.kr', schoolName: '경희대' } })
+  await post('/api/auth/logout')
+  expect((await join('g@g.skku.edu', '성학생')).member).toMatchObject({ school: 'skku.edu', schoolName: '성균관대' })
+  await post('/api/auth/logout')
+  expect((await join('n@nowhere.ac.kr', '없학생')).member).toEqual(expect.objectContaining({ school: 'nowhere.ac.kr', schoolName: null }))
+  await post('/api/auth/logout')
+  expect(await post('/api/auth/login', { email: 'kim@snu.ac.kr', password: 'password1234' })).toMatchObject({ member: { school: 'snu.ac.kr', schoolName: '서울대' } })
 })
 
 test('인증을 마치면 학교가 정해지고 member 응답(verify·me·login)에 school이 있다', async () => {
@@ -35,7 +53,7 @@ test('인증을 마치면 학교가 정해지고 member 응답(verify·me·login
   await post('/api/auth/logout')
   expect((await join('b@g.skku.edu', '성학생')).member.school).toBe('skku.edu') // 묶음의 첫 도메인
   await post('/api/auth/logout')
-  expect(await post('/api/auth/login', { email: 'organizer@school.ac.kr', password: 'password1234' })).toEqual({ member: { id: 1, displayName: '개설자', school: 'school.ac.kr', operator: false } })
+  expect(await post('/api/auth/login', { email: 'organizer@school.ac.kr', password: 'password1234' })).toEqual({ member: { id: 1, displayName: '개설자', school: 'school.ac.kr', schoolName: null, operator: false } })
 })
 
 test('비로그인 목록은 전국이고 카드에 school, school 파라미터로 그 학교만', async () => {
