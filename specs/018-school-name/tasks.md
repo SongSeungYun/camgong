@@ -30,7 +30,7 @@
 - [ ] T006 `scripts/schools/build.py import`를 만들고 `scripts/schools/kess-2026-04-01.tsv`를 만든다.
   - Python 3 표준 라이브러리만 쓴다(xlsx는 `zipfile` + `xml.etree`).
   - 고등교육기관 행만 남긴다. 열은 contracts의 여섯 개다. 주소·전화는 넣지 않는다.
-- [ ] T007 `src/main/resources/school/school-overrides.tsv`를 만든다(contracts 첫 손 관리 목록 34줄).
+- [ ] T007 `src/main/resources/school/school-overrides.tsv`를 만든다(contracts 첫 손 관리 목록, 2026-12-24 출처 재확인으로 32줄).
   - 줄마다 출처를 다시 확인한다. 근거가 약한 줄은 빼고 PR에 적는다.
 - [ ] T008 `scripts/schools/build.py`(기본 동작과 `--check`)를 만들고 `src/main/resources/school/schools.tsv`를 만든다(plan 결정 3).
   - 키 규칙은 `SchoolDomains`와 같은 정규식을 쓴다.
@@ -41,7 +41,7 @@
   - `g.skku.edu`·`skku.edu` → `skku.edu`
   - `soongsil.ac.kr`·`ssu.ac.kr` → `ssu.ac.kr`
   - `sm.ac.kr` → `sookmyung.ac.kr`
-  - `gwnu.ac.kr`·`kangnung.ac.kr` → `kangwon.ac.kr`
+  - `gwnu.ac.kr` → `kangwon.ac.kr` (`kangnung.ac.kr`은 2026-12-24 재확인에서 빠져 따로 된 키)
   - `gs.cwnu.ac.kr` → `changwon.ac.kr`
   - `ewhain.net` → `ewha.ac.kr`
   - `kku.ac.kr` ≠ `konkuk.ac.kr`
