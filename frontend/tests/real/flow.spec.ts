@@ -70,7 +70,7 @@ test('실서버: 가입 → 개설 → 참여 → 체크표 → 알림, 취소·
   await expect(page).toHaveURL(/\/groupbuys\/\d+$/)
   const id = Number(/(\d+)$/.exec(page.url())![1])
   await expect(page.getByRole('heading', { name: 'UI 통합 공구' })).toBeVisible()
-  await expect(page.getByText(/2026-\d\d-\d\d 18:00/)).toBeVisible() // +09:00 마감이 KST 18:00으로
+  await expect(page.getByText(/\d{4}-\d\d-\d\d 18:00/)).toBeVisible() // +09:00 마감이 KST 18:00으로
   expect(await noHScroll(page)).toBe(true)
   await shot(page, '2-detail-organizer')
 
