@@ -14,14 +14,14 @@ export const WITHDRAWN_NAME = '탈퇴한 회원'
 const DAY_MS = 86_400_000
 const RESET_TTL_MS = 3_600_000
 
-/** 002 가입 비밀번호 규칙(인증·재설정 공통) */
+/** 002 가입 비밀번호 규칙(인증·재설정 공통). 순서와 문구는 서버 SignupService.passwordProblem 과 같다 */
 const passwordErrors = (password: string) =>
-  password.length < 8
-    ? [{ field: 'password', message: '8자 이상 입력해 주세요' }]
-    : !password.trim()
-      ? [{ field: 'password', message: '공백만으로는 쓸 수 없어요' }] // 서버 isBlank
+  !password.trim() // 서버 isBlank
+    ? [{ field: 'password', message: '비밀번호를 입력해 주세요.' }]
+    : password.length < 8
+      ? [{ field: 'password', message: '비밀번호는 8자 이상이어야 합니다.' }]
       : new TextEncoder().encode(password).length > 72
-        ? [{ field: 'password', message: '72바이트 이하로 입력해 주세요' }]
+        ? [{ field: 'password', message: '비밀번호는 72바이트(영문 72자, 한글 24자) 이하여야 합니다.' }]
         : password.toLowerCase() === 'password1' // 017 흔한 비밀번호. 목은 이 하나만 거부한다
           ? [{ field: 'password', message: '너무 흔한 비밀번호입니다. 다른 비밀번호를 입력해 주세요.' }]
           : []

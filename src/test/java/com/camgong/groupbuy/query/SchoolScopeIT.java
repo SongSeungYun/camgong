@@ -131,6 +131,35 @@ class SchoolScopeIT extends IntegrationTestBase {
                 "test-session-" + PARTICIPANT))).andExpect(status().isOk()).andExpect(jsonPath("$.items", hasSize(5)));
     }
 
+    /**
+     * 015 계약(막힌 회원의 세션은 다음 요청부터 없는 세션)·010 계약(탈퇴한 회원의 세션은 없는 세션): 공개 목록은 비로그인처럼 전국이고
+     * {@code school} 을 쓴다. 상세는 401 이다. as() 는 세션 행을 다시 넣어 막기·탈퇴 커밋 뒤 삭제에서 빠진 세션과 같다.
+     */
+    @Test
+    void aBlockedOrWithdrawnMembersSessionIsAnonymousForTheListAnd401ForTheDetail() throws Exception {
+        long withdrawing = 12L;
+        seedOperator();
+        seedLoginMember(withdrawing, "w@school.ac.kr", "탈퇴자", "password1");
+        long basis = groupBuy().organizer(PARTICIPANT).status("COMPLETED").quantities(24, 24).insert(jdbc);
+        for (long member : new long[] { PARTICIPANT, withdrawing }) {
+            list("?school=" + OTHER, member).andExpect(jsonPath("$.items[*].id", containsInAnyOrder(ids(a1, a2))));
+        }
+
+        mockMvc.perform(post("/api/operator/groupbuys/" + basis + "/organizer/block").with(as(OPERATOR)))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(post("/api/auth/withdraw").with(as(withdrawing)).contentType(MediaType.APPLICATION_JSON)
+                .content(GroupBuyBodies.json(Map.of("password", "password1")))).andExpect(status().isNoContent());
+
+        for (long member : new long[] { PARTICIPANT, withdrawing }) {
+            list("", member).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[*].id", containsInAnyOrder(ids(a1, a2, b1, b2, b3))));
+            list("?school=" + OTHER, member).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[*].id", containsInAnyOrder(ids(b1, b2, b3))));
+            mockMvc.perform(get("/api/groupbuys/" + a1).with(as(member))).andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.title").value("UNAUTHENTICATED"));
+        }
+    }
+
     @Test
     void theAnonymousSchoolFilterIsAnExactKeyNotAPattern() throws Exception {
         for (String school : new String[] { "other", "ac.kr", "x.other.ac.kr", "%", "%.ac.kr", "other_ac.kr" }) {

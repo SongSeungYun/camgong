@@ -1,5 +1,7 @@
 # API Contract: 공구 목록·상세 조회
 
+> 이후 변경: 학교 범위는 [009 school-api.md](../../009-school-scope/contracts/school-api.md), 운영자 내리기(`REMOVED`, 목록에서 빠짐)와 운영자 상세(`CANCELLED`·`REMOVED` 상태, `organizerStatus`, `openChatUrl`)는 [015 operator-api.md](../../015-operator-actions/contracts/operator-api.md)의 "다른 계약에 미치는 영향"이 기준이다.
+
 읽기 전용. 요청·응답은 JSON, 시간은 오프셋 포함 ISO-8601. `X-Member-Id` 헤더는 임시 인증이다(002에서 교체).
 오류 본문은 001과 같은 `ProblemDetail` + `errors[]`.
 

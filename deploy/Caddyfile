@@ -1,3 +1,16 @@
+# 전역 옵션. 기본 오류 로그(http.log.error)는 요청의 IP·포트·헤더(User-Agent, /verify?token= 이 담긴 Referer)를 남긴다.
+# 처리방침은 IP·기기 정보를 저장하지 않는다고 약속하므로(017 FR-006) 그 필드만 지운다. 오류 줄 자체는 남는다.
+{
+	log default {
+		format filter {
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+			request>headers delete
+		}
+	}
+}
+
 # DOMAIN 이 실제 도메인이면 Let's Encrypt 인증서를, localhost 면 Caddy 내부 인증서를 쓴다.
 {$DOMAIN} {
 	encode

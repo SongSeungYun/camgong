@@ -29,6 +29,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+    # 로그 크기 상한은 backend 와 같다(최대 10MB × 3개).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   backend:
     build:
@@ -97,6 +103,12 @@ services:
       # 인증서를 잃으면 재발급 횟수 제한에 걸릴 수 있다. 지우지 않는다.
       - caddy-data:/data
       - caddy-config:/config
+    # Caddy 오류 로그도 돌린다(IP·헤더는 Caddyfile 에서 지운다). backend 와 같은 상한.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       - backend
 

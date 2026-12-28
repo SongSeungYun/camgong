@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { ApiError, get, post } from '../shared/api/client'
+import { ApiError, get, post, put } from '../shared/api/client'
 import { makeGroupBuy } from '../test/factories'
 import { mockState } from './state'
 
@@ -68,6 +68,22 @@ test('내리기: 204, 참여자 모두(개설자 포함, 탈퇴 제외)에게 �
   expect((await detail(1)).status).toBe('REMOVED')
   expect(await err(remove(9999))).toMatchObject({ status: 404 })
   expect(await err(remove('abc'))).toMatchObject({ status: 400 })
+  // 015 계약: 0·음수는 없는 공구와 같은 404, 정수가 아닐 때만 400(서버 @PathVariable Long)
+  for (const id of [0, -1]) for (const call of [remove, block, unblock]) expect(await err(call(id))).toMatchObject({ status: 404 })
+  expect(await err(block('1.5'))).toMatchObject({ status: 400 })
+})
+
+test('내리기 전에 받은 완료 알림도 내린 뒤엔 링크가 없다(서버처럼 지금 공구 상태로 정한다)', async () => {
+  mockState.groupBuys = [makeGroupBuy({ id: 1, status: 'COMPLETED', participations: [{ memberId: 2, quantity: 1 }] })]
+  mockState.notifications = [{ id: 1, memberId: 2, type: 'GROUPBUY_COMPLETED', groupBuyId: 1, groupBuyTitle: '공구', changedFields: null, createdAt: new Date().toISOString(), read: false, linkable: true }]
+  const linkable = async () => (await get<{ items: { id: number; linkable: boolean }[] }>('/api/notifications')).items.find((n) => n.id === 1)!.linkable
+  mockState.sessionMemberId = 2
+  expect(await linkable()).toBe(true)
+  mockState.sessionMemberId = OP
+  await remove(1)
+  mockState.sessionMemberId = 2
+  expect(await linkable()).toBe(false)
+  expect((await put<{ linkable: boolean }>('/api/notifications/1/read')).linkable).toBe(false)
 })
 
 test('취소된 공구를 내리면 알림이 없다', async () => {

@@ -72,7 +72,7 @@
 2. **Given** 이화·한동·상명·숭실사이버 학생이고, **When** 각자의 학생 메일(`ewhain.net`, `handong.edu`, `sangmyung.kr`, `kcu.ac`)로 가입하면, **Then** 가입되고 각 학교 이름이 보인다.
 3. **Given** `soongsil.ac.kr` 회원이 공구를 열었고, **When** `ssu.ac.kr` 회원이 보면, **Then** 같은 학교 공구로 보이고 참여할 수 있다.
 4. **Given** 숙명 학생이 받는 주소 별칭 `sm.ac.kr`로 가입하면, **Then** `sookmyung.ac.kr` 회원과 같은 학교다.
-5. **Given** 옛 학교 도메인(`gwnu.ac.kr`, `kangnung.ac.kr`)으로 가입하면, **Then** 강원대 회원과 같은 학교다.
+5. **Given** 옛 학교 도메인(`gwnu.ac.kr`)으로 가입하면, **Then** 강원대 회원과 같은 학교다. (`kangnung.ac.kr`은 2026-12-24 출처 재확인에서 뺐다. 공식 근거가 DNS뿐이었다)
 6. **Given** 건국대 글로컬(`kku.ac.kr`) 회원이면, **Then** 건국대(`konkuk.ac.kr`)와 다른 학교다. 헤더 이름도 본교와 구분된다.
 7. **Given** 이미 `khu.ac.kr` 회원과 공구가 있는 실서버에 이 기능을 배포하면, **Then** 기존 회원과 공구의 학교는 하나도 바뀌지 않는다.
 
@@ -101,7 +101,7 @@
 - **학교 하위 도메인으로 가입.** `gs.cwnu.ac.kr`, `stu.kmu.ac.kr`, `s.scnu.ac.kr`, `g.skku.edu` 같은 주소로 가입하면 상위 키의 학교가 된다.
 - **앞 글자만 보면 다른 학교로 읽히는 키.** 아래 짝이 서로 다른 학교로 맞게 붙어야 한다.
   - `jeju.ac.kr` 제주국제대 / `jejunu.ac.kr` 제주대 / `cju.ac.kr` 청주대
-  - `kcu.ac.kr` 강서대 / `kcu.ac` 숭실사이버대 / `koreacu.ac.kr` 고려사이버대
+  - `kcu.ac.kr` 이름 없음 / `kcu.ac` 숭실사이버대 / `koreacu.ac.kr` 고려사이버대. `kcu.ac.kr`은 강서대의 옛 도메인(KC대)이라 KESS에 없다. 강서대는 `gangseo.ac.kr`이다. 옛 별칭은 묶지 않으므로(plan 결정 4) 따로 된 키로 가입되고 도메인이 보인다(2026-12-18 구현 중 확인).
   - `knu.ac.kr` 경북대 / `kangwon.ac.kr` 강원대 / `kongju.ac.kr` 공주대
   - `cnu.ac.kr` 충남대 / `cwnu.ac.kr` 창원대 / `cbnu.ac.kr` 충북대
   - `kmu.ac.kr` 계명대 / `kookmin.ac.kr` 국민대 / `kmou.ac.kr` 한국해양대

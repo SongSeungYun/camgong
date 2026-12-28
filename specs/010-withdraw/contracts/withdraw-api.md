@@ -1,5 +1,7 @@
 # API Contract: 회원 탈퇴
 
+> 이후 변경: 탈퇴하면 그 주소의 비밀번호 재설정 요청 기록도 지운다([011](../../011-password-reset/contracts/password-reset-api.md)). 막힌 회원(015)은 세션이 없는 것과 같아 401이다.
+
 ## POST /api/auth/withdraw — 탈퇴
 
 **인증**: 필요(세션). Origin 검사 대상(002 CSRF 규칙).

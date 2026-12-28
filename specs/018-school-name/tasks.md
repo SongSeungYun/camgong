@@ -30,7 +30,7 @@
 - [ ] T006 `scripts/schools/build.py import`를 만들고 `scripts/schools/kess-2026-04-01.tsv`를 만든다.
   - Python 3 표준 라이브러리만 쓴다(xlsx는 `zipfile` + `xml.etree`).
   - 고등교육기관 행만 남긴다. 열은 contracts의 여섯 개다. 주소·전화는 넣지 않는다.
-- [ ] T007 `src/main/resources/school/school-overrides.tsv`를 만든다(contracts 첫 손 관리 목록 34줄).
+- [ ] T007 `src/main/resources/school/school-overrides.tsv`를 만든다(contracts 첫 손 관리 목록, 2026-12-24 출처 재확인으로 32줄).
   - 줄마다 출처를 다시 확인한다. 근거가 약한 줄은 빼고 PR에 적는다.
 - [ ] T008 `scripts/schools/build.py`(기본 동작과 `--check`)를 만들고 `src/main/resources/school/schools.tsv`를 만든다(plan 결정 3).
   - 키 규칙은 `SchoolDomains`와 같은 정규식을 쓴다.
@@ -41,7 +41,7 @@
   - `g.skku.edu`·`skku.edu` → `skku.edu`
   - `soongsil.ac.kr`·`ssu.ac.kr` → `ssu.ac.kr`
   - `sm.ac.kr` → `sookmyung.ac.kr`
-  - `gwnu.ac.kr`·`kangnung.ac.kr` → `kangwon.ac.kr`
+  - `gwnu.ac.kr` → `kangwon.ac.kr` (`kangnung.ac.kr`은 2026-12-24 재확인에서 빠져 따로 된 키)
   - `gs.cwnu.ac.kr` → `changwon.ac.kr`
   - `ewhain.net` → `ewha.ac.kr`
   - `kku.ac.kr` ≠ `konkuk.ac.kr`
@@ -59,7 +59,7 @@
   - 손 관리 목록 대표 키가 모두 `schools.tsv`에 있음
 - [ ] T012 [P] `src/main/java/com/camgong/auth/SchoolNames.java`와 `src/test/java/com/camgong/auth/SchoolNamesTest.java`(plan 결정 5, 7의 2).
   - `Optional<String> nameOf(String school)`
-  - 헷갈리는 키 짝: `jeju`/`jejunu`/`cju`, `kcu.ac.kr`/`kcu.ac`, `knu`·`cnu`·`kmu`·`kookmin`
+  - 헷갈리는 키 짝: `jeju`/`jejunu`/`cju`, `kcu.ac.kr`(이름 없음)/`kcu.ac`, `knu`·`cnu`·`kmu`·`kookmin`
   - `seonam.ac.kr`·`aumc.ac.kr`은 이름 없음
   - 예외표가 규칙보다 먼저: `knsu.ac.kr` → 한체대, `kumoh.ac.kr` → 금오공대
 
@@ -87,8 +87,8 @@
 **독립 확인**: 로컬에서 `@g.skku.edu`로 가입할 수 있고, 헤더에 "성균관대"가 보인다.
 
 - [ ] T017 [US2] `src/test/java/com/camgong/auth/SignupDomainIT.java`
-  - `@g.skku.edu` 가입 신청 200, 확인 뒤 `member.school = "skku.edu"`, `schoolName = "성균관대"`
-  - `@ewhain.net` 가입 신청 200
+  - `@g.skku.edu` 가입 신청 202, 확인 뒤 `member.school = "skku.edu"`, `schoolName = "성균관대"`
+  - `@ewhain.net` 가입 신청 202
 - [ ] T018 [US2] 공구 학교 범위 통합 테스트(009 테스트 옆)
   - `soongsil.ac.kr` 회원이 연 공구에 `ssu.ac.kr` 회원이 참여할 수 있다.
   - `kku.ac.kr` 회원은 `konkuk.ac.kr` 공구를 목록에서 보지 못하고 참여도 못 한다.
