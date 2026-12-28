@@ -81,6 +81,13 @@ class SchoolDomainsTest {
         assertThat(withExtra.schoolOf("a@skku.edu.evil.com")).isEmpty();
     }
 
+    /** 부모 따라가기 전에 도메인 모양부터 본다. 없으면 잘못된 라벨이 붙어도 묶음 키를 받는다. */
+    @ParameterizedTest
+    @ValueSource(strings = { "a@.skku.edu", "a@x_y.g.skku.edu" })
+    void malformedLabelsInFrontOfAGroupDomainAreNotSchools(String email) {
+        assertThat(withExtra.schoolOf(email)).isEmpty();
+    }
+
     @Test
     void theKeyIsWhatTheOperatorWroteWhateverTheOrder() {
         SchoolDomains reordered = new SchoolDomains("skku.edu=g.skku.edu,skku.edu;sogang.ac.kr=sg.ac.kr,sogang.ac.kr");
@@ -167,7 +174,8 @@ class SchoolDomainsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "a@gmail.com", "a@xskku.edu", "a@skku.edu.evil.com", "a@ewhain.net.evil.com", "a@kcu.ac.evil" })
+    @ValueSource(strings = { "a@gmail.com", "a@xskku.edu", "a@skku.edu.evil.com", "a@ewhain.net.evil.com", "a@kcu.ac.evil",
+            "a@x_y.soongsil.ac.kr", "a@.sm.ac.kr" })     // 잘못된 라벨이 묶음 도메인 앞에 붙은 주소
     void theRepositoryListOnlyMatchesOnDotBoundaries(String email) {
         assertThat(repo.schoolOf(email)).isEmpty();
     }
