@@ -1,0 +1,41 @@
+# 손 관리 학교 항목(018 plan 결정 4). 공공데이터로 못 만드는 것만 둔다: 같은 학교 도메인 묶음과 공공데이터로 이름을 못 만드는 학교.
+# 열(탭): 학교 키 / 같은 학교 도메인(쉼표, 하위 도메인도 그 학교) / 표시 이름(비우면 schools.tsv 이름) / 출처(비우면 안 된다)
+# 대표 키는 KESS 홈페이지 키다(사용자 확인 2026-12-18). 회원이 생긴 키는 다른 학교의 묶음으로 옮기지 않는다(deploy-checklist).
+# 출처 약어: KESS = 교육통계서비스 고등교육기관 2026(기준 2026-04-01), 표준데이터 = 공공데이터포털 15107736(기준 2025). 조사일 2026-12-16.
+# ac.kr 밖
+skku.edu	skku.edu		KESS 홈페이지 skku.edu. 학생 구글 ID@g.skku.edu https://hakbu.skku.edu/hakbu/internet.do
+ewha.ac.kr	ewha.ac.kr,ewhain.net,ewhamed.ac.kr		KESS 홈페이지 ewha.ac.kr·ewhamed.ac.kr(의과대학 사이트 https://www.ewhamed.ac.kr/ewhamed/index.do). 재학생 ewhain.net https://www.ewha.ac.kr/ewhaen/life/mail01.do
+handong.edu	handong.edu		KESS 홈페이지 handong.edu(ac.kr 키 없음)
+smu.ac.kr	smu.ac.kr,sangmyung.kr,smuc.ac.kr		KESS 홈페이지 smu.ac.kr·smuc.ac.kr(제2캠퍼스). 학생 학번@sangmyung.kr https://www.smu.ac.kr/cloudmail/info/info.do
+kcu.ac	kcu.ac		KESS 숭실사이버대 홈페이지 kcu.ac(ac.kr 키 없음). 강서대 옛 kcu.ac.kr 와 다른 학교
+dongguk.edu	dongguk.edu,dgu.ac.kr		KESS 홈페이지 dongguk.edu. 서울 학생은 구글 @dgu.ac.kr 만 https://it.dongguk.edu/page/2400
+jnue.kr	jnue.kr		KESS 홈페이지 jnue.kr(ac.kr 키 없음)
+# 학생 별칭
+ssu.ac.kr	ssu.ac.kr,soongsil.ac.kr		KESS 홈페이지 ssu.ac.kr. 재학생 메일 id@soongsil.ac.kr(Office 365) https://ssu.ac.kr/%EB%8C%80%ED%95%99%EC%83%9D%ED%99%9C/%EA%B5%90%EB%82%B4%EC%83%9D%ED%99%9C%EC%A7%80%EC%9B%90/it%EC%A7%80%EC%9B%90-%EC%84%9C%EB%B9%84%EC%8A%A4/%EC%9D%B4%EB%A9%94%EC%9D%BC%EC%95%88%EB%82%B4/
+pknu.ac.kr	pknu.ac.kr,pukyong.ac.kr		KESS 홈페이지 pknu.ac.kr. 재적생 구글 pukyong.ac.kr https://icc.pknu.ac.kr/main/2
+changwon.ac.kr	changwon.ac.kr,cwnu.ac.kr,gc.ac.kr,namhae.ac.kr		KESS 홈페이지 changwon.ac.kr·gc.ac.kr. 학생 gs.cwnu.ac.kr https://www.changwon.ac.kr/ccenter/na/ntt/selectNttInfo.do?mi=13118&nttSn=1374190 . 2026-03 거창대·남해대 통합(국립학교 설치령 2026-02-27 공포 https://opinion.lawmaking.go.kr/lmSts/govLm/2000000323062/detailRP). gc·namhae 사이트가 거창·남해캠퍼스
+sunchon.ac.kr	sunchon.ac.kr,scnu.ac.kr		KESS 홈페이지 sunchon.ac.kr. 학생 s.scnu.ac.kr·교직원 t.scnu.ac.kr https://www.scnu.ac.kr/haksa/cm/cntnts/cntntsView.do?mi=1478&cntntsId=1328
+sookmyung.ac.kr	sookmyung.ac.kr,sm.ac.kr		KESS 홈페이지 sookmyung.ac.kr. sm.ac.kr 은 2005 추가 메일 도메인 https://www.sookmyung.ac.kr/kr/news/important-notice.do?mode=view&articleNo=75791 , 지금도 수신 https://sites.google.com/sookmyung.ac.kr/gsuite/%EC%88%99%EB%AA%85-g%EA%B5%AC%EA%B8%80%EB%A9%94%EC%9D%BC-%EB%A1%9C%EA%B7%B8%EC%9D%B8
+yu.ac.kr	yu.ac.kr,ynu.ac.kr		KESS 홈페이지 yu.ac.kr. 기존 @ynu.ac.kr 메일 계속 사용(신규 불가, 2020-03) https://www.yu.ac.kr/main/intro/yu-news.do?mode=view&articleNo=83967
+chungbuk.ac.kr	chungbuk.ac.kr,cbnu.ac.kr		KESS 홈페이지 chungbuk.ac.kr. 학생 메일ID@chungbuk.ac.kr, 현 홈페이지 cbnu.ac.kr https://cbnu.ac.kr/www/contents.do?key=520
+# 통합
+kangwon.ac.kr	kangwon.ac.kr,gwnu.ac.kr		2026-03 강릉원주대 통합(국립학교 설치령 2026-02-27 공포 https://opinion.lawmaking.go.kr/lmSts/govLm/2000000323062/detailRP , KESS 폐교 표시). 옛 강릉원주대 학생 구글 @gwnu.ac.kr 2027-02까지 https://itservice.kangwon.ac.kr/itservice/bbs/784/detail.do?pstSn=77
+gknu.ac.kr	gknu.ac.kr,andong.ac.kr,anu.ac.kr,gpc.ac.kr		2025-03 안동대·경북도립대 통합(KESS 경북도립대 폐교 gpc.ac.kr). 경국대 홈페이지가 andong·anu 하위 사이트 링크 https://www.gknu.ac.kr/main/index.do , andong·gpc 첫 화면이 gknu 로 안내 https://www.gpc.ac.kr/index.html
+hknu.ac.kr	hknu.ac.kr,knuw.ac.kr,pt-hknu.ac.kr		2023-03 한국복지대 통합(교육부 승인 2022-04-25 https://hknu.ac.kr/kor/678/subview.do , KESS 한국복지대 폐교 knuw.ac.kr). KESS 홈페이지 hknu.ac.kr·pt-hknu.ac.kr
+wku.ac.kr	wku.ac.kr,wu.ac.kr		2026-03-01 원광보건대 통합(원광보건대 공지 https://www.wu.ac.kr/wu/9385/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGd3UlMkYzOCUyRjExMDQ5NiUyRmFydGNsVmlldy5kbyUzRg%3D%3D , KESS 원광보건대 폐교 wu.ac.kr)
+# 같은 학교 두 홈페이지(KESS 와 표준데이터가 다르거나 KESS 에 둘)
+jnu.ac.kr	jnu.ac.kr,chonnam.ac.kr		KESS 홈페이지 jnu.ac.kr. 전남대 학과 교수진 메일 @chonnam.ac.kr https://mechse.jnu.ac.kr/mechse/17808/subview.do
+gu.ac.kr	gu.ac.kr,sgu.ac.kr		KESS 신경주대 홈페이지 gu.ac.kr. 신경주대 홈페이지 sgu.ac.kr 이 gu.ac.kr 하위 사이트 링크 https://www.sgu.ac.kr/
+kgrc.ac.kr	kgrc.ac.kr,naju.ac.kr		KESS 나주대 홈페이지 kgrc.ac.kr. 나주대 홈페이지 naju.ac.kr 이 학사·입시 kgrc.ac.kr 링크 https://www.naju.ac.kr/
+kbsc.ac.kr	kbsc.ac.kr,kbsu.ac.kr		KESS 경북과학대 홈페이지 kbsc.ac.kr. 경북과학대 현 홈페이지 kbsu.ac.kr https://www.kbsu.ac.kr/korean/main/index.htm
+swwu.ac.kr	swwu.ac.kr,swc.ac.kr		KESS 수원여대 홈페이지 swwu.ac.kr. 대표 홈페이지가 도서관·입시 swc.ac.kr 링크 https://www.swwu.ac.kr/swwu.do
+ycc.ac.kr	ycc.ac.kr,ycu.ac.kr		KESS 영진사이버대 홈페이지 ycc.ac.kr. 대표 홈페이지가 ycu.ac.kr 을 ycc.ac.kr 로 바꿈 https://www.ycc.ac.kr/ycu/Main.do
+nuch.ac.kr	nuch.ac.kr,knuh.ac.kr		KESS 한국전통문화대 홈페이지 nuch.ac.kr. 현 대표 홈페이지 knuh.ac.kr https://www.knuh.ac.kr/ (경북대병원 knuh.kr 과 다름)
+kosin.ac.kr	kosin.ac.kr,kucm.ac.kr		KESS 고신대 홈페이지 kosin.ac.kr·kucm.ac.kr(제2캠퍼스, 고신대학교 의과대학 사이트 https://www.kucm.ac.kr/)
+# 이름만
+kku.ac.kr	kku.ac.kr	건국대 글로컬	KESS 건국대학교 분교 www.kku.ac.kr, 사이트 이름 건국대학교 글로컬캠퍼스 https://www.kku.ac.kr/mbshome/mbs/wwwkr/index.do (본교 konkuk.ac.kr 과 다른 학교, spec FR-010)
+dongguk.ac.kr	dongguk.ac.kr	동국대 WISE	KESS 동국대학교 분교 web.dongguk.ac.kr, 사이트 이름 동국대학교 WISE캠퍼스 https://web.dongguk.ac.kr/main (본교 dongguk.edu 와 다른 학교, spec FR-010)
+kopo.ac.kr	kopo.ac.kr	폴리텍	KESS 한국폴리텍대학 캠퍼스들이 한 키
+mmu.ac.kr	mmu.ac.kr	목포해양대	KESS 국립목포해양대학교 홈페이지 빈칸. 학교 사이트 mmu.ac.kr(제목 목포해양대학교) https://www.mmu.ac.kr/
+kentech.ac.kr	kentech.ac.kr	켄텍	KESS 한국에너지공과대학교 홈페이지 빈칸. 대표 홈페이지 kentech.ac.kr(키워드 KENTECH·켄텍) https://www.kentech.ac.kr/main.do
+ttc.ac.kr	ttc.ac.kr	대구공업대	KESS 대구공업대학교 홈페이지 빈칸. 학교 사이트 ttc.ac.kr(제목 대구공업대학교, 2027 입시 공지) https://www.ttc.ac.kr/

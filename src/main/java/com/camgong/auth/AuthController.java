@@ -24,9 +24,11 @@ class AuthController {
     private final WithdrawService withdrawService;
     private final PasswordResetService resets;
     private final IpRateLimiter ipLimit;
+    private final SchoolNames schoolNames;
 
     AuthController(SignupService signupService, LoginService loginService, SessionService sessions,
-            WithdrawService withdrawService, PasswordResetService resets, IpRateLimiter ipLimit) {
+            WithdrawService withdrawService, PasswordResetService resets, IpRateLimiter ipLimit, SchoolNames schoolNames) {
+        this.schoolNames = schoolNames;
         this.ipLimit = ipLimit;
         this.resets = resets;
         this.withdrawService = withdrawService;
@@ -99,7 +101,8 @@ class AuthController {
 
     @GetMapping("/me")
     AuthResponse me(CurrentMember me) {
-        return new AuthResponse(new MemberView(me.id(), me.displayName(), me.school(), me.operator()));
+        return new AuthResponse(new MemberView(me.id(), me.displayName(), me.school(),
+                schoolNames.nameOf(me.school()).orElse(null), me.operator()));
     }
 
     private ResponseEntity<AuthResponse> withSession(Authenticated authenticated) {

@@ -44,10 +44,12 @@ public class SignupService {
     private final SchoolDomains schools;
     private final Operator operator;
     private final MailQuota quota;
+    private final SchoolNames schoolNames;
 
     public SignupService(JdbcClient jdbc, MemberRepository members, PasswordEncoder encoder,
             ApplicationEventPublisher events, Clock clock, AuthProperties props, SessionService sessions,
-            SchoolDomains schools, Operator operator, MailQuota quota) {
+            SchoolDomains schools, Operator operator, MailQuota quota, SchoolNames schoolNames) {
+        this.schoolNames = schoolNames;
         this.quota = quota;
         this.operator = operator;
         this.sessions = sessions;
@@ -160,7 +162,7 @@ public class SignupService {
             throw e;
         }
         String sessionToken = sessions.issue(member.getId());
-        return new Authenticated(new AuthResponse(MemberView.of(member, operator)), sessionToken);
+        return new Authenticated(new AuthResponse(MemberView.of(member, operator, schoolNames)), sessionToken);
     }
 
     /** 가입할 수 있는 주소의 이메일 키. 아니면 400 errors[email]. 재설정 요청(011)도 같은 규칙이다. */
