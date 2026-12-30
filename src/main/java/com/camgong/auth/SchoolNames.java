@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -13,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 학교 키 → 표시 이름(018 plan 결정 5). 기동할 때 school/schools.tsv(build.py 가 만든다)를 한 번 읽는다. 이름은 저장하지 않고 응답을 만들 때 찾는다.
- * 1·2열(키, 표시 이름)만 읽는다. 파일이 없거나 형식이 틀리면 기동이 실패한다.
+ * 1~3열(키, 표시 이름, 정식 이름)을 읽는다(정식 이름은 학교 검색용). 파일이 없거나 형식이 틀리면 기동이 실패한다.
  */
 @Component
 public class SchoolNames {
@@ -21,6 +22,7 @@ public class SchoolNames {
     private static final String FILE = "school/schools.tsv";
 
     private final Map<String, String> names = new HashMap<>();
+    private final Map<String, String> formalNames = new HashMap<>();
 
     @Autowired
     public SchoolNames() {
@@ -41,6 +43,7 @@ public class SchoolNames {
             if (names.put(cols[0], cols[1]) != null) {
                 throw new IllegalArgumentException(where + ": 같은 키가 두 줄에 있다: " + cols[0]);
             }
+            formalNames.put(cols[0], cols[2]);
         }
     }
 
@@ -58,5 +61,14 @@ public class SchoolNames {
     /** 목록에 있는 학교 키면 표시 이름, 없으면 empty. */
     public Optional<String> nameOf(String school) {
         return Optional.ofNullable(names.get(school));
+    }
+
+    /** 학교 검색(비로그인 목록): 표시 이름이나 정식 이름에 검색어가 들어 있으면 true. word 는 Keys.normalize 를 거친 값. */
+    public boolean nameContains(String school, String word) {
+        return contains(names.get(school), word) || contains(formalNames.get(school), word);
+    }
+
+    private static boolean contains(String name, String word) {
+        return name != null && name.toLowerCase(Locale.ROOT).contains(word);
     }
 }

@@ -80,7 +80,7 @@ test('커서는 학교와 묶지 않는다(계약 93ba8f9): 다른 school 커서
 
 test('학교 검색어의 %·_는 글자 그대로 비교한다', async () => {
   mockState.groupBuys = [makeGroupBuy({ school: 'a_b.ac.kr' }), makeGroupBuy({ id: 2, school: 'axb.ac.kr' })]
-  expect(await get(`/api/schools?q=${encodeURIComponent('a_b')}`)).toEqual({ items: ['a_b.ac.kr'] })
+  expect(await get(`/api/schools?q=${encodeURIComponent('a_b')}`)).toEqual({ items: [{ school: 'a_b.ac.kr', name: null }] })
   expect(await get(`/api/schools?q=${encodeURIComponent('%')}`)).toEqual({ items: [] })
 })
 
@@ -104,12 +104,15 @@ test('개설한 공구의 학교는 개설자 학교', async () => {
   expect(mockState.groupBuys.find((g) => g.id === r.id)!.school).toBe('school.ac.kr')
 })
 
-test('학교 검색 /api/schools: 공구가 있는 학교 키 중 q가 들어간 것, 사전순 최대 10개', async () => {
-  expect(await get('/api/schools?q=snu')).toEqual({ items: ['snu.ac.kr', 'snue.ac.kr'] })
-  expect(await get(`/api/schools?q=${encodeURIComponent('  SNU ')}`)).toEqual({ items: ['snu.ac.kr', 'snue.ac.kr'] })
+test('학교 검색 /api/schools: 공구가 있는 학교 중 키나 이름에 q가 들어간 것, 키 사전순 최대 10개', async () => {
+  const snu = [{ school: 'snu.ac.kr', name: '서울대' }, { school: 'snue.ac.kr', name: '서울교대' }]
+  expect(await get('/api/schools?q=snu')).toEqual({ items: snu })
+  expect(await get(`/api/schools?q=${encodeURIComponent('서울')}`)).toEqual({ items: snu }) // 표시 이름으로도 찾는다
+  expect((await get<{ items: { school: string }[] }>(`/api/schools?q=${encodeURIComponent('서울대')}`)).items.map((i) => i.school)).toEqual(['snu.ac.kr'])
+  expect(await get(`/api/schools?q=${encodeURIComponent('  SNU ')}`)).toEqual({ items: snu })
   expect(await get('/api/schools?q=zzz')).toEqual({ items: [] })
   mockState.groupBuys = Array.from({ length: 12 }, (_, i) => makeGroupBuy({ id: i + 1, school: `u${String(i).padStart(2, '0')}.ac.kr` }))
-  expect((await get<{ items: string[] }>('/api/schools?q=ac.kr')).items).toEqual(Array.from({ length: 10 }, (_, i) => `u${String(i).padStart(2, '0')}.ac.kr`))
+  expect((await get<{ items: { school: string }[] }>('/api/schools?q=ac.kr')).items.map((i) => i.school)).toEqual(Array.from({ length: 10 }, (_, i) => `u${String(i).padStart(2, '0')}.ac.kr`))
   for (const q of ['', '%20%20', 'a'.repeat(51)]) expect(await err(get(`/api/schools?q=${q}`))).toMatchObject({ status: 400, fieldErrors: [{ field: 'q' }] })
   expect(await err(get('/api/schools'))).toMatchObject({ status: 400, fieldErrors: [{ field: 'q' }] })
 })
