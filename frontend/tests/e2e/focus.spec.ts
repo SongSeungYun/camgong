@@ -69,10 +69,10 @@ test('서버 필드 오류 뒤 포커스는 화면 순서상 첫 오류 필드�
   await page.getByRole('radio', { name: '식품' }).check() // 카테고리는 라디오(design-v2 3.4)
   await page.getByLabel('상품명').fill('상품')
   await page.getByLabel('구매처 링크').fill('http://insecure.example.com')
-  await page.getByLabel('개당 가격').fill('1200')
+  await page.getByLabel('총 가격').fill('12000') // 10개 × 1,200원
   await page.getByLabel('총 수량').fill('10')
   await page.getByLabel('내 수량').fill('3')
-  await page.getByLabel('마감 (한국 시각)').fill(kst)
+  await page.getByLabel('마감').fill(kst)
   await page.getByLabel('오픈채팅 링크').fill('https://open.kakao.com/o/x')
   await page.getByRole('button', { name: '공구 열기' }).focus()
   await page.keyboard.press('Enter')

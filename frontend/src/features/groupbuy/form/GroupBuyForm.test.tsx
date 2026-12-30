@@ -17,10 +17,10 @@ async function fillForm(over: Record<string, string> = {}) {
   await userEvent.click(screen.getByRole('radio', { name: '식품' })) // 카테고리는 라디오(design-v2 3.4)
   await userEvent.type(screen.getByLabelText('상품명'), v.itemName)
   await userEvent.type(screen.getByLabelText('구매처 링크'), v.itemUrl)
-  await userEvent.type(screen.getByLabelText('개당 가격'), v.unitPrice)
+  await userEvent.type(screen.getByLabelText('총 가격'), String(Number(v.unitPrice) * Number(v.totalQuantity))) // 개당 가격은 총 가격 ÷ 총 수량
   await userEvent.type(screen.getByLabelText('총 수량'), v.totalQuantity)
   await userEvent.type(screen.getByLabelText('내 수량'), v.organizerQuantity)
-  fireEvent.change(screen.getByLabelText('마감 (한국 시각)'), { target: { value: v.deadline } })
+  fireEvent.change(screen.getByLabelText('마감'), { target: { value: v.deadline } })
   await userEvent.type(screen.getByLabelText('오픈채팅 링크'), v.openChatUrl)
 }
 
@@ -50,9 +50,10 @@ describe('개설 폼 (US3)', () => {
     asOrganizer()
     renderApp('/groupbuys/new')
     await screen.findByRole('heading', { name: '공구 열기' })
-    await userEvent.type(screen.getByLabelText('개당 가격'), '1200')
+    await userEvent.type(screen.getByLabelText('총 가격'), '28800')
     await userEvent.type(screen.getByLabelText('총 수량'), '24')
     await userEvent.type(screen.getByLabelText('내 수량'), '9')
+    screen.getByText('개당 가격 1,200원')
     screen.getByText('내 부담 금액 10,800원')
   })
 
@@ -83,13 +84,13 @@ describe('개설 폼 (US3)', () => {
       const el = screen.getByLabelText(label)
       return document.getElementById(el.getAttribute('aria-describedby') ?? '')?.textContent
     }
-    await waitFor(() => expect(err('개당 가격')).toBeTruthy())
+    await waitFor(() => expect(err('총 가격')).toBeTruthy())
     expect(err('총 수량')).toBeTruthy()
     expect(err('내 수량')).toBeTruthy()
     expect(err('구매처 링크')).toBeTruthy()
-    expect(err('마감 (한국 시각)')).toBeTruthy()
+    expect(err('마감')).toBeTruthy()
     expect(err('제목')).toBeUndefined() // 맞는 필드에는 오류가 없다
-    expect((screen.getByLabelText('개당 가격') as HTMLInputElement).value).toBe('2000000') // 입력값 유지
+    expect((screen.getByLabelText('총 가격') as HTMLInputElement).value).toBe('2000000') // 입력값 유지
     expect((screen.getByLabelText('제목') as HTMLInputElement).value).toBe('햇반 24개 공구')
     // 처리 중 비활성화된 제출 버튼에서 포커스가 사라지지 않게, 화면 순서상 첫 오류 필드로 옮긴다
     expect(document.activeElement).toBe(screen.getByLabelText('구매처 링크'))
@@ -160,7 +161,7 @@ describe('수정 폼', () => {
     await screen.findByRole('heading', { name: '공구 수정' })
     await waitFor(() => expect((screen.getByLabelText('제목') as HTMLInputElement).value).toBe('햇반 24개 공구'))
     expect((screen.getByLabelText('내 수량') as HTMLInputElement).value).toBe('3')
-    expect((screen.getByLabelText('마감 (한국 시각)') as HTMLInputElement).value).toBe(toKstLocalInput(g.deadline))
+    expect((screen.getByLabelText('마감') as HTMLInputElement).value).toBe(toKstLocalInput(g.deadline))
     expect((screen.getByLabelText('오픈채팅 링크') as HTMLInputElement).value).toBe('')
     screen.getByText(/마감은 늘리기만 할 수 있어요/)
     screen.getByText(/총 수량은 확보 수량\(9개\) 이상이어야 해요/)
@@ -311,7 +312,7 @@ describe('뒤로 가기는 다 쓴 폼으로 돌아가지 않는다 (design-v2 4
   test('목록 → 공구 열기 → 만들기 → 상세에서 뒤로 = 목록', async () => {
     asOrganizer()
     const { router } = renderApp('/')
-    await screen.findByRole('heading', { name: '우리 학교 공구' })
+    await screen.findByRole('heading', { name: '공구 목록' })
     await router.navigate('/groupbuys/new')
     await screen.findByRole('heading', { name: '공구 열기' })
     await fillForm()
@@ -325,7 +326,7 @@ describe('뒤로 가기는 다 쓴 폼으로 돌아가지 않는다 (design-v2 4
     seedGroupBuy({ openChatUrl: 'https://open.kakao.com/o/abc' })
     asOrganizer()
     const { router } = renderApp('/')
-    await screen.findByRole('heading', { name: '우리 학교 공구' })
+    await screen.findByRole('heading', { name: '공구 목록' })
     await router.navigate('/groupbuys/1')
     await screen.findByRole('heading', { name: '햇반 24개 공구' })
     await router.navigate('/groupbuys/1/edit')
@@ -365,9 +366,50 @@ describe('뒤로 가기는 다 쓴 폼으로 돌아가지 않는다 (design-v2 4
 })
 
 describe('공구 열기 화면 (design-v2 3.4)', () => {
+  test('총 가격이 총 수량으로 나누어떨어지지 않으면 안내하고, 제출하면 요청 없이 총 가격 칸에서 멈춘다', async () => {
+    asOrganizer()
+    let posted = false
+    server.use(http.post('/api/groupbuys', () => { posted = true; return HttpResponse.json({}, { status: 500 }) }))
+    renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    await fillForm({ unitPrice: '1000', totalQuantity: '3' })
+    await userEvent.clear(screen.getByLabelText('총 가격'))
+    await userEvent.type(screen.getByLabelText('총 가격'), '1000') // 1,000 ÷ 3
+    screen.getByText('총 가격이 총 수량으로 나누어떨어지지 않아요')
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('총 가격')))
+    expect(document.getElementById(screen.getByLabelText('총 가격').getAttribute('aria-describedby') ?? '')?.textContent).toBe('총 가격이 총 수량으로 나누어떨어져야 해요')
+    expect(posted).toBe(false)
+    await userEvent.clear(screen.getByLabelText('총 가격'))
+    await userEvent.type(screen.getByLabelText('총 가격'), '1200')
+    screen.getByText('개당 가격 400원')
+  })
+
+  test('서버의 개당 가격 오류는 총 가격 칸에 붙고, 고치면 다시 제출된다', async () => {
+    asOrganizer()
+    const { router } = renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    await fillForm({ unitPrice: '2000000', totalQuantity: '2', organizerQuantity: '1' }) // 개당 2,000,000원 > 1,000,000원
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('총 가격')))
+    expect(screen.getByLabelText('총 가격').getAttribute('aria-invalid')).toBe('true')
+    await userEvent.clear(screen.getByLabelText('총 가격'))
+    await userEvent.type(screen.getByLabelText('총 가격'), '2400')
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/groupbuys\/\d+$/))
+  })
+
+  test('수정 화면의 총 가격은 개당 가격 × 총 수량으로 채워진다', async () => {
+    seedGroupBuy({ openChatUrl: 'https://open.kakao.com/o/abc' }) // 개당 1,200원 × 24개
+    asOrganizer()
+    renderApp('/groupbuys/1/edit')
+    await waitFor(() => expect((screen.getByLabelText('총 가격') as HTMLInputElement).value).toBe('28800'))
+    screen.getByText('개당 가격 1,200원')
+  })
+
   const split = () => screen.queryByText(/를 다른 사람과 나눠요/)
   async function setNumbers(price: string, total: string, mine: string) {
-    for (const [label, v] of [['개당 가격', price], ['총 수량', total], ['내 수량', mine]] as const) {
+    for (const [label, v] of [['총 가격', price], ['총 수량', total], ['내 수량', mine]] as const) {
       const el = screen.getByLabelText(label)
       await userEvent.clear(el)
       if (v) await userEvent.type(el, v)
@@ -379,17 +421,17 @@ describe('공구 열기 화면 (design-v2 3.4)', () => {
     renderApp('/groupbuys/new')
     await screen.findByRole('heading', { name: '공구 열기' })
     expect(split()).toBeNull()
-    await setNumbers('1050', '24', '')
+    await setNumbers('25200', '24', '')
     expect(split()).toBeNull() // 비었음
-    await setNumbers('1050', '24', '1.5')
+    await setNumbers('25200', '24', '1.5')
     expect(split()).toBeNull() // 정수 아님
     await setNumbers('0', '24', '6')
     expect(split()).toBeNull() // 1 미만
-    await setNumbers('1050', '24', '24')
+    await setNumbers('25200', '24', '24')
     expect(split()).toBeNull() // 내 수량 = 총 수량
-    await setNumbers('1050', '24', '23')
+    await setNumbers('25200', '24', '23')
     screen.getByText('나머지 1개를 다른 사람과 나눠요.')
-    await setNumbers('1050', '24', '6')
+    await setNumbers('25200', '24', '6')
     screen.getByText('나머지 18개를 다른 사람과 나눠요.')
   })
 
@@ -424,7 +466,7 @@ describe('공구 열기 화면 (design-v2 3.4)', () => {
     renderApp('/groupbuys/new')
     await screen.findByRole('heading', { name: '공구 열기' })
     await userEvent.type(screen.getByLabelText('제목'), '카테고리 없음')
-    fireEvent.change(screen.getByLabelText('마감 (한국 시각)'), { target: { value: inDays(2) } }) // 마감이 비면 요청 전에 막힌다
+    fireEvent.change(screen.getByLabelText('마감'), { target: { value: inDays(2) } }) // 마감이 비면 요청 전에 막힌다
     await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
     await screen.findByText('카테고리를 선택해 주세요')
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('radio', { name: '식품' })))

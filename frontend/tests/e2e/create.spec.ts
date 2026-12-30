@@ -16,21 +16,21 @@ test('틀린 값 여러 개 → 필드별 오류 → 올바른 값으로 개설 
   await page.getByRole('radio', { name: '식품' }).check() // 카테고리는 라디오(design-v2 3.4)
   await page.getByLabel('상품명').fill('e2e 상품')
   await page.getByLabel('구매처 링크').fill('http://insecure.example.com')
-  await page.getByLabel('개당 가격').fill('0')
+  await page.getByLabel('총 가격').fill('0')
   await page.getByLabel('총 수량').fill('24')
   await page.getByLabel('내 수량').fill('30')
-  await page.getByLabel('마감 (한국 시각)').fill(kst)
+  await page.getByLabel('마감').fill(kst)
   await page.getByLabel('오픈채팅 링크').fill('https://open.kakao.com/o/e2e')
   await page.getByRole('button', { name: '공구 열기' }).click()
 
-  for (const label of ['구매처 링크', '개당 가격', '내 수량']) {
+  for (const label of ['구매처 링크', '총 가격', '내 수량']) {
     await expect(page.getByLabel(label)).toHaveAttribute('aria-invalid', 'true')
   }
   await expect(page.getByLabel('제목')).toHaveAttribute('aria-invalid', 'false')
   await expect(page.getByLabel('제목')).toHaveValue('e2e 공구') // 입력값 유지
 
   await page.getByLabel('구매처 링크').fill('https://example.com/e2e')
-  await page.getByLabel('개당 가격').fill('1200')
+  await page.getByLabel('총 가격').fill('28800') // 24개 × 1,200원
   await page.getByLabel('내 수량').fill('9')
   await page.getByRole('button', { name: '공구 열기' }).click()
   await expect(page).toHaveURL(/\/groupbuys\/\d+$/)
