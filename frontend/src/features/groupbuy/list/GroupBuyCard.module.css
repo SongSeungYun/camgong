@@ -42,6 +42,5 @@
 .option { min-height: var(--touch); display: flex; align-items: center; padding: 0 var(--space-3); cursor: pointer; overflow-wrap: anywhere; }
 .option[aria-selected='true'] { background: var(--color-primary); color: var(--color-primary-text); }
 .pageTitle { margin: var(--space-2) 0 var(--space-1); }
-.scope { margin: 0 0 var(--space-3); font-size: 13px; color: var(--color-muted); }
 .school p { margin: 0; }
 .current { margin: 0 0 10px; font-family: var(--font-display); font-size: 19px; }

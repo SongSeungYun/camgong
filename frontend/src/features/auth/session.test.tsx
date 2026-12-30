@@ -86,7 +86,7 @@ test('401이 연달아 와도(예: 화면 이동 시 상세와 읽지 않은 수
 test('T028 경로 1: A 세션이 다른 탭에서 끝나 anonymous가 된 뒤 같은 탭에서 B가 로그인하면 A의 조회 캐시가 없다', async () => {
   mockState.sessionMemberId = 1
   const { client, router } = renderApp('/')
-  await screen.findByText('우리 학교 · school.ac.kr')
+  await screen.findByText('school.ac.kr')
   client.setQueryData(['myGroupbuys', 'A'], 'A의 내 활동')
   server.use(http.get('/api/notifications/unread-count', () => HttpResponse.json({ unreadCount: 0 }))) // 다른 개인 요청이 401을 먼저 받지 않은 경우(목록 응답이 먼저)
   mockState.sessionMemberId = null // 다른 탭에서 로그아웃
@@ -104,20 +104,20 @@ test('T028 경로 1: A 세션이 다른 탭에서 끝나 anonymous가 된 뒤 �
 test('T028 경로 2: 다른 탭에서 A 로그아웃·B 로그인 뒤 me 재확인이 B면 A의 조회 캐시가 없다', async () => {
   mockState.sessionMemberId = 1
   const { client } = renderApp('/')
-  await screen.findByText('우리 학교 · school.ac.kr')
+  await screen.findByText('school.ac.kr')
   client.setQueryData(['myGroupbuys', 'A'], 'A의 내 활동')
   mockState.sessionMemberId = 4 // 다른 탭에서 snu.ac.kr 회원으로
   // snu.ac.kr의 모집 중 공구가 있는 카테고리(시드 48번, 주방)여야 범위가 어긋난 카드가 와 me를 다시 확인한다.
   // 빈 카테고리(예: 생활용품)면 어긋남이 안 보여, 다른 재조회가 우연히 끼어들 때만 통과했다
   await userEvent.click(screen.getByRole('button', { name: '주방' }))
-  await screen.findByText('우리 학교 · 서울대') // 018: 머리말도 헤더 칩처럼 schoolName
+  await screen.findByText('서울대')
   expect(client.getQueryData(['myGroupbuys', 'A'])).toBeUndefined()
 })
 
 test('T028: 같은 회원이 다시 로그인하면 캐시를 지우지 않는다', async () => {
   mockState.sessionMemberId = 1
   const { client, router } = renderApp('/')
-  await screen.findByText('우리 학교 · school.ac.kr')
+  await screen.findByText('school.ac.kr')
   client.setQueryData(['myGroupbuys', 'A'], 'A의 내 활동')
   server.use(http.get('/api/notifications/unread-count', () => HttpResponse.json({ unreadCount: 0 })))
   mockState.sessionMemberId = null

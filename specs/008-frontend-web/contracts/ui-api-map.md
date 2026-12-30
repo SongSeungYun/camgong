@@ -6,7 +6,7 @@
 
 | 화면 | 주소(앱 라우트) | 호출 | 인증 | 계약 |
 |------|------------------|------|------|------|
-| S03 목록 | `/` | `GET /api/groupbuys?status&category&q&sort&school&cursor&size`. `school`은 비로그인일 때만 보낸다(로그인하면 서버가 무시하고 회원 학교로 거른다). 비로그인은 학교 검색 `GET /api/schools?q`(자동완성)로 후보를 골라 `school`을 정하고 주소 쿼리에도 남긴다. 카드의 `school`은 비로그인일 때만 "학교 · snu.ac.kr"로 보인다. 로그인하면 학교 검색 대신 "우리 학교 · {회원 school}" 머리말 | 불필요(세션이 있으면 서버가 쓴다) | 003, 009 |
+| S03 목록 | `/` | `GET /api/groupbuys?status&category&q&sort&school&cursor&size`. `school`은 비로그인일 때만 보낸다(로그인하면 서버가 무시하고 회원 학교로 거른다). 비로그인은 학교 검색 `GET /api/schools?q`(자동완성)로 후보를 골라 `school`을 정하고 주소 쿼리에도 남긴다. 카드의 `school`은 비로그인일 때만 "학교 · snu.ac.kr"로 보인다. 로그인하면 학교 검색을 숨긴다(학교는 헤더 칩이 보여 주고 제목은 "공구 목록" 그대로) | 불필요(세션이 있으면 서버가 쓴다) | 003, 009 |
 | S01 가입 | `/signup` | `POST /api/auth/signup` `{ email }`, `POST /api/auth/signup/resend` (이메일만 받는다, 변경 B2) | 불필요 | 002 |
 | 인증 확인 | `/verify?token=…` | `POST /api/auth/verify` `{ token, displayName, password, consent, consentVersion, termsConsent, termsVersion }` (화면이 열리면 이름·비밀번호·두 동의 폼을 보여주고 제출 버튼으로만 전송. 이용약관 동의는 개인정보 동의 아래에 따로 두고 "이용약관 보기"(새 창, `/terms`) 링크를 곁에 둔다) | 불필요 | 002, 016 |
 | S02 로그인 | `/login` | `POST /api/auth/login`, `POST /api/auth/logout`, 시작 시 `GET /api/auth/me`. "비밀번호를 잊었어요" 링크로 재설정 요청 화면 | — | 002 |

@@ -90,24 +90,24 @@ describe('학교 범위 목록 (009)', () => {
     await screen.findByText('검색 결과가 없어요. 다른 검색어나 조건을 써보세요.')
   })
 
-  test('로그인하면 학교 검색이 없고 "우리 학교" 머리말, 주소의 school은 보내지 않는다', async () => {
+  test('로그인하면 학교 검색이 없고 헤더 칩에 학교가 보이며, 주소의 school은 보내지 않는다', async () => {
     mockState.sessionMemberId = 1
     let sent: string | null = 'unset'
     server.use(http.get('/api/groupbuys', ({ request }) => void (sent = new URL(request.url).searchParams.get('school'))))
     renderApp('/?school=snu.ac.kr')
-    await screen.findByText('우리 학교 · school.ac.kr')
-    screen.getByRole('heading', { name: '우리 학교 공구' }) // design-v2 3.2: 로그인 제목
+    await screen.findByText('school.ac.kr')
+    screen.getByRole('heading', { name: '공구 목록' }) // 로그인해도 제목은 같다(학교는 헤더 칩이 보여 준다)
     expect(screen.queryByRole('combobox', { name: '학교 검색' })).toBeNull()
     expect(screen.queryByText(/선택한 학교/)).toBeNull()
     await waitFor(() => expect(sent).toBeNull())
   })
 
-  test('018: 머리말은 헤더 칩과 같이 schoolName, 없으면 school 키(위 school.ac.kr)', async () => {
+  test('018: 헤더 칩은 schoolName, 없으면 school 키(위 school.ac.kr)', async () => {
     const id = mockState.nextMemberId++
     mockState.members.push({ id, displayName: '긴학교', email: 'l@kdis.ac.kr', password: 'password1234', school: 'kdis.ac.kr' }) // 목 이름표의 17자 이름
     mockState.sessionMemberId = id
     renderApp('/')
-    await screen.findByText('우리 학교 · 한국개발연구원국제정책대학원대학교')
+    await screen.findByText('한국개발연구원국제정책대학원대학교')
     expect(screen.queryByText(/kdis\.ac\.kr/)).toBeNull()
   })
 
@@ -119,8 +119,8 @@ describe('학교 범위 목록 (009)', () => {
     await userEvent.type(await screen.findByLabelText('이메일'), 'organizer@school.ac.kr')
     await userEvent.type(screen.getByLabelText('비밀번호'), 'password1234')
     await userEvent.click(screen.getByRole('button', { name: '로그인' }))
-    await screen.findByText('우리 학교 · school.ac.kr')
-    // 전국 캐시가 잠깐이라도 보이면 안 된다: 머리말이 뜬 순간 다른 학교 공구(48·49·50) 카드가 없다
+    await screen.findByText('school.ac.kr')
+    // 전국 캐시가 잠깐이라도 보이면 안 된다: 헤더 칩이 뜬 순간 다른 학교 공구(48·49·50) 카드가 없다
     const otherSchool = () => ['48', '49', '50'].some((id) => document.querySelector(`a[href="/groupbuys/${id}"]`))
     expect(otherSchool()).toBe(false)
     await screen.findAllByRole('listitem')
@@ -230,19 +230,19 @@ describe('학교 범위 목록 (009)', () => {
     await waitFor(() => expect(cardSchools()).toEqual(['snu.ac.kr']))
     mockState.sessionMemberId = 1 // 다른 탭에서 로그인
     await userEvent.click(screen.getByRole('button', { name: '생활용품' }))
-    await screen.findByText('우리 학교 · school.ac.kr')
+    await screen.findByText('school.ac.kr')
     expect(screen.queryByRole('combobox', { name: '학교 검색' })).toBeNull()
   })
 
   test('검수 4: 로그인 상태인데 서버 세션이 끝나 전국 목록이 오면 캐시를 버리고 로그인을 다시 확인한다', async () => {
     mockState.sessionMemberId = 1
     renderApp('/')
-    await screen.findByText('우리 학교 · school.ac.kr')
+    await screen.findByText('school.ac.kr')
     await screen.findAllByRole('listitem')
     mockState.sessionMemberId = null // 다른 탭에서 로그아웃
     await userEvent.click(screen.getByRole('button', { name: '주방' })) // 모집 중 주방에 snu 공구(48)가 있다
     await screen.findByRole('combobox', { name: '학교 검색' })
-    expect(screen.queryByText('우리 학교 · school.ac.kr')).toBeNull()
+    expect(screen.queryByText('school.ac.kr')).toBeNull()
   })
 
   test('재검수 1: 범위 어긋남이 계속되면 "불러오는 중"에 멈추지 않고 다시 시도를 보여준다', async () => {
@@ -305,6 +305,6 @@ describe('학교 범위 목록 (009)', () => {
     renderApp('/')
     await userEvent.click(await screen.findByRole('button', { name: '로그인 다시 확인' }))
     await screen.findByRole('link', { name: /^알림/ })
-    await screen.findByText('우리 학교 · school.ac.kr')
+    await screen.findByText('school.ac.kr')
   })
 })

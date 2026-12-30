@@ -28,7 +28,7 @@ test('상세에 갔다 뒤로 오면 목록 위치와 불러온 페이지가 유
   await expect(page).toHaveURL(/\/$/)
 
   await page.getByRole('button', { name: '더 보기' }).click()
-  await expect(page.getByRole('listitem')).toHaveCount(23) // 로그인하면 우리 학교(school.ac.kr) 모집 중 공구만(009)
+  await expect(page.getByRole('listitem')).toHaveCount(23) // 로그인하면 내 학교(school.ac.kr) 모집 중 공구만(009)
   await page.getByRole('listitem').nth(18).scrollIntoViewIfNeeded()
   const before = await page.evaluate(() => window.scrollY)
   expect(before).toBeGreaterThan(0)
