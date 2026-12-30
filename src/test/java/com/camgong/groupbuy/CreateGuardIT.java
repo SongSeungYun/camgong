@@ -108,14 +108,17 @@ class CreateGuardIT extends IntegrationTestBase {
     @Test
     void fingerprintIgnoresSurroundingSpacesAndNullDescription() {
         var base = new GroupBuyRequest("t", null, "i", 1000, 10, OffsetDateTime.parse((String) valid().get("deadline")), 2, GroupBuyCategory.FOOD,
-                "https://a.com", "https://b.com");
+                "https://a.com", "https://b.com", null);
         var padded = new GroupBuyRequest(" t ", "", " i ", 1000, 10, base.deadline(), 2, GroupBuyCategory.FOOD,
-                " https://a.com ", "https://b.com");
+                " https://a.com ", "https://b.com", " ");
         var other = new GroupBuyRequest("t", null, "i", 1000, 10, base.deadline(), 3, GroupBuyCategory.FOOD,
-                "https://a.com", "https://b.com");
+                "https://a.com", "https://b.com", null);
 
         assertThat(CreateGuard.fingerprint(padded)).isEqualTo(CreateGuard.fingerprint(base));
         assertThat(CreateGuard.fingerprint(other)).isNotEqualTo(CreateGuard.fingerprint(base));
+        var elsewhere = new GroupBuyRequest("t", null, "i", 1000, 10, base.deadline(), 2, GroupBuyCategory.FOOD,
+                "https://a.com", "https://b.com", "1층 로비");
+        assertThat(CreateGuard.fingerprint(elsewhere)).isNotEqualTo(CreateGuard.fingerprint(base)); // 장소만 달라도 다른 요청
         assertThat(CreateGuard.fingerprint(base)).hasSize(64);
     }
 }

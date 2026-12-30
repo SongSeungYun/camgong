@@ -19,6 +19,7 @@ public record GroupBuyResponse(
         GroupBuyCategory category,
         String itemUrl,
         String openChatUrl,
+        String pickupPlace,
         OffsetDateTime createdAt) {
 
     // ponytail: 응답 오프셋은 KST 고정(계약 예시 +09:00). 다른 시간대 사용자가 생기면 요청별로 바꾼다.
@@ -30,6 +31,6 @@ public record GroupBuyResponse(
                 g.getId(), g.getTitle(), g.getDescription(), g.getItemName(), g.getUnitPrice(),
                 g.getTotalQuantity(), g.getSecuredQuantity(), g.getTotalQuantity() - g.getSecuredQuantity(),
                 g.getDeadline().atOffset(KST), g.getStatus(), g.getOrganizerId(), organizerQuantity,
-                g.getCategory(), g.getItemUrl(), openChatUrl, g.getCreatedAt().atOffset(KST));
+                g.getCategory(), g.getItemUrl(), openChatUrl, g.getPickupPlace(), g.getCreatedAt().atOffset(KST));
     }
 }

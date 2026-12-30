@@ -58,7 +58,7 @@ public class GroupBuyService {
 
         GroupBuy groupBuy = groupBuys.save(new GroupBuy(memberId, r.title(), r.description(), r.itemName(),
                 r.unitPrice(), r.totalQuantity(), r.organizerQuantity(), r.deadline().toInstant(), r.category(),
-                r.itemUrl(), r.openChatUrl(), school, now));
+                r.itemUrl(), r.openChatUrl(), r.pickupPlace(), school, now));
         participations.save(new Participation(groupBuy.getId(), memberId, r.organizerQuantity(), now));
 
         // 개설자 본인에게 돌려주므로 오픈채팅 링크는 항상 값을 준다.
@@ -110,10 +110,11 @@ public class GroupBuyService {
         addIfChanged(changed, "organizerQuantity", oldOrganizerQuantity, newOrganizerQuantity);
         addIfChanged(changed, "category", g.getCategory(), r.category());
         addIfChanged(changed, "itemUrl", g.getItemUrl(), r.itemUrl());
+        addIfChanged(changed, "pickupPlace", g.getPickupPlace(), r.pickupPlace());
 
         // 공구 행과 개설자 참여 행을 같은 트랜잭션에서 함께 갱신해 secured = Σ quantity 를 지킨다.
         g.update(r.title(), r.description(), r.itemName(), r.unitPrice(), r.totalQuantity(), newSecured,
-                newDeadline, r.category(), r.itemUrl(), r.openChatUrl(), now);
+                newDeadline, r.category(), r.itemUrl(), r.openChatUrl(), r.pickupPlace(), now);
         organizerRow.changeQuantity(newOrganizerQuantity);
         boolean completed = g.completeIfFull(now);
 

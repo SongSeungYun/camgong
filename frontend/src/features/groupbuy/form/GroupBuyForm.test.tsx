@@ -122,6 +122,44 @@ describe('개설 폼 (US3)', () => {
     expect(router.state.location.pathname).toMatch(/^\/groupbuys\/\d+$/)
   })
 
+  test('수령 장소(선택)는 적으면 상세에 보이고, 비우면 항목이 없다', async () => {
+    asOrganizer()
+    renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    await fillForm({ title: '장소 있는 공구' })
+    await userEvent.type(screen.getByLabelText('수령 장소 (선택)'), ' 행복기숙사 1층 로비 ')
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await screen.findByRole('heading', { name: '장소 있는 공구' })
+    screen.getByText('행복기숙사 1층 로비')
+    expect(screen.getByText('수령 장소').tagName).toBe('DT')
+  })
+
+  test('수령 장소를 비운 공구의 상세에는 수령 장소 항목이 없다', async () => {
+    seedGroupBuy({ pickupPlace: null })
+    asOrganizer()
+    renderApp('/groupbuys/1')
+    await screen.findByRole('heading', { name: '햇반 24개 공구' })
+    expect(screen.queryByText('수령 장소')).toBeNull()
+  })
+
+  test('수령 장소 51자는 서버 오류가 그 칸 옆에 붙는다', async () => {
+    asOrganizer()
+    renderApp('/groupbuys/new')
+    await screen.findByRole('heading', { name: '공구 열기' })
+    await fillForm()
+    await userEvent.type(screen.getByLabelText('수령 장소 (선택)'), '가'.repeat(51))
+    await userEvent.click(screen.getByRole('button', { name: '공구 열기' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('수령 장소 (선택)')))
+    expect(screen.getByLabelText('수령 장소 (선택)').getAttribute('aria-invalid')).toBe('true')
+  })
+
+  test('수정 화면에는 저장된 수령 장소가 채워진다', async () => {
+    seedGroupBuy({ openChatUrl: 'https://open.kakao.com/o/abc', pickupPlace: 'B동 로비' })
+    asOrganizer()
+    renderApp('/groupbuys/1/edit')
+    await waitFor(() => expect((screen.getByLabelText('수령 장소 (선택)') as HTMLInputElement).value).toBe('B동 로비'))
+  })
+
   test('제출 중에는 버튼이 비활성화되어 한 번만 전송된다', async () => {
     asOrganizer()
     let calls = 0

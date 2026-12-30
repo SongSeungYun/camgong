@@ -9,6 +9,7 @@ const FIELD_LABELS: Record<string, string> = {
   itemName: '상품명',
   category: '카테고리',
   itemUrl: '구매처 링크',
+  pickupPlace: '수령 장소',
   unitPrice: '개당 가격',
   totalQuantity: '총 수량',
   deadline: '마감',

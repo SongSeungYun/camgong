@@ -17,6 +17,7 @@ public record GroupBuyDetail(
         String itemName,
         GroupBuyCategory category,
         String itemUrl,
+        String pickupPlace,
         int unitPrice,
         int totalQuantity,
         int securedQuantity,
@@ -42,7 +43,7 @@ public record GroupBuyDetail(
             int participantCount, MyParticipationView mine, String openChatUrl, List<ParticipantView> participants,
             OrganizerStatus organizerStatus) {
         return new GroupBuyDetail(g.getId(), g.getTitle(), g.getDescription(), g.getItemName(), g.getCategory(),
-                g.getItemUrl(), g.getUnitPrice(), g.getTotalQuantity(), g.getSecuredQuantity(),
+                g.getItemUrl(), g.getPickupPlace(), g.getUnitPrice(), g.getTotalQuantity(), g.getSecuredQuantity(),
                 g.getTotalQuantity() - g.getSecuredQuantity(), GroupBuyQueryService.toOffset(g.getDeadline()), status,
                 organizerName, isOrganizer, participantCount, mine, openChatUrl, participants,
                 GroupBuyQueryService.toOffset(g.getCreatedAt()), g.getSchool(), organizerStatus);

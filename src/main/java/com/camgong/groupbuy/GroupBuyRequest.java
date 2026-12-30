@@ -57,12 +57,25 @@ public record GroupBuyRequest(
         @NotBlank(message = "오픈채팅 링크는 필수입니다.")
         @CodePointLength(max = 500, message = "오픈채팅 링크는 500자 이하여야 합니다.")
         @Pattern(regexp = "^https://.+", message = "오픈채팅 링크는 https:// 로 시작해야 합니다.")
-        String openChatUrl) {
+        String openChatUrl,
+
+        @CodePointLength(max = 50, message = "수령 장소는 50자 이하여야 합니다.")
+        String pickupPlace) {
 
     /** 제목·상품명: 앞뒤 유니코드 공백을 지우고, 공백·보이지 않는 글자·제어 문자뿐이면(사이에 공백이 끼어도) 빈 값으로 만들어 @NotBlank 가 거부하게 한다. 가운데 공백은 그대로다. */
     public GroupBuyRequest {
         title = visibleOrEmpty(title);
         itemName = visibleOrEmpty(itemName);
+        pickupPlace = blankToNull(pickupPlace);
+    }
+
+    /** 수령 장소(선택): 앞뒤 유니코드 공백을 지우고, 비었으면 null(저장하지 않음)로 만든다. */
+    private static String blankToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String stripped = Keys.strip(value);
+        return Keys.isBlank(stripped) ? null : stripped;
     }
 
     private static String visibleOrEmpty(String value) {

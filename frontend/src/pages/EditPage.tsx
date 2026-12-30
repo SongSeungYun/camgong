@@ -23,6 +23,7 @@ const valuesOf = (d: GroupBuyDetail): FormValues => ({
   organizerQuantity: String(d.myParticipation?.quantity ?? ''),
   deadline: toKstLocalInput(d.deadline),
   openChatUrl: d.openChatUrl ?? '',
+  pickupPlace: d.pickupPlace ?? '',
 })
 
 export default function EditPage() {

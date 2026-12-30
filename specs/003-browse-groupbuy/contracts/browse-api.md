@@ -65,6 +65,7 @@
   "itemName": "햇반 210g",
   "category": "FOOD",
   "itemUrl": "https://example.com/item/123",
+  "pickupPlace": "행복기숙사 1층 로비",
   "unitPrice": 1200,
   "totalQuantity": 24,
   "securedQuantity": 15,
@@ -85,6 +86,7 @@
 - `myParticipation`: 참여하지 않았으면 `null`(화면은 '참여 안 함'). `amount = unitPrice × quantity`. `paidConfirmedAt`, `receivedConfirmedAt`(nullable, 006)은 개설자가 입금·수령을 확인한 시각이고 값이 없으면 확인 전이다. 개설자 본인의 `myParticipation`에는 이 두 필드가 없다. 다른 참여자의 값은 내려가지 않는다.
 - `participantCount`: 개설자를 포함한 참여자 수.
 - `openChatUrl`: data-model.md 공개 규칙. 숨기면 `null`.
+- `pickupPlace`: 개설자가 적은 수령 장소(선택). 없으면 `null`. 숨기는 규칙은 없다(같은 학교 회원에게 모두 보인다). 목록 카드에는 아직 없다.
 - `participants`: 개설자에게만 `[{ "memberId": 1, "name": "홍길동", "quantity": 9 }, ...]`, 그 외에는 `null`.
 - 001의 최소 상세 `GET`을 이 응답이 대체한다(경로 동일, 필드 확장). `organizerId` 대신 `organizerName`·`isOrganizer`를 쓴다.
 - `school`: 공구의 학교 키(009).

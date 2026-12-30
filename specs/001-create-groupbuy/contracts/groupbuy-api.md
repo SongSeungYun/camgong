@@ -19,6 +19,7 @@
 | category | string | O | `FOOD`, `DAILY`, `KITCHEN`, `HEALTH_BEAUTY`, `STATIONERY`, `ETC` 중 하나 |
 | itemUrl | string | O | https URL, 최대 500자 (구매처 링크) |
 | openChatUrl | string | O | https URL, 최대 500자 |
+| pickupPlace | string | X | 수령 장소(자유 입력). 앞뒤 공백을 지우고 비었으면 저장하지 않는다(`null`). 최대 50자. 수정은 전체 교체라 빼면 지운 것이다 |
 
 글자 수는 유니코드 글자(code point) 기준이다(이모지 1개 = 1자, DB `VARCHAR` 길이와 같은 기준). 2026-11-05 전체 검수에서 정했다.
 
@@ -104,6 +105,7 @@
   "category": "FOOD",
   "itemUrl": "https://example.com/item/123",
   "openChatUrl": null,
+  "pickupPlace": null,
   "createdAt": "2026-10-25T07:30:00+09:00"
 }
 ```

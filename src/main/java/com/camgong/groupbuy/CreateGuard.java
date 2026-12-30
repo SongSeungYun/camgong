@@ -54,7 +54,7 @@ public class CreateGuard {
                 Objects.toString(r.unitPrice(), ""), Objects.toString(r.totalQuantity(), ""),
                 r.deadline() == null ? "" : r.deadline().toInstant().toString(),
                 Objects.toString(r.organizerQuantity(), ""), Objects.toString(r.category(), ""),
-                text(r.itemUrl()), text(r.openChatUrl()));
+                text(r.itemUrl()), text(r.openChatUrl()), text(r.pickupPlace()));
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(joined.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
