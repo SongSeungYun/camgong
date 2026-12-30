@@ -50,7 +50,7 @@ export function BottomNav() {
       <div className={s.navInner}>
         <NavLink to="/" end className={s.tab}>
           <svg {...svg} width={22} height={22}><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>
-          목록
+          홈
         </NavLink>
         <NavLink to="/groupbuys/new" className={`${s.tab} ${s.create}`}>
           <span className={s.plus}>

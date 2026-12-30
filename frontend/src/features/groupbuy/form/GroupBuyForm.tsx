@@ -80,7 +80,7 @@ export function GroupBuyForm({ submitLabel, defaultValues = EMPTY_VALUES, notes,
         </div>
         <TextField label="상품명" error={errors.itemName?.message} {...register('itemName')} />
         <TextField label="구매처 링크" type="url" inputMode="url" error={errors.itemUrl?.message} {...register('itemUrl')} />
-        <p className={s.hint}>필수예요. https 주소만 쓸 수 있어요.</p>
+        <p className={s.hint}>https 주소만 쓸 수 있어요.</p>
       </fieldset>
 
       <fieldset className={s.group}>
@@ -107,9 +107,8 @@ export function GroupBuyForm({ submitLabel, defaultValues = EMPTY_VALUES, notes,
       <fieldset className={s.group}>
         <legend>연락과 설명</legend>
         <TextField label="수령 장소 (선택)" error={errors.pickupPlace?.message} {...register('pickupPlace')} />
-        <p className={s.hint}>물건을 나눌 곳이에요. 예: 행복기숙사 1층 로비 (50자 이하)</p>
         <TextField label="오픈채팅 링크" type="url" inputMode="url" error={errors.openChatUrl?.message} {...register('openChatUrl')} />
-        <p className={s.hint}>필수예요. https 주소만 쓸 수 있어요. 모집이 끝나면 참여자에게만 보여요.</p>
+        <p className={s.hint}>https 주소만 쓸 수 있어요. 모집이 끝나면 참여자에게만 보여요.</p>
         <TextAreaField label="설명" rows={4} hint="전화번호·계좌번호는 적지 마세요. 입금 안내는 오픈채팅에서 해요." error={errors.description?.message} {...register('description')} />
       </fieldset>
       {notes && <div className={s.notes}>{notes}</div>}
