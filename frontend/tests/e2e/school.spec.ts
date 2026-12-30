@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// 목 모드 기준. 009 학교 범위: 비로그인 학교 검색(키보드만), 주소 유지, 로그인 시 우리 학교 머리말.
+// 목 모드 기준. 009 학교 범위: 비로그인 학교 검색(키보드만), 주소 유지, 로그인 시 헤더 칩.
 // 시드: 대부분 school.ac.kr, 모집 중 snu.ac.kr 공구 1개(48), snue.ac.kr 2개(49·50)
 const cardSchools = (page: import('@playwright/test').Page) =>
   page.getByRole('listitem').getByText(/^학교 · /).allTextContents()
@@ -39,7 +39,7 @@ test('로그인하면 학교 검색이 없고 우리 학교 공구만 보인다'
   await page.getByLabel('비밀번호').fill('password1234')
   await page.getByRole('button', { name: '로그인', exact: true }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByText('우리 학교 · school.ac.kr')).toBeVisible()
+  await expect(page.getByText('school.ac.kr', { exact: true })).toBeVisible()
   await expect(page.getByRole('combobox', { name: '학교 검색' })).toHaveCount(0)
   await expect(page.getByRole('listitem').first()).toBeVisible()
   expect(await cardSchools(page)).toEqual([]) // 로그인 카드에는 학교 표시가 없다(늘 내 학교)

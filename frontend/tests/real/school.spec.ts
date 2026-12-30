@@ -71,9 +71,9 @@ test('실서버 009: 학교 범위(비로그인 학교 검색, 로그인 우리 
   await expect(page.getByText(`선택한 학교 · ${schoolA}`)).toBeVisible()
   await expect(page.getByRole('link', { name: new RegExp(titleA) })).toBeVisible()
 
-  // 로그인한 A: 학교 검색 없이 우리 학교 머리말, B 학교 공구는 검색해도 없다
+  // 로그인한 A: 학교 검색 없이 헤더 칩, B 학교 공구는 검색해도 없다
   await a.page.goto(`/?school=${schoolB}&q=${encodeURIComponent(titleB)}`)
-  await expect(a.page.getByText(`우리 학교 · ${schoolA}`)).toBeVisible()
+  await expect(a.page.getByText(schoolA, { exact: true })).toBeVisible()
   await expect(a.page.getByRole('combobox', { name: '학교 검색' })).toHaveCount(0)
   await expect(a.page.getByText('검색 결과가 없어요. 다른 검색어나 조건을 써보세요.')).toBeVisible()
 
