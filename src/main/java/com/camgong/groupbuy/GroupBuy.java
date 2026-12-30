@@ -61,6 +61,9 @@ public class GroupBuy {
     @Column(name = "open_chat_url")
     private String openChatUrl;
 
+    @Column(name = "pickup_place")
+    private String pickupPlace;
+
     @Enumerated(EnumType.STRING)
     private GroupBuyStatus status;
 
@@ -86,7 +89,7 @@ public class GroupBuy {
     /** 새 공구는 항상 OPEN. 확보 수량은 개설자 수량으로 시작한다. */
     public GroupBuy(Long organizerId, String title, String description, String itemName, int unitPrice,
             int totalQuantity, int securedQuantity, Instant deadline, GroupBuyCategory category,
-            String itemUrl, String openChatUrl, String school, Instant now) {
+            String itemUrl, String openChatUrl, String pickupPlace, String school, Instant now) {
         this.organizerId = organizerId;
         this.school = school;
         this.title = title;
@@ -99,6 +102,7 @@ public class GroupBuy {
         this.category = category;
         this.itemUrl = itemUrl;
         this.openChatUrl = openChatUrl;
+        this.pickupPlace = pickupPlace;
         this.status = GroupBuyStatus.OPEN;
         this.createdAt = now;
         this.updatedAt = now;
@@ -168,7 +172,7 @@ public class GroupBuy {
     /** 개설자·생성 시각·상태는 바꾸지 않는다. 호출자가 락 안에서 검증한 값만 넘긴다. */
     public void update(String title, String description, String itemName, int unitPrice, int totalQuantity,
             int securedQuantity, Instant deadline, GroupBuyCategory category, String itemUrl, String openChatUrl,
-            Instant now) {
+            String pickupPlace, Instant now) {
         this.title = title;
         this.description = description;
         this.itemName = itemName;
@@ -179,6 +183,7 @@ public class GroupBuy {
         this.category = category;
         this.itemUrl = itemUrl;
         this.openChatUrl = openChatUrl;
+        this.pickupPlace = pickupPlace;
         this.updatedAt = now;
     }
 
@@ -225,6 +230,10 @@ public class GroupBuy {
 
     public GroupBuyCategory getCategory() {
         return category;
+    }
+
+    public String getPickupPlace() {
+        return pickupPlace;
     }
 
     public String getItemUrl() {

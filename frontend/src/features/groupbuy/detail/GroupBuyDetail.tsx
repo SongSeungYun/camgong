@@ -65,6 +65,7 @@ export function GroupBuyDetail({ d, nowMs }: { d: Detail; nowMs: number }) {
       <section aria-label="상품 정보" className={s.card}>
         <dl className={s.facts}>
           <div><dt>상품명</dt><dd>{d.itemName}</dd></div>
+          {d.pickupPlace && <div><dt>수령 장소</dt><dd>{d.pickupPlace}</dd></div>}
           <div><dt>가격</dt><dd className={s.strong}>개당 {formatWon(d.unitPrice)}</dd></div>
           {d.itemUrl && (
             <div>

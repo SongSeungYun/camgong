@@ -88,6 +88,8 @@ export interface GroupBuyDetail {
   participantCount: number
   myParticipation: MyParticipation | null
   openChatUrl: string | null
+  /** 수령 장소(선택). 없으면 null(옛 서버에는 필드가 없다) */
+  pickupPlace?: string | null
   participants: ParticipantSummary[] | null
   createdAt: string
   /** 009 */

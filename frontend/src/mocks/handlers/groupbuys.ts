@@ -46,7 +46,7 @@ const isInt = (v: unknown, min: number, max = Infinity): v is number => Number.i
 
 interface Body {
   title?: unknown; description?: unknown; itemName?: unknown; unitPrice?: unknown; totalQuantity?: unknown
-  deadline?: unknown; organizerQuantity?: unknown; category?: unknown; itemUrl?: unknown; openChatUrl?: unknown
+  deadline?: unknown; organizerQuantity?: unknown; category?: unknown; itemUrl?: unknown; openChatUrl?: unknown; pickupPlace?: unknown
 }
 
 /** 001 계약 '공통 요청 본문' 검증. 개설과 수정의 차이는 마감·수량 규칙. */
@@ -65,6 +65,7 @@ function validate(b: Body, ctx: { existing?: SeedGroupBuy; others?: number }): {
   if (typeof b.category !== 'string' || !isKnownCategory(b.category)) add('category', '카테고리를 선택해 주세요')
   if (!isHttps(b.itemUrl)) add('itemUrl', '구매처 링크는 https 주소여야 해요')
   if (!isHttps(b.openChatUrl)) add('openChatUrl', '오픈채팅 링크는 https 주소여야 해요')
+  if (b.pickupPlace != null && (typeof b.pickupPlace !== 'string' || chars(strip(b.pickupPlace)) > 50)) add('pickupPlace', '수령 장소는 50자 이하여야 해요')
 
   const deadline = typeof b.deadline === 'string' ? Date.parse(b.deadline) : NaN
   const base = ctx.existing ? Date.parse(ctx.existing.createdAt) : Date.now()
@@ -85,7 +86,7 @@ const body001 = (g: SeedGroupBuy) => ({
   id: g.id, title: g.title, itemName: g.itemName, unitPrice: g.unitPrice, totalQuantity: g.totalQuantity,
   securedQuantity: secured(g), remainingQuantity: g.totalQuantity - secured(g), deadline: g.deadline, status: g.status,
   organizerId: g.organizerId, organizerQuantity: g.participations.find((p) => p.memberId === g.organizerId)?.quantity ?? 0,
-  category: g.category, itemUrl: g.itemUrl, openChatUrl: g.openChatUrl, description: g.description, createdAt: g.createdAt,
+  category: g.category, itemUrl: g.itemUrl, openChatUrl: g.openChatUrl, pickupPlace: g.pickupPlace ?? null, description: g.description, createdAt: g.createdAt,
 })
 
 function applyBody(g: SeedGroupBuy, b: Body) {
@@ -95,6 +96,7 @@ function applyBody(g: SeedGroupBuy, b: Body) {
   g.category = b.category as string
   g.itemUrl = b.itemUrl as string
   g.openChatUrl = b.openChatUrl as string
+  g.pickupPlace = typeof b.pickupPlace === 'string' && !isBlank(strip(b.pickupPlace)) ? strip(b.pickupPlace) : null // 비면 저장하지 않는다(서버와 같다)
   g.unitPrice = b.unitPrice as number
   g.totalQuantity = b.totalQuantity as number
   g.deadline = new Date(Date.parse(b.deadline as string)).toISOString()
@@ -202,6 +204,7 @@ export const groupBuyHandlers = [
         : null,
       // 공개 규칙(003 data-model): 개설자는 OPEN·PENDING_CLOSE·COMPLETED에서 항상, 참여자는 COMPLETED일 때만
       openChatUrl: op || (isOrganizer && ['OPEN', 'PENDING_CLOSE', 'COMPLETED'].includes(shownStatus(g))) || (mine && g.status === 'COMPLETED') ? g.openChatUrl : null,
+      pickupPlace: g.pickupPlace ?? null,
       school: g.school,
       participants: isOrganizer ? g.participations.map((p) => ({ memberId: p.memberId, name: nameOf(p.memberId), quantity: p.quantity })) : null,
       createdAt: g.createdAt,

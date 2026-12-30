@@ -56,6 +56,17 @@ class NotificationEventIT extends IntegrationTestBase {
     }
 
     @Test
+    void changingThePickupPlaceIsNotified() throws Exception {
+        long id = openGroupBuy();
+        seedParticipant(id, PARTICIPANT, 2);
+
+        updateAs(ORGANIZER, id, with(valid(), "pickupPlace", "행복기숙사 1층 로비")).andExpect(status().isOk());
+
+        assertThat(events.changed()).hasSize(1);
+        assertThat(events.changed().get(0).changedFields()).containsExactly("pickupPlace");
+    }
+
+    @Test
     void nothingIsPublishedWhenOnlyTheOrganizerParticipates() throws Exception {
         long id = openGroupBuy();
 

@@ -38,6 +38,7 @@ export interface SeedGroupBuy {
   organizerId: number
   createdAt: string
   openChatUrl: string | null
+  pickupPlace?: string | null
   /** 009: 개설자의 학교 */
   school: string
   /** 개설자 본인 몫 포함 */
