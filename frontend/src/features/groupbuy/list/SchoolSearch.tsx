@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Button } from '../../../shared/ui'
-import { fetchSchools } from '../api'
+import { fetchSchools, type SchoolItem } from '../api'
 import s from './GroupBuyCard.module.css'
 
 const Q_MAX = 50
@@ -20,6 +20,7 @@ export function SchoolSearch({ selected, onSelect }: { selected: string; onSelec
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   // 고르거나 풀었을 때 한 번 알린다. 그 선택이 지금도 유효할 때만 보인다(주소가 바뀌면 남지 않게)
+  const [chosen, setChosen] = useState<SchoolItem | null>(null)
   const [announce, setAnnounce] = useState<{ school: string; text: string } | null>(null)
 
   useEffect(() => {
@@ -28,13 +29,18 @@ export function SchoolSearch({ selected, onSelect }: { selected: string; onSelec
   }, [text])
 
   const q = useQuery({ queryKey: ['schools', term], queryFn: () => fetchSchools(term), enabled: term !== '', staleTime: 60_000, retry: false, placeholderData: keepPreviousData })
+  // 주소에는 키만 남으므로, 이 화면에서 고른 게 아니면(새로고침·링크) 키로 한 번 찾아 이름을 얻는다
+  const known = chosen?.school === selected
+  const nameQ = useQuery({ queryKey: ['schools', normalize(selected)], queryFn: () => fetchSchools(normalize(selected)), enabled: selected !== '' && !known, staleTime: 60_000, retry: false })
+  const selectedName = known ? chosen.name : (nameQ.data?.items.find((it) => it.school === selected)?.name ?? null)
   const typed = normalize(text)
   const searching = open && typed !== ''
-  // 이전 검색어의 응답(디바운스·placeholder)이 남아 있어도 지금 입력에 맞는 후보만 보이고 골라진다
-  const items = searching ? (q.data?.items ?? []).filter((it) => it.includes(typed)) : []
   const fresh = term === typed && !q.isPlaceholderData // 응답이 지금 입력에 대한 것인지
+  // 이전 검색어의 응답(디바운스·placeholder)이 남아 있으면 지금 입력에 맞는 후보만 보이고 골라진다. 지금 입력의 응답이면 서버가 거른 그대로(정식 이름으로 찾은 것도 있다)
+  const matches = (it: SchoolItem) => it.school.includes(typed) || (it.name ?? '').toLowerCase().includes(typed)
+  const items = searching ? (q.data?.items ?? []).filter((it) => fresh || matches(it)) : []
   const showList = items.length > 0
-  const itemsKey = items.join('\n')
+  const itemsKey = items.map((it) => it.school).join('\n')
   useEffect(() => setActive(-1), [itemsKey]) // 후보가 바뀌면 하이라이트를 버린다(없는 후보를 가리키지 않게)
 
   const optionId = (i: number) => `${id}-opt-${i}`
@@ -52,11 +58,13 @@ export function SchoolSearch({ selected, onSelect }: { selected: string; onSelec
     setOpen(false)
     setActive(-1)
   }
-  const choose = (school: string) => {
+  const choose = (item: SchoolItem) => {
+    const school = item.school
     onSelect(school)
+    setChosen(item)
     setText('')
     setTerm('')
-    setAnnounce({ school, text: `${school} 공구만 보여요.` })
+    setAnnounce({ school, text: `${item.name ?? school} 공구만 보여요.` })
     close()
   }
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -90,7 +98,7 @@ export function SchoolSearch({ selected, onSelect }: { selected: string; onSelec
         aria-activedescendant={showList && active >= 0 ? optionId(active) : undefined}
         aria-describedby={`${id}-hint`}
         autoComplete="off"
-        placeholder="예: snu"
+        placeholder="예: 경희대"
         value={text}
         onChange={(e) => {
           setText(e.target.value)
@@ -102,12 +110,12 @@ export function SchoolSearch({ selected, onSelect }: { selected: string; onSelec
         onKeyDown={onKeyDown}
         onBlur={close}
       />
-      <p id={`${id}-hint`} className={s.meta}>학교 메일 주소의 도메인으로 찾아요(예: snu.ac.kr). 후보에서 골라야 목록이 바뀌어요.</p>
+      <p id={`${id}-hint`} className={s.meta}>학교 이름으로 찾아요(예: 경희대). 후보에서 골라야 목록이 바뀌어요.</p>
       {/* 접혀도 늘 렌더해 aria-controls가 가리키는 대상을 유지한다 */}
       <ul id={`${id}-list`} role="listbox" aria-label="학교 후보" className={s.options} hidden={!showList}>
         {items.map((it, i) => (
           <li
-            key={it}
+            key={it.school}
             id={optionId(i)}
             role="option"
             aria-selected={i === active}
@@ -115,7 +123,7 @@ export function SchoolSearch({ selected, onSelect }: { selected: string; onSelec
             onMouseDown={(e) => e.preventDefault()} // 입력칸 포커스(blur로 닫힘)를 지킨다
             onClick={() => choose(it)}
           >
-            {it}
+            {it.name ? `${it.name} · ${it.school}` : it.school}
           </li>
         ))}
       </ul>
@@ -123,7 +131,7 @@ export function SchoolSearch({ selected, onSelect }: { selected: string; onSelec
       <p role="status" data-testid="school-status" className={s.meta}>{status}</p>
       {selected && (
         <p>
-          <span>선택한 학교 · {selected}</span>{' '}
+          <span>선택한 학교 · {selectedName ?? selected}</span>{' '}
           <Button
             variant="secondary"
             onClick={() => {

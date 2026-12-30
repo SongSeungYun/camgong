@@ -48,11 +48,9 @@ public interface GroupBuyRepository extends JpaRepository<GroupBuy, Long> {
             + "AND secured_quantity < total_quantity FOR UPDATE SKIP LOCKED", nativeQuery = true)
     Optional<GroupBuy> claimForClose(@Param("id") Long id, @Param("cutoff") Instant cutoff);
 
-    /** 학교 검색(009): 숨기지 않은(취소·내림이 아닌) 공구가 있는 학교 키 가운데 패턴에 맞는 것, 사전순. 패턴의 이스케이프 문자는 역슬래시다(escapeLike). */
-    @Query("select distinct g.school from GroupBuy g where g.status not in :hidden "
-            + "and g.school like :pattern escape '\\' order by g.school")
-    List<String> findSchools(@Param("pattern") String pattern, @Param("hidden") Collection<GroupBuyStatus> hidden,
-            Limit limit);
+    /** 학교 검색(009): 숨기지 않은(취소·내림이 아닌) 공구가 있는 학교 키 전부, 사전순. 검색어 비교는 호출하는 쪽이 한다(키와 학교 이름 모두 보려고). */
+    @Query("select distinct g.school from GroupBuy g where g.status not in :hidden order by g.school")
+    List<String> findSchools(@Param("hidden") Collection<GroupBuyStatus> hidden);
 
     /** 이벤트에 담을 제목 스냅샷. 값으로 읽어 영속성 컨텍스트의 엔티티 상태와 무관하다. */
     @Query("select g.title from GroupBuy g where g.id = :id")

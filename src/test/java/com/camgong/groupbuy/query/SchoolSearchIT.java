@@ -43,15 +43,33 @@ class SchoolSearchIT extends IntegrationTestBase {
 
     @Test
     void partialMatchCaseInsensitiveSortedWithoutLogin() throws Exception {
-        search("snu").andExpect(status().isOk()).andExpect(jsonPath("$.items", contains("snu.ac.kr", "snue.ac.kr")));
-        search("SNU").andExpect(jsonPath("$.items", contains("snu.ac.kr", "snue.ac.kr")));
-        search("  snue ").andExpect(jsonPath("$.items", contains("snue.ac.kr")));
-        search("ac.kr").andExpect(jsonPath("$.items", contains("korea.ac.kr", "snu.ac.kr", "snue.ac.kr")));
-        search("edu").andExpect(jsonPath("$.items", contains("skku.edu")));
+        search("snu").andExpect(status().isOk()).andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr", "snue.ac.kr")));
+        search("SNU").andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr", "snue.ac.kr")));
+        search("  snue ").andExpect(jsonPath("$.items[*].school", contains("snue.ac.kr")));
+        search("ac.kr").andExpect(jsonPath("$.items[*].school", contains("korea.ac.kr", "snu.ac.kr", "snue.ac.kr")));
+        search("edu").andExpect(jsonPath("$.items[*].school", contains("skku.edu")));
         search("school.ac.kr").andExpect(jsonPath("$.items", hasSize(0)));     // 기본 시드 회원들은 공구가 없다
         search("empty").andExpect(jsonPath("$.items", hasSize(0)));
         search("cancelled").andExpect(jsonPath("$.items", hasSize(0)));
         search("nothing").andExpect(status().isOk()).andExpect(jsonPath("$.items", hasSize(0)));
+    }
+
+    @Test
+    void matchesDisplayAndFormalNamesAndReturnsTheName() throws Exception {
+        search("서울").andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr", "snue.ac.kr")))
+                .andExpect(jsonPath("$.items[0].name").value("서울대"));
+        search(" 서울대학교").andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr")));   // 정식 이름
+        search("서울교대").andExpect(jsonPath("$.items[*].school", contains("snue.ac.kr")));
+        search("서울대").andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr")));
+        search("성균관").andExpect(jsonPath("$.items[*].school", contains("skku.edu")));
+        search("경희").andExpect(jsonPath("$.items", hasSize(0)));                              // 이름은 맞지만 공구가 없는 학교
+    }
+
+    @Test
+    void schoolWithoutNameCarriesNullName() throws Exception {
+        schoolWithGroupBuy("noname.ac.kr", "OPEN");
+        search("noname").andExpect(jsonPath("$.items[0].school").value("noname.ac.kr"))
+                .andExpect(jsonPath("$.items[0].name").value(org.hamcrest.Matchers.nullValue()));
     }
 
     @Test
@@ -67,7 +85,7 @@ class SchoolSearchIT extends IntegrationTestBase {
         for (int i = 12; i >= 1; i--) {
             schoolWithGroupBuy("zz%02d.ac.kr".formatted(i), "OPEN");
         }
-        search("zz").andExpect(jsonPath("$.items", contains("zz01.ac.kr", "zz02.ac.kr", "zz03.ac.kr", "zz04.ac.kr",
+        search("zz").andExpect(jsonPath("$.items[*].school", contains("zz01.ac.kr", "zz02.ac.kr", "zz03.ac.kr", "zz04.ac.kr",
                 "zz05.ac.kr", "zz06.ac.kr", "zz07.ac.kr", "zz08.ac.kr", "zz09.ac.kr", "zz10.ac.kr")));
     }
 

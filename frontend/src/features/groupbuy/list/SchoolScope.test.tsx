@@ -24,7 +24,7 @@ describe('학교 범위 목록 (009)', () => {
     await screen.findAllByRole('listitem')
     await userEvent.type(combo(), 'snu')
     const box = await screen.findByRole('listbox', { name: '학교 후보' })
-    expect(within(box).getAllByRole('option').map((o) => o.textContent)).toEqual(['snu.ac.kr', 'snue.ac.kr'])
+    expect(within(box).getAllByRole('option').map((o) => o.textContent)).toEqual(['서울대 · snu.ac.kr', '서울교대 · snue.ac.kr'])
     expect(combo().getAttribute('aria-expanded')).toBe('true')
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}')
     expect(combo().getAttribute('aria-activedescendant')).toBe(within(box).getAllByRole('option')[0]!.id)
@@ -33,15 +33,24 @@ describe('학교 범위 목록 (009)', () => {
     await waitFor(() => expect(router.state.location.search).toContain('school=snu.ac.kr'))
     expect(screen.queryByRole('listbox')).toBeNull()
     expect(document.activeElement).toBe(combo())
-    screen.getByText('선택한 학교 · snu.ac.kr')
+    screen.getByText('선택한 학교 · 서울대')
     await waitFor(() => expect(cardSchools()).toEqual(['snu.ac.kr']))
+  })
+
+  test('학교 이름으로 찾아 고르면 이름으로 보이고 주소에는 키가 남는다', async () => {
+    const { router } = renderApp('/')
+    await screen.findAllByRole('listitem')
+    await userEvent.type(combo(), '서울대')
+    await userEvent.click(await screen.findByRole('option', { name: '서울대 · snu.ac.kr' }))
+    await waitFor(() => expect(router.state.location.search).toContain('school=snu.ac.kr'))
+    screen.getByText('선택한 학교 · 서울대')
   })
 
   test('마우스로 후보를 눌러도 고를 수 있고, 학교 선택 해제로 전국으로 돌아간다', async () => {
     const { router } = renderApp('/')
     await screen.findAllByRole('listitem')
     await userEvent.type(combo(), 'snue')
-    await userEvent.click(await screen.findByRole('option', { name: 'snue.ac.kr' }))
+    await userEvent.click(await screen.findByRole('option', { name: '서울교대 · snue.ac.kr' }))
     await waitFor(() => expect(router.state.location.search).toContain('school=snue.ac.kr'))
     await userEvent.click(screen.getByRole('button', { name: '학교 선택 해제' }))
     await waitFor(() => expect(router.state.location.search).not.toContain('school='))
@@ -80,7 +89,7 @@ describe('학교 범위 목록 (009)', () => {
     let sent: string | null = null
     server.use(http.get('/api/groupbuys', ({ request }) => void (sent = new URL(request.url).searchParams.get('school'))))
     renderApp('/?school=snu.ac.kr')
-    await screen.findByText('선택한 학교 · snu.ac.kr')
+    await screen.findByText('선택한 학교 · 서울대')
     await waitFor(() => expect(sent).toBe('snu.ac.kr'))
     await waitFor(() => expect(cardSchools()).toEqual(['snu.ac.kr']))
   })
@@ -142,7 +151,7 @@ describe('학교 범위 목록 (009)', () => {
 
   test('주소의 school은 소문자 학교 키로 읽는다', async () => {
     renderApp('/?school=SNU.ac.kr')
-    await screen.findByText('선택한 학교 · snu.ac.kr')
+    await screen.findByText('선택한 학교 · 서울대')
     await waitFor(() => expect(cardSchools()).toEqual(['snu.ac.kr']))
   })
 
@@ -170,7 +179,7 @@ describe('학교 범위 목록 (009)', () => {
     await userEvent.type(combo(), 'snu')
     await waitFor(() => expect(live.textContent).toBe('학교 후보 2개'))
     await userEvent.keyboard('{ArrowDown}{Enter}')
-    await waitFor(() => expect(live.textContent).toBe('snu.ac.kr 공구만 보여요.'))
+    await waitFor(() => expect(live.textContent).toBe('서울대 공구만 보여요.'))
     expect(screen.getByTestId('school-status')).toBe(live) // 같은 노드가 남아 있다
     await userEvent.click(screen.getByRole('button', { name: '학교 선택 해제' }))
     await waitFor(() => expect(live.textContent).toBe('전국 공구를 보여요.'))
@@ -178,16 +187,16 @@ describe('학교 범위 목록 (009)', () => {
 
   test('검수 1: 후보가 줄어 하이라이트가 범위를 벗어나면 초기화되고, Enter는 고른 학교를 풀지 않는다', async () => {
     const { router } = renderApp('/?school=snu.ac.kr')
-    await screen.findByText('선택한 학교 · snu.ac.kr')
+    await screen.findByText('선택한 학교 · 서울대')
     await userEvent.type(combo(), 'snu')
     await waitFor(() => expect(within(listbox()).getAllByRole('option')).toHaveLength(2))
     await userEvent.keyboard('{ArrowDown}{ArrowDown}') // 두 번째(snue)
     await userEvent.type(combo(), '.')
-    await waitFor(() => expect(within(listbox()).getAllByRole('option').map((o) => o.textContent)).toEqual(['snu.ac.kr']))
+    await waitFor(() => expect(within(listbox()).getAllByRole('option').map((o) => o.textContent)).toEqual(['서울대 · snu.ac.kr']))
     expect(combo().getAttribute('aria-activedescendant')).toBeNull()
     await userEvent.keyboard('{Enter}')
     expect(router.state.location.search).toContain('school=snu.ac.kr')
-    screen.getByText('선택한 학교 · snu.ac.kr')
+    screen.getByText('선택한 학교 · 서울대')
   })
 
   test('검수 2: 이전 검색어의 후보는 새 검색어 아래에 보이지도, 골라지지도 않는다', async () => {
@@ -217,16 +226,16 @@ describe('학교 범위 목록 (009)', () => {
 
   test('검수 6: 다시 검색하는 동안에도 고른 학교가 화면에 남는다(상태 영역이 아닌 글)', async () => {
     renderApp('/?school=snu.ac.kr')
-    const sel = await screen.findByText('선택한 학교 · snu.ac.kr')
+    const sel = await screen.findByText('선택한 학교 · 서울대')
     expect(sel.closest('[role=status]')).toBeNull()
     await userEvent.type(combo(), 'sn')
     await waitFor(() => expect(within(listbox()).getAllByRole('option').length).toBeGreaterThan(0))
-    screen.getByText('선택한 학교 · snu.ac.kr')
+    screen.getByText('선택한 학교 · 서울대')
   })
 
   test('검수 4: 비로그인으로 학교를 골라 뒀는데 다른 탭에서 로그인돼 응답 범위가 다르면 캐시를 버리고 로그인을 다시 확인한다', async () => {
     renderApp('/?school=snu.ac.kr')
-    await screen.findByText('선택한 학교 · snu.ac.kr')
+    await screen.findByText('선택한 학교 · 서울대')
     await waitFor(() => expect(cardSchools()).toEqual(['snu.ac.kr']))
     mockState.sessionMemberId = 1 // 다른 탭에서 로그인
     await userEvent.click(screen.getByRole('button', { name: '생활용품' }))
@@ -261,7 +270,7 @@ describe('학교 범위 목록 (009)', () => {
     await userEvent.type(combo(), 'snue')
     await waitFor(() => expect(within(listbox()).getAllByRole('option')).toHaveLength(1))
     await userEvent.keyboard('{ArrowDown}{Enter}')
-    await waitFor(() => expect(live.textContent).toBe('snue.ac.kr 공구만 보여요.'))
+    await waitFor(() => expect(live.textContent).toBe('서울교대 공구만 보여요.'))
     await router.navigate('/') // 헤더 "캠공" 링크처럼 학교 없이 이동
     await waitFor(() => expect(screen.getByTestId('school-status').textContent).toBe(''))
   })
@@ -295,7 +304,7 @@ describe('학교 범위 목록 (009)', () => {
     expect(screen.getByTestId('school-status').textContent).toBe('')
     expect(listbox().hidden).toBe(true)
     await userEvent.paste('snu　')
-    await waitFor(() => expect(within(listbox()).getAllByRole('option').map((o) => o.textContent)).toEqual(['snu.ac.kr', 'snue.ac.kr']))
+    await waitFor(() => expect(within(listbox()).getAllByRole('option').map((o) => o.textContent)).toEqual(['서울대 · snu.ac.kr', '서울교대 · snue.ac.kr']))
     expect(sent).toEqual(['snu'])
   })
 

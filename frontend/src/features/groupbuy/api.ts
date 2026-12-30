@@ -13,7 +13,9 @@ export function fetchGroupBuys(p: ListParams, cursor?: string): Promise<Page<Gro
 }
 
 /** 009 비로그인 학교 검색 후보 */
-export const fetchSchools = (q: string) => get<{ items: string[] }>(`/api/schools?${new URLSearchParams({ q })}`)
+/** name은 학교 이름 목록에 없는 키면 null(018) */
+export interface SchoolItem { school: string; name: string | null }
+export const fetchSchools = (q: string) => get<{ items: SchoolItem[] }>(`/api/schools?${new URLSearchParams({ q })}`)
 
 export const createGroupBuy = (b: GroupBuyRequest) => post<{ id: number }>('/api/groupbuys', b)
 export const updateGroupBuy = (id: number, b: GroupBuyRequest) => put<{ id: number }>(`/api/groupbuys/${id}`, b)

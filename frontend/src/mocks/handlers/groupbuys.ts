@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { isKnownCategory, isKnownStatus } from '../../shared/api/types'
 import type { SeedGroupBuy } from '../data/seed'
+import { schoolNameOf } from '../school'
 import { currentMember, isOperator, mockState } from '../state'
 import { chars, isBlank, strip } from '../text'
 
@@ -247,11 +248,14 @@ export const groupBuyHandlers = [
     return new HttpResponse(null, { status: 204 })
   }),
 
-  // 009 학교 검색(비로그인 목록용): 공구가 있는 학교 키 중 q가 들어간 것, 사전순 최대 10개
+  // 009 학교 검색(비로그인 목록용): 공구가 있는 학교 중 키나 표시 이름에 q가 들어간 것, 키 사전순 최대 10개(서버는 정식 이름도 본다)
   http.get('/api/schools', ({ request }) => {
     const q = strip(new URL(request.url).searchParams.get('q') ?? '').toLowerCase()
     if (!q || chars(q) > 50) return badRequest('q', '1~50자로 입력해 주세요')
-    const items = [...new Set(mockState.groupBuys.filter((g) => !isHidden(g)).map((g) => g.school))].filter((s) => s.includes(q)).sort().slice(0, 10)
+    const items = [...new Set(mockState.groupBuys.filter((g) => !isHidden(g)).map((g) => g.school))]
+      .filter((s) => s.includes(q) || (schoolNameOf(s) ?? '').toLowerCase().includes(q))
+      .sort().slice(0, 10)
+      .map((school) => ({ school, name: schoolNameOf(school) }))
     return HttpResponse.json({ items })
   }),
 ]
