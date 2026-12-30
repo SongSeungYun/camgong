@@ -31,6 +31,7 @@ const NAMES: Record<string, string> = {
   'sogang.ac.kr': '서강대',
   'kdis.ac.kr': '한국개발연구원국제정책대학원대학교', // 17자, 헤더 한 줄 확인용(SC-006)
 }
+export const namedSchools = (): string[] => Object.keys(NAMES)
 export const schoolNameOf = (school: string): string | null => NAMES[school] ?? null
 
 export const NOT_UNIVERSITY = '대학 메일로만 가입할 수 있습니다.'

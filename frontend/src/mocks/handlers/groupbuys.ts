@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { isKnownCategory, isKnownStatus } from '../../shared/api/types'
 import type { SeedGroupBuy } from '../data/seed'
-import { schoolNameOf } from '../school'
+import { namedSchools, schoolNameOf } from '../school'
 import { currentMember, isOperator, mockState } from '../state'
 import { chars, isBlank, strip } from '../text'
 
@@ -251,13 +251,15 @@ export const groupBuyHandlers = [
     return new HttpResponse(null, { status: 204 })
   }),
 
-  // 009 학교 검색(비로그인 목록용): 공구가 있는 학교 중 키나 표시 이름에 q가 들어간 것, 키 사전순 최대 10개(서버는 정식 이름도 본다)
+  // 009 학교 검색(비로그인 목록용): 키나 표시 이름에 q가 들어간 학교(이름 목록 + 공구가 있는 학교), 일치 순·키 순 최대 10개(서버는 정식 이름도 본다)
   http.get('/api/schools', ({ request }) => {
     const q = strip(new URL(request.url).searchParams.get('q') ?? '').toLowerCase()
     if (!q || chars(q) > 50) return badRequest('q', '1~50자로 입력해 주세요')
-    const items = [...new Set(mockState.groupBuys.filter((g) => !isHidden(g)).map((g) => g.school))]
+    // 이름 목록의 학교는 공구가 없어도 나오고, 목록에 없는 학교는 공구가 있을 때만 나온다(서버와 같다)
+    const rank = (s: string) => [s, schoolNameOf(s) ?? ''].reduce((r, c) => Math.min(r, c === q ? 0 : c.toLowerCase().startsWith(q) ? 1 : 2), 2)
+    const items = [...new Set([...namedSchools(), ...mockState.groupBuys.filter((g) => !isHidden(g)).map((g) => g.school)])]
       .filter((s) => s.includes(q) || (schoolNameOf(s) ?? '').toLowerCase().includes(q))
-      .sort().slice(0, 10)
+      .sort().sort((a, b) => rank(a) - rank(b)).slice(0, 10)
       .map((school) => ({ school, name: schoolNameOf(school) }))
     return HttpResponse.json({ items })
   }),

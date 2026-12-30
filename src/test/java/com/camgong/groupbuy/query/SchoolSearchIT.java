@@ -2,6 +2,7 @@ package com.camgong.groupbuy.query;
 
 import static com.camgong.support.GroupBuySeed.groupBuy;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -46,9 +47,9 @@ class SchoolSearchIT extends IntegrationTestBase {
         search("snu").andExpect(status().isOk()).andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr", "snue.ac.kr")));
         search("SNU").andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr", "snue.ac.kr")));
         search("  snue ").andExpect(jsonPath("$.items[*].school", contains("snue.ac.kr")));
-        search("ac.kr").andExpect(jsonPath("$.items[*].school", contains("korea.ac.kr", "snu.ac.kr", "snue.ac.kr")));
-        search("edu").andExpect(jsonPath("$.items[*].school", contains("skku.edu")));
-        search("school.ac.kr").andExpect(jsonPath("$.items", hasSize(0)));     // 기본 시드 회원들은 공구가 없다
+        search("ac.kr").andExpect(jsonPath("$.items", hasSize(10)));                          // 이름 목록의 학교 전체에서 첫 10개
+        search("skku.edu").andExpect(jsonPath("$.items[*].school", contains("skku.edu")));
+        search("school.ac.kr").andExpect(jsonPath("$.items[?(@.school=='school.ac.kr')]", hasSize(0)));   // 기본 시드 학교는 이름 목록에 없고 공구도 없다
         search("empty").andExpect(jsonPath("$.items", hasSize(0)));
         search("cancelled").andExpect(jsonPath("$.items", hasSize(0)));
         search("nothing").andExpect(status().isOk()).andExpect(jsonPath("$.items", hasSize(0)));
@@ -56,13 +57,21 @@ class SchoolSearchIT extends IntegrationTestBase {
 
     @Test
     void matchesDisplayAndFormalNamesAndReturnsTheName() throws Exception {
-        search("서울").andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr", "snue.ac.kr")))
+        search("서울").andExpect(jsonPath("$.items", hasSize(10)));                                              // 이름이 서울로 시작하는 학교가 많아 첫 10개
+        search("서울대").andExpect(jsonPath("$.items[0].school").value("snu.ac.kr"))                             // 이름이 같은 학교가 동서울대보다 앞
                 .andExpect(jsonPath("$.items[0].name").value("서울대"));
-        search(" 서울대학교").andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr")));   // 정식 이름
-        search("서울교대").andExpect(jsonPath("$.items[*].school", contains("snue.ac.kr")));
-        search("서울대").andExpect(jsonPath("$.items[*].school", contains("snu.ac.kr")));
-        search("성균관").andExpect(jsonPath("$.items[*].school", contains("skku.edu")));
-        search("경희").andExpect(jsonPath("$.items", hasSize(0)));                              // 이름은 맞지만 공구가 없는 학교
+        search(" 서울대학교").andExpect(jsonPath("$.items[0].school").value("snu.ac.kr"));     // 정식 이름이 같은 학교가 동서울대학교보다 앞
+        search("서울교대").andExpect(jsonPath("$.items[0].school").value("snue.ac.kr"));
+        search("성균관").andExpect(jsonPath("$.items[0].school").value("skku.edu"));
+        search("경희").andExpect(jsonPath("$.items[*].school", hasItem("khu.ac.kr")));          // 공구가 없는 학교도 이름 목록에서 나온다
+    }
+
+    @Test
+    void namedSchoolsWithoutGroupBuysAreFoundToo() throws Exception {
+        for (String name : new String[] { "서울대", "고려대", "연세대", "중앙대" }) {
+            search(name).andExpect(status().isOk()).andExpect(jsonPath("$.items[0].name").value(name));
+        }
+        search("yonsei").andExpect(jsonPath("$.items[*].school", contains("yonsei.ac.kr")));
     }
 
     @Test

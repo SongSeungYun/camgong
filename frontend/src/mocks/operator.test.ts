@@ -109,7 +109,6 @@ test('내린 공구는 운영자가 아니면 어디서도 없는 공구다', as
   expect(await err(post('/api/groupbuys/1/participations', { quantity: 1, expectedUnitPrice: 1200 }))).toMatchObject({ status: 404 })
   expect((await get<{ items: unknown[] }>('/api/me/groupbuys?role=participant')).items).toEqual([])
   mockState.sessionMemberId = null
-  expect((await get<{ items: unknown[] }>('/api/schools?q=snu')).items).toEqual([])
   expect(await err(get('/api/groupbuys?status=REMOVED'))).toMatchObject({ status: 400, fieldErrors: [{ field: 'status' }] })
   expect(await err(get('/api/groupbuys?status=CANCELLED'))).toMatchObject({ status: 400, fieldErrors: [{ field: 'status' }] })
 })

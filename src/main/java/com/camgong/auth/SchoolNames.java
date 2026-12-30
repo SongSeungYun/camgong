@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -63,9 +64,28 @@ public class SchoolNames {
         return Optional.ofNullable(names.get(school));
     }
 
+    /** 이름 목록의 학교 키 전부. */
+    public Set<String> keys() {
+        return names.keySet();
+    }
+
     /** 학교 검색(비로그인 목록): 표시 이름이나 정식 이름에 검색어가 들어 있으면 true. word 는 Keys.normalize 를 거친 값. */
     public boolean nameContains(String school, String word) {
         return contains(names.get(school), word) || contains(formalNames.get(school), word);
+    }
+
+    /** 검색 결과 순서: 0 = 키나 이름이 검색어와 같음, 1 = 키나 이름이 검색어로 시작, 2 = 그 밖(들어 있기만 함). word 는 Keys.normalize 를 거친 값. */
+    public int rank(String school, String word) {
+        String[] candidates = { school, names.get(school), formalNames.get(school) };
+        int best = 2;
+        for (String c : candidates) {
+            if (c == null) {
+                continue;
+            }
+            String lower = c.toLowerCase(Locale.ROOT);
+            best = Math.min(best, lower.equals(word) ? 0 : lower.startsWith(word) ? 1 : 2);
+        }
+        return best;
     }
 
     private static boolean contains(String name, String word) {
