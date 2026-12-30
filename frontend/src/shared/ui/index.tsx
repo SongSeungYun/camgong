@@ -8,14 +8,14 @@ export function Layout({ children }: { children: ReactNode }) {
   return <main className={s.page} tabIndex={-1}>{children}</main> // tabIndex: 대화상자가 닫힌 뒤 포커스를 받을 수 있게
 }
 
-type ButtonProps = ComponentProps<'button'> & { variant?: 'primary' | 'secondary'; pending?: boolean }
+type ButtonProps = ComponentProps<'button'> & { variant?: 'primary' | 'secondary' | 'soft' | 'danger'; pending?: boolean }
 
 /**
  * pending·disabled 동안 클릭(제출 포함)을 무시해 중복 제출을 막는다(FR-007).
  * 네이티브 disabled는 포커스를 잃게 해(키보드 사용자가 body로 튕김) aria-disabled로 표시한다.
  */
 export function Button({ variant = 'primary', pending = false, disabled, className, onClick, ...rest }: ButtonProps) {
-  const cls = [s.button, variant === 'primary' && s.primary, className].filter(Boolean).join(' ')
+  const cls = [s.button, variant === 'primary' && s.primary, variant === 'soft' && s.soft, variant === 'danger' && s.danger, className].filter(Boolean).join(' ')
   const off = disabled || pending
   return (
     <button

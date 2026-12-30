@@ -83,7 +83,7 @@ export function WithdrawSection() {
       <Facts />
       <p>탈퇴는 되돌릴 수 없어요.</p>
       <p>모집 중이거나 마감 확정을 기다리는 공구가 있으면 탈퇴할 수 없어요. 모집 중인 공구는 참여를 취소하거나 내가 연 공구를 취소하면 되고, 마감 확정을 기다리는 공구는 확정된 뒤에 할 수 있어요.</p>
-      <Button ref={openerRef} variant="secondary" onClick={() => { setBlockers(null); setOpen(true) }}>탈퇴</Button>
+      <Button ref={openerRef} variant="danger" onClick={() => { setBlockers(null); setOpen(true) }}>탈퇴</Button>
       {blockers && (
         <div role="alert" aria-labelledby={`${id}-b`}>
           <p id={`${id}-b`}>진행 중인 공구가 있어 탈퇴할 수 없어요.</p>

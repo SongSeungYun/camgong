@@ -22,8 +22,8 @@ export function LogoutSection() {
     }
   }
   return (
-    <section style={{ marginTop: 'var(--space-6)' }}>
-      <Button variant="secondary" pending={pending} onClick={() => void onLogout()}>로그아웃</Button>
+    <section style={{ margin: 'var(--space-6) 0 var(--space-4)' }}>
+      <Button variant="soft" pending={pending} onClick={() => void onLogout()}>로그아웃</Button>
       {failed && <p role="alert">로그아웃을 서버에 알리지 못했어요. 다시 시도해 주세요.</p>}
     </section>
   )

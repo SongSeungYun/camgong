@@ -36,8 +36,8 @@ describe('개설 폼 (US3)', () => {
     asOrganizer()
     renderApp('/groupbuys/new')
     await screen.findByRole('heading', { name: '공구 열기' })
-    screen.getByText('필수예요. https 주소만 쓸 수 있어요.')
-    screen.getByText('필수예요. https 주소만 쓸 수 있어요. 모집이 끝나면 참여자에게만 보여요.')
+    screen.getByText('https 주소만 쓸 수 있어요.')
+    screen.getByText('https 주소만 쓸 수 있어요. 모집이 끝나면 참여자에게만 보여요.')
   })
 
   test('T018: 설명 칸에 연락처·계좌를 적지 말라는 안내가 aria-describedby로 연결된다', async () => {
