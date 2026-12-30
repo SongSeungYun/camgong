@@ -103,8 +103,8 @@
 
 - [x] T020 백엔드 전체 테스트, 프론트 `npm test`("Test Files"·"Tests" 줄과 FAIL 파일), 목 e2e
 - [x] T021 로컬 확인(plan 검증 4~6). 2026-12-27 실서버 모드 로컬: `g.skku.edu`·`soongsil.ac.kr`·`sm.ac.kr`·`gs.cwnu.ac.kr`·`kdischool.ac.kr`·모르는 키 × 360/430/1280에서 헤더 한 줄, 360에서 17자 말줄임. `khu.ac.kr` "경희대"는 `SchoolNameIT`로 확인했다.
-- [ ] T022 배포 전 확인: 실서버 학교 키와 손 관리 목록의 대표 아닌 도메인이 겹치지 않는다(contracts 배포 전 확인). 서버 키가 필요해 사용자와 한다.
-- [ ] T023 배포 뒤 사용자 폰에서 헤더 "경희대", `/api/auth/me`에 `schoolName`(plan 검증 7)
+- [x] T022 배포 전 확인: 실서버 학교 키와 손 관리 목록의 대표 아닌 도메인이 겹치지 않는다(contracts 배포 전 확인). 서버 키가 필요해 사용자와 한다. 2026-12-29 통과(실서버 학교 키는 khu.ac.kr 8건뿐, 겹침 없음).
+- [x] T023 배포 뒤 사용자 폰에서 헤더 "경희대", `/api/auth/me`에 `schoolName`(plan 검증 7) 2026-12-30 사용자 폰 확인: 헤더 "경희대", `/api/auth/me`에 `schoolName` 있음.
 
 ## Dependencies
 
